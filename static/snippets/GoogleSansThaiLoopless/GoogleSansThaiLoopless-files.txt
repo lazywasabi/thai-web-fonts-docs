@@ -1,0 +1,2 @@
+GoogleSansThaiLoopless[wght].woff2
+GoogleSansThaiLoopless-Italic[wght].woff2

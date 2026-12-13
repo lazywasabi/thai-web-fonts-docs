@@ -1,0 +1,2 @@
+var/GoogleSansThai[wght].woff2
+var/GoogleSansThai-Italic[wght].woff2
