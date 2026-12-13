@@ -7,6 +7,12 @@ menu:
     parent: docs
 ---
 
+## v7.7.1
+
+เพิ่มฟอนต์
+- [Google Sans Thai](/fonts/google-sans-thai) ([v14.000](https://github.com/googlefonts/googlesans/releases/tag/v14.000))
+- [Google Sans Thai Loopless](/fonts/google-sans-thai-loopless) ([v2.000](https://github.com/google/fonts/pull/11697))
+
 ## v7.6.0
 
 - เพิ่มฟอนต์ [Playpen Sans Thai](/fonts/playpen-sans-thai)
