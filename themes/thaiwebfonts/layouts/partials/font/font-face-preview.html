@@ -43,6 +43,10 @@
       font-display: swap;
     }
   </style>
+{{- else if $font.variable.only -}}
+  <style>
+    {{- partial "font/font-face-var.html" (dict "Page" $ "font" $font "variable" "wght") | safeCSS -}}
+  </style>
 {{- else -}}
   <style>
     @font-face {
