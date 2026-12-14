@@ -1,6 +1,6 @@
 # Thai Web Fonts Docs — Agent Guide
 
-Documentation and directory website for **Thai Web Fonts** (`https://thaiwebfonts.pages.dev`), curating 54 free-to-use Thai web fonts (WOFF2) hosted via jsDelivr CDN or downloadable as `.zip` archives.
+Documentation and directory website for **Thai Web Fonts** (`https://fonts.wayla.app`), curating 54 free-to-use Thai web fonts (WOFF2) hosted via jsDelivr CDN or downloadable as `.zip` archives.
 
 ## Tech Stack
 

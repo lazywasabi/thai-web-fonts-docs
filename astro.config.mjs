@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://thaiwebfonts.pages.dev',
+  site: 'https://fonts.wayla.app',
   output: 'static',
   integrations: [svelte(), sitemap()],
   vite: {

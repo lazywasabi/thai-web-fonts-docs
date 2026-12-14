@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://thaiwebfonts.pages.dev/sitemap-index.xml
+Sitemap: https://fonts.wayla.app/sitemap-index.xml

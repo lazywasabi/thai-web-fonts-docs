@@ -1,6 +1,6 @@
 # Thai Web Fonts Docs
 
-เว็บไซต์ [Thai Web Fonts](https://thaiwebfonts.pages.dev/)
+เว็บไซต์ [Thai Web Fonts](https://fonts.wayla.app/)
 
 - สร้างด้วย
   - [Astro](https://astro.build/)
