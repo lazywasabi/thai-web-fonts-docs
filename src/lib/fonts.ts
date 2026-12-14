@@ -39,11 +39,16 @@ export function getWeightName(weight: number, namespace?: string): string {
 }
 
 export function getFontFiles(namespace: string): string[] {
-  const entry = (fontsMeta.fonts as Record<string, { files: string[] }>)[namespace];
+  const entry = (fontsMeta.fonts as Record<string, { files: string[] }>)[
+    namespace
+  ];
   return entry?.files ?? [];
 }
 
-export function getPreviewWoff2Url(namespace: string, external?: boolean): string {
+export function getPreviewWoff2Url(
+  namespace: string,
+  external?: boolean,
+): string {
   if (external && namespace === 'MiSansThai') {
     return 'https://thaiwebfonts-files.pages.dev/fonts/MiSansThaiVF.woff2';
   }
@@ -65,7 +70,10 @@ export function getPreviewWoff2Url(namespace: string, external?: boolean): strin
   return `${CDN_BASE}/${namespace}/${namespace}-Regular.woff2`;
 }
 
-export function getDownloadUrl(namespace: string, customDownload?: string): string {
+export function getDownloadUrl(
+  namespace: string,
+  customDownload?: string,
+): string {
   if (customDownload) return customDownload;
   return `https://thaiwebfonts-files.pages.dev/archives/${namespace}.zip`;
 }
@@ -74,7 +82,10 @@ export function getStaticCssUrl(namespace: string): string {
   return `${CDN_BASE}/${namespace}/${namespace}.css`;
 }
 
-export function getVariableCssUrl(namespace: string, hasWidth: boolean): string {
+export function getVariableCssUrl(
+  namespace: string,
+  hasWidth: boolean,
+): string {
   const axes = hasWidth ? 'wdth,wght' : 'wght';
   return `${CDN_BASE}/${namespace}/var/${namespace}[${axes}].css`;
 }

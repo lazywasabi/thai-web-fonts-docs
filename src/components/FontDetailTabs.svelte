@@ -1,136 +1,137 @@
 <script lang="ts">
-  import { onMount, type Snippet } from 'svelte';
-  import {
-    Eye,
-    Grid3x3,
-    Code2,
-    Copy,
-    Check,
-    ExternalLink,
-    Search,
-    RotateCcw,
-    Shuffle,
-    Sparkles,
-    X,
-  } from '@lucide/svelte';
-  import CodeBlock from './CodeBlock.svelte';
-  import {
-    PREVIEW_MOTTOES,
-    getPreviewPresetText,
-    getRandomMotto,
-    isPresetRandomizable,
-    type PreviewPresetId,
-    type PreviewPresetSelection,
-  } from '../lib/preview-texts';
-  import PreviewPresetDropdown from './PreviewPresetDropdown.svelte';
+import {
+  Check,
+  Code2,
+  Copy,
+  ExternalLink,
+  Eye,
+  Grid3x3,
+  RotateCcw,
+  Search,
+  Shuffle,
+  Sparkles,
+  X,
+} from '@lucide/svelte';
+import { onMount, type Snippet } from 'svelte';
+import {
+  getPreviewPresetText,
+  getRandomMotto,
+  isPresetRandomizable,
+  PREVIEW_MOTTOES,
+  type PreviewPresetId,
+  type PreviewPresetSelection,
+} from '../lib/preview-texts';
+import CodeBlock from './CodeBlock.svelte';
+import PreviewPresetDropdown from './PreviewPresetDropdown.svelte';
 
-  export interface FontDetailProps {
-    title: string;
-    namespace: string;
-    weights: number[];
-    defaultWeight: number;
-    variable?: {
-      weight?: { min: number; max: number };
-      width?: { min: number; max: number };
-      only?: boolean;
-    };
-    external?: boolean;
-    files: string[];
-    cdnBase: string;
-    staticCssUrl: string;
-    variableCssUrl: string;
-    staticFontFaceCss: string;
-    variableFontFaceCss: string;
-    weightLabels: Record<number, string>;
-    usageExtra?: Snippet;
-  }
+export interface FontDetailProps {
+  title: string;
+  namespace: string;
+  weights: number[];
+  defaultWeight: number;
+  variable?: {
+    weight?: { min: number; max: number };
+    width?: { min: number; max: number };
+    only?: boolean;
+  };
+  external?: boolean;
+  files: string[];
+  cdnBase: string;
+  staticCssUrl: string;
+  variableCssUrl: string;
+  staticFontFaceCss: string;
+  variableFontFaceCss: string;
+  weightLabels: Record<number, string>;
+  usageExtra?: Snippet;
+}
 
-  let {
-    title,
-    namespace,
-    weights,
-    defaultWeight,
-    variable,
-    external = false,
-    files,
-    cdnBase,
-    staticCssUrl,
-    variableCssUrl,
-    staticFontFaceCss,
-    variableFontFaceCss,
-    weightLabels,
-    usageExtra,
-  }: FontDetailProps = $props();
+let {
+  title,
+  namespace,
+  weights,
+  defaultWeight,
+  variable,
+  external = false,
+  files,
+  cdnBase,
+  staticCssUrl,
+  variableCssUrl,
+  staticFontFaceCss,
+  variableFontFaceCss,
+  weightLabels,
+  usageExtra,
+}: FontDetailProps = $props();
 
-  type MainTab = 'specimen' | 'glyphs' | 'usage';
-  let activeTab = $state<MainTab>('specimen');
+type MainTab = 'specimen' | 'glyphs' | 'usage';
+let activeTab = $state<MainTab>('specimen');
 
-  function getTabFromUrl(): MainTab {
-    const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab === 'glyphs' || tab === 'usage') return tab;
-    return 'specimen';
-  }
+function getTabFromUrl(): MainTab {
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  if (tab === 'glyphs' || tab === 'usage') return tab;
+  return 'specimen';
+}
 
-  // --- Tab 1: Specimen State ---
-  const DEFAULT_SPECIMEN = PREVIEW_MOTTOES[0];
+// --- Tab 1: Specimen State ---
+const DEFAULT_SPECIMEN = PREVIEW_MOTTOES[0];
 
-  let selectedPreset = $state<PreviewPresetSelection>('thai');
-  let specimenText = $state(DEFAULT_SPECIMEN);
+let selectedPreset = $state<PreviewPresetSelection>('thai');
+let specimenText = $state(DEFAULT_SPECIMEN);
 
-  const canShufflePreset = $derived(isPresetRandomizable(selectedPreset));
+const canShufflePreset = $derived(isPresetRandomizable(selectedPreset));
 
-  function handlePresetSelect(presetId: PreviewPresetId) {
-    selectedPreset = presetId;
-    specimenText = getPreviewPresetText(presetId, specimenText);
-  }
+function handlePresetSelect(presetId: PreviewPresetId) {
+  selectedPreset = presetId;
+  specimenText = getPreviewPresetText(presetId, specimenText);
+}
 
-  function handleShuffleSpecimen() {
-    if (selectedPreset === 'custom' || !isPresetRandomizable(selectedPreset)) return;
-    specimenText = getPreviewPresetText(selectedPreset, specimenText);
-  }
-  let specimenSize = $state(42);
-  let specimenWeight = $state(defaultWeight);
-  let specimenWidth = $state(100);
+function handleShuffleSpecimen() {
+  if (selectedPreset === 'custom' || !isPresetRandomizable(selectedPreset))
+    return;
+  specimenText = getPreviewPresetText(selectedPreset, specimenText);
+}
+let specimenSize = $state(42);
+let specimenWeight = $state(defaultWeight);
+let specimenWidth = $state(100);
 
-  const hasVarWeight = Boolean(variable?.weight);
-  const hasVarWidth = Boolean(variable?.width);
-  const sortedWeights = $derived([...weights].sort((a, b) => a - b));
-  const staticWeightIndex = $derived.by(() => {
-    const idx = sortedWeights.indexOf(specimenWeight);
-    return idx >= 0 ? idx : 0;
-  });
-  const singleLineSpecimen = $derived(
-    specimenText.replace(/[\r\n]+/g, ' ').trim() || DEFAULT_SPECIMEN,
-  );
-  const previewFontFamily = $derived(
-    external && namespace === 'MiSansThai'
-      ? `'TWF-Detail-${namespace}', 'TWF-Detail-MiSansLatin', sans-serif`
-      : `'TWF-Detail-${namespace}', sans-serif`,
-  );
+const hasVarWeight = Boolean(variable?.weight);
+const hasVarWidth = Boolean(variable?.width);
+const sortedWeights = $derived([...weights].sort((a, b) => a - b));
+const staticWeightIndex = $derived.by(() => {
+  const idx = sortedWeights.indexOf(specimenWeight);
+  return idx >= 0 ? idx : 0;
+});
+const singleLineSpecimen = $derived(
+  specimenText.replace(/[\r\n]+/g, ' ').trim() || DEFAULT_SPECIMEN,
+);
+const previewFontFamily = $derived(
+  external && namespace === 'MiSansThai'
+    ? `'TWF-Detail-${namespace}', 'TWF-Detail-MiSansLatin', sans-serif`
+    : `'TWF-Detail-${namespace}', sans-serif`,
+);
 
-  // Inject @font-face for live specimen & waterfall
-  onMount(() => {
-    const initialTab = getTabFromUrl();
-    if (initialTab !== activeTab) {
-      activeTab = initialTab;
-      if (initialTab === 'glyphs') {
-        loadGlyphs();
-      }
+// Inject @font-face for live specimen & waterfall
+onMount(() => {
+  const initialTab = getTabFromUrl();
+  if (initialTab !== activeTab) {
+    activeTab = initialTab;
+    if (initialTab === 'glyphs') {
+      loadGlyphs();
     }
+  }
 
-    const handlePopState = () => {
-      const nextTab = getTabFromUrl();
-      activeTab = nextTab;
-      if (nextTab === 'glyphs') {
-        loadGlyphs();
-      }
-    };
-    window.addEventListener('popstate', handlePopState);
+  const handlePopState = () => {
+    const nextTab = getTabFromUrl();
+    activeTab = nextTab;
+    if (nextTab === 'glyphs') {
+      loadGlyphs();
+    }
+  };
+  window.addEventListener('popstate', handlePopState);
 
-    specimenText = getRandomMotto();
-    const style = document.createElement('style');
-    if (external && namespace === 'MiSansThai') {
-      style.textContent = `
+  specimenText = getRandomMotto();
+  const style = document.createElement('style');
+  if (external && namespace === 'MiSansThai') {
+    style.textContent = `
 @font-face {
   font-family: 'TWF-Detail-MiSansThai';
   src: url('https://thaiwebfonts-files.pages.dev/fonts/MiSansThaiVF.woff2') format('woff2');
@@ -145,12 +146,12 @@
   font-weight: 150 700;
   font-display: swap;
 }`;
-    } else if (variable?.weight) {
-      const axes = variable.width ? 'wdth,wght' : 'wght';
-      const stretch = variable.width
-        ? `font-stretch: ${variable.width.min}% ${variable.width.max}%;`
-        : '';
-      style.textContent = `@font-face {
+  } else if (variable?.weight) {
+    const axes = variable.width ? 'wdth,wght' : 'wght';
+    const stretch = variable.width
+      ? `font-stretch: ${variable.width.min}% ${variable.width.max}%;`
+      : '';
+    style.textContent = `@font-face {
   font-family: 'TWF-Detail-${namespace}';
   src: url('${cdnBase}/${namespace}/var/${namespace}[${axes}].woff2') format('woff2');
   font-style: normal;
@@ -158,183 +159,191 @@
   font-weight: ${variable.weight.min} ${variable.weight.max};
   font-display: swap;
 }`;
-    } else {
-      style.textContent = weights
-        .map((w) => {
-          const wName = weightLabels[w] ?? String(w);
-          const candidate = `${namespace}-${wName}.woff2`;
-          const file = files.includes(candidate) ? candidate : files[0] ?? candidate;
-          return `@font-face {
+  } else {
+    style.textContent = weights
+      .map((w) => {
+        const wName = weightLabels[w] ?? String(w);
+        const candidate = `${namespace}-${wName}.woff2`;
+        const file = files.includes(candidate)
+          ? candidate
+          : (files[0] ?? candidate);
+        return `@font-face {
   font-family: 'TWF-Detail-${namespace}';
   src: url('${cdnBase}/${namespace}/${file}') format('woff2');
   font-style: normal;
   font-weight: ${w};
   font-display: swap;
 }`;
-        })
-        .join('\n');
-    }
-    document.head.appendChild(style);
-    return () => {
-      style.remove();
-      window.removeEventListener('popstate', handlePopState);
-    };
+      })
+      .join('\n');
+  }
+  document.head.appendChild(style);
+  return () => {
+    style.remove();
+    window.removeEventListener('popstate', handlePopState);
+  };
+});
+
+// --- Tab 2: Glyphs State ---
+let glyphsLoading = $state(false);
+let glyphsError = $state<string | null>(null);
+let codepoints = $state<number[] | null>(null);
+let glyphSearch = $state('');
+let selectedGlyph = $state<number | null>(null);
+let glyphCopied = $state(false);
+
+async function loadGlyphs() {
+  if (codepoints !== null || glyphsLoading) return;
+  glyphsLoading = true;
+  glyphsError = null;
+  try {
+    const res = await fetch(`/data/glyphs/${namespace}.json`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = (await res.json()) as { codepoints: number[] };
+    codepoints = data.codepoints;
+  } catch (err) {
+    glyphsError =
+      err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลอักขระได้';
+  } finally {
+    glyphsLoading = false;
+  }
+}
+
+function switchTab(tab: MainTab) {
+  if (tab === activeTab) return;
+  activeTab = tab;
+  if (tab === 'glyphs') {
+    loadGlyphs();
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (tab === 'specimen') {
+    params.delete('tab');
+  } else {
+    params.set('tab', tab);
+  }
+  const qs = params.toString();
+  const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (nextUrl !== currentUrl) {
+    window.history.pushState(null, '', nextUrl);
+  }
+}
+
+interface GlyphGroup {
+  id: string;
+  label: string;
+  items: number[];
+}
+
+function getUnicodeCategory(cp: number): string {
+  if (cp >= 0x0e00 && cp <= 0x0e7f) return 'thai';
+  if ((cp >= 0x0030 && cp <= 0x0039) || (cp >= 0x0e50 && cp <= 0x0e59))
+    return 'numbers';
+  if ((cp >= 0x0041 && cp <= 0x005a) || (cp >= 0x0061 && cp <= 0x007a))
+    return 'latin';
+  if (cp >= 0x00c0 && cp <= 0x024f) return 'latin-ext';
+  if (
+    (cp >= 0x0021 && cp <= 0x002f) ||
+    (cp >= 0x003a && cp <= 0x0040) ||
+    (cp >= 0x005b && cp <= 0x0060) ||
+    (cp >= 0x007b && cp <= 0x007e) ||
+    (cp >= 0x2000 && cp <= 0x206f)
+  ) {
+    return 'punctuation';
+  }
+  if ((cp >= 0x20a0 && cp <= 0x20cf) || (cp >= 0x2100 && cp <= 0x27bf))
+    return 'symbols';
+  return 'other';
+}
+
+const GROUP_META: { id: string; label: string }[] = [
+  { id: 'thai', label: 'อักษรไทย (Thai)' },
+  { id: 'latin', label: 'ละตินพื้นฐาน (Basic Latin)' },
+  { id: 'numbers', label: 'ตัวเลข (Numbers)' },
+  { id: 'punctuation', label: 'เครื่องหมายวรรคตอน (Punctuation)' },
+  { id: 'latin-ext', label: 'ละตินเพิ่มเติม (Latin Extended)' },
+  { id: 'symbols', label: 'สัญลักษณ์ (Symbols)' },
+  { id: 'other', label: 'อื่น ๆ (Other)' },
+];
+
+const groupedGlyphs = $derived.by((): GlyphGroup[] => {
+  if (!codepoints) return [];
+  const q = glyphSearch.trim().toLowerCase().replace(/^u\+/, '');
+
+  const filtered = codepoints.filter((cp) => {
+    // Skip control characters and space
+    if (cp < 0x0021 || (cp >= 0x007f && cp <= 0x009f)) return false;
+    if (!q) return true;
+    const ch = String.fromCodePoint(cp).toLowerCase();
+    const hex = cp.toString(16).toLowerCase().padStart(4, '0');
+    return ch.includes(q) || hex.includes(q);
   });
 
-  // --- Tab 2: Glyphs State ---
-  let glyphsLoading = $state(false);
-  let glyphsError = $state<string | null>(null);
-  let codepoints = $state<number[] | null>(null);
-  let glyphSearch = $state('');
-  let selectedGlyph = $state<number | null>(null);
-  let glyphCopied = $state(false);
-
-  async function loadGlyphs() {
-    if (codepoints !== null || glyphsLoading) return;
-    glyphsLoading = true;
-    glyphsError = null;
-    try {
-      const res = await fetch(`/data/glyphs/${namespace}.json`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as { codepoints: number[] };
-      codepoints = data.codepoints;
-    } catch (err) {
-      glyphsError = err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลอักขระได้';
-    } finally {
-      glyphsLoading = false;
-    }
+  const buckets: Record<string, number[]> = {};
+  for (const cp of filtered) {
+    const cat = getUnicodeCategory(cp);
+    if (!buckets[cat]) buckets[cat] = [];
+    buckets[cat].push(cp);
   }
 
-  function switchTab(tab: MainTab) {
-    if (tab === activeTab) return;
-    activeTab = tab;
-    if (tab === 'glyphs') {
-      loadGlyphs();
-    }
+  return GROUP_META.filter((g) => buckets[g.id]?.length).map((g) => ({
+    id: g.id,
+    label: g.label,
+    items: buckets[g.id],
+  }));
+});
 
-    const params = new URLSearchParams(window.location.search);
-    if (tab === 'specimen') {
-      params.delete('tab');
-    } else {
-      params.set('tab', tab);
-    }
-    const qs = params.toString();
-    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
-    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (nextUrl !== currentUrl) {
-      window.history.pushState(null, '', nextUrl);
-    }
+function formatHex(cp: number): string {
+  return `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`;
+}
+
+async function copyGlyphChar(cp: number) {
+  try {
+    await navigator.clipboard.writeText(String.fromCodePoint(cp));
+    glyphCopied = true;
+    setTimeout(() => (glyphCopied = false), 1500);
+  } catch {
+    // ignored
   }
+}
 
-  interface GlyphGroup {
-    id: string;
-    label: string;
-    items: number[];
+// --- Tab 3: Usage State ---
+const hasVariable = Boolean(variable?.weight);
+const isVariableOnly = Boolean(variable?.only);
+let usageMode = $state<'variable' | 'static'>(
+  hasVariable ? 'variable' : 'static',
+);
+let snippetTab = $state<'link' | 'font-face' | 'import'>('link');
+let copiedFile = $state<string | null>(null);
+
+const activeSnippetCode = $derived.by(() => {
+  const cssUrl = usageMode === 'variable' ? variableCssUrl : staticCssUrl;
+  if (snippetTab === 'link') {
+    return `<link href="${cssUrl}" rel="stylesheet" />`;
   }
-
-  function getUnicodeCategory(cp: number): string {
-    if (cp >= 0x0e00 && cp <= 0x0e7f) return 'thai';
-    if ((cp >= 0x0030 && cp <= 0x0039) || (cp >= 0x0e50 && cp <= 0x0e59)) return 'numbers';
-    if ((cp >= 0x0041 && cp <= 0x005a) || (cp >= 0x0061 && cp <= 0x007a)) return 'latin';
-    if (cp >= 0x00c0 && cp <= 0x024f) return 'latin-ext';
-    if (
-      (cp >= 0x0021 && cp <= 0x002f) ||
-      (cp >= 0x003a && cp <= 0x0040) ||
-      (cp >= 0x005b && cp <= 0x0060) ||
-      (cp >= 0x007b && cp <= 0x007e) ||
-      (cp >= 0x2000 && cp <= 0x206f)
-    ) {
-      return 'punctuation';
-    }
-    if ((cp >= 0x20a0 && cp <= 0x20cf) || (cp >= 0x2100 && cp <= 0x27bf)) return 'symbols';
-    return 'other';
+  if (snippetTab === 'import') {
+    return `@import '${cssUrl}';`;
   }
+  return usageMode === 'variable' ? variableFontFaceCss : staticFontFaceCss;
+});
 
-  const GROUP_META: { id: string; label: string }[] = [
-    { id: 'thai', label: 'อักษรไทย (Thai)' },
-    { id: 'latin', label: 'ละตินพื้นฐาน (Basic Latin)' },
-    { id: 'numbers', label: 'ตัวเลข (Numbers)' },
-    { id: 'punctuation', label: 'เครื่องหมายวรรคตอน (Punctuation)' },
-    { id: 'latin-ext', label: 'ละตินเพิ่มเติม (Latin Extended)' },
-    { id: 'symbols', label: 'สัญลักษณ์ (Symbols)' },
-    { id: 'other', label: 'อื่น ๆ (Other)' },
-  ];
+const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
 
-  const groupedGlyphs = $derived.by((): GlyphGroup[] => {
-    if (!codepoints) return [];
-    const q = glyphSearch.trim().toLowerCase().replace(/^u\+/, '');
-
-    const filtered = codepoints.filter((cp) => {
-      // Skip control characters and space
-      if (cp < 0x0021 || (cp >= 0x007f && cp <= 0x009f)) return false;
-      if (!q) return true;
-      const ch = String.fromCodePoint(cp).toLowerCase();
-      const hex = cp.toString(16).toLowerCase().padStart(4, '0');
-      return ch.includes(q) || hex.includes(q);
-    });
-
-    const buckets: Record<string, number[]> = {};
-    for (const cp of filtered) {
-      const cat = getUnicodeCategory(cp);
-      if (!buckets[cat]) buckets[cat] = [];
-      buckets[cat].push(cp);
-    }
-
-    return GROUP_META.filter((g) => buckets[g.id]?.length).map((g) => ({
-      id: g.id,
-      label: g.label,
-      items: buckets[g.id],
-    }));
-  });
-
-  function formatHex(cp: number): string {
-    return `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`;
+async function copyFileUrl(file: string) {
+  const url = `${cdnBase}/${namespace}/${file}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    copiedFile = file;
+    setTimeout(() => {
+      if (copiedFile === file) copiedFile = null;
+    }, 1500);
+  } catch {
+    // ignored
   }
+}
 
-  async function copyGlyphChar(cp: number) {
-    try {
-      await navigator.clipboard.writeText(String.fromCodePoint(cp));
-      glyphCopied = true;
-      setTimeout(() => (glyphCopied = false), 1500);
-    } catch {
-      // ignored
-    }
-  }
-
-  // --- Tab 3: Usage State ---
-  const hasVariable = Boolean(variable?.weight);
-  const isVariableOnly = Boolean(variable?.only);
-  let usageMode = $state<'variable' | 'static'>(hasVariable ? 'variable' : 'static');
-  let snippetTab = $state<'link' | 'font-face' | 'import'>('link');
-  let copiedFile = $state<string | null>(null);
-
-  const activeSnippetCode = $derived.by(() => {
-    const cssUrl = usageMode === 'variable' ? variableCssUrl : staticCssUrl;
-    if (snippetTab === 'link') {
-      return `<link href="${cssUrl}" rel="stylesheet" />`;
-    }
-    if (snippetTab === 'import') {
-      return `@import '${cssUrl}';`;
-    }
-    return usageMode === 'variable' ? variableFontFaceCss : staticFontFaceCss;
-  });
-
-  const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
-
-  async function copyFileUrl(file: string) {
-    const url = `${cdnBase}/${namespace}/${file}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      copiedFile = file;
-      setTimeout(() => {
-        if (copiedFile === file) copiedFile = null;
-      }, 1500);
-    } catch {
-      // ignored
-    }
-  }
-
-  const waterfallSizes = [48, 36, 24, 18, 14];
+const waterfallSizes = [48, 36, 24, 18, 14];
 </script>
 
 <div class="space-y-6">

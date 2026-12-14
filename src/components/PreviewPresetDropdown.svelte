@@ -1,55 +1,55 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { Check, ChevronDown, Type } from '@lucide/svelte';
-  import {
-    PREVIEW_PRESETS,
-    type PreviewPresetId,
-    type PreviewPresetSelection,
-  } from '../lib/preview-texts';
+import { Check, ChevronDown, Type } from '@lucide/svelte';
+import { onMount } from 'svelte';
+import {
+  PREVIEW_PRESETS,
+  type PreviewPresetId,
+  type PreviewPresetSelection,
+} from '../lib/preview-texts';
 
-  interface Props {
-    value: PreviewPresetSelection;
-    onSelect: (presetId: PreviewPresetId) => void;
-    variant?: 'button' | 'embedded';
-    align?: 'left' | 'right';
-  }
+interface Props {
+  value: PreviewPresetSelection;
+  onSelect: (presetId: PreviewPresetId) => void;
+  variant?: 'button' | 'embedded';
+  align?: 'left' | 'right';
+}
 
-  let { value, onSelect, variant = 'button', align = 'left' }: Props = $props();
+let { value, onSelect, variant = 'button', align = 'left' }: Props = $props();
 
-  let open = $state(false);
-  let containerEl = $state<HTMLDivElement | null>(null);
+let open = $state(false);
+let containerEl = $state<HTMLDivElement | null>(null);
 
-  const activeLabel = $derived.by(() => {
-    if (value === 'custom') return 'กำหนดเอง';
-    return PREVIEW_PRESETS.find((p) => p.id === value)?.label ?? 'ภาษาไทย';
-  });
+const activeLabel = $derived.by(() => {
+  if (value === 'custom') return 'กำหนดเอง';
+  return PREVIEW_PRESETS.find((p) => p.id === value)?.label ?? 'ภาษาไทย';
+});
 
-  function selectPreset(presetId: PreviewPresetId) {
-    open = false;
-    onSelect(presetId);
-  }
+function selectPreset(presetId: PreviewPresetId) {
+  open = false;
+  onSelect(presetId);
+}
 
-  onMount(() => {
-    const handlePointerDown = (e: PointerEvent) => {
-      const target = e.target as Node | null;
-      if (open && target && containerEl && !containerEl.contains(target)) {
-        open = false;
-      }
-    };
+onMount(() => {
+  const handlePointerDown = (e: PointerEvent) => {
+    const target = e.target as Node | null;
+    if (open && target && containerEl && !containerEl.contains(target)) {
+      open = false;
+    }
+  };
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) {
-        open = false;
-      }
-    };
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && open) {
+      open = false;
+    }
+  };
 
-    window.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  });
+  window.addEventListener('pointerdown', handlePointerDown);
+  window.addEventListener('keydown', handleKeyDown);
+  return () => {
+    window.removeEventListener('pointerdown', handlePointerDown);
+    window.removeEventListener('keydown', handleKeyDown);
+  };
+});
 </script>
 
 <div

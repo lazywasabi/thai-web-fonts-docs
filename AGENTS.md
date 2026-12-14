@@ -9,6 +9,7 @@ Documentation and directory website for **Thai Web Fonts** (`https://thaiwebfont
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`, `@tailwindcss/typography`, class-based dark mode via `@custom-variant dark`) — **do not use daisyUI**
 - **Icons**: `@lucide/svelte` (Svelte) and `@lucide/astro` (Astro)
 - **Package Manager**: `pnpm` (never `npm`; keep `pnpm-lock.yaml` committed)
+- **Linter & Formatter**: Biome (`biome.json`)
 - **Font Sync Script**: Python 3 with `fonttools[woff]` (`.venv/bin/python scripts/sync-fonts.py`)
 
 ## Commands
@@ -17,6 +18,9 @@ Documentation and directory website for **Thai Web Fonts** (`https://thaiwebfont
 pnpm install              # Install Node dependencies
 pnpm dev                  # Start local dev server
 pnpm check                # Run Astro + TypeScript diagnostics
+pnpm lint                 # Run Biome lint + format check
+pnpm lint:fix             # Apply safe Biome fixes and formatting
+pnpm format               # Format files with Biome
 pnpm build                # Build static site to dist/
 pnpm preview              # Preview built site locally
 
@@ -54,10 +58,10 @@ pnpm preview              # Preview built site locally
 Before finishing any code or content change, run:
 
 ```bash
-pnpm check && pnpm build
+pnpm check && pnpm lint && pnpm build
 ```
 
-Both must exit with 0 errors.
+All must exit with 0 errors.
 
 ## Documentation Maintenance
 

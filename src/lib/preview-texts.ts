@@ -112,8 +112,7 @@ export const PREVIEW_PRESETS: PreviewPreset[] = [
   {
     id: 'english-alphabet',
     label: 'A - Z',
-    getText: () =>
-      'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
+    getText: () => 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
   },
   {
     id: 'numbers',
@@ -122,12 +121,17 @@ export const PREVIEW_PRESETS: PreviewPreset[] = [
   },
 ];
 
-export function isPresetRandomizable(selection: PreviewPresetSelection): boolean {
+export function isPresetRandomizable(
+  selection: PreviewPresetSelection,
+): boolean {
   if (selection === 'custom') return false;
   return Boolean(PREVIEW_PRESETS.find((p) => p.id === selection)?.randomizable);
 }
 
-export function getPreviewPresetText(presetId: PreviewPresetId, exclude?: string): string {
+export function getPreviewPresetText(
+  presetId: PreviewPresetId,
+  exclude?: string,
+): string {
   const preset = PREVIEW_PRESETS.find((p) => p.id === presetId);
   return preset ? preset.getText(exclude) : getRandomMotto(exclude);
 }

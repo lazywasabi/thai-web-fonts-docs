@@ -1,51 +1,52 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { Sun, Moon, Monitor } from '@lucide/svelte';
+import { Monitor, Moon, Sun } from '@lucide/svelte';
+import { onMount } from 'svelte';
 
-  type Theme = 'light' | 'dark' | 'system';
+type Theme = 'light' | 'dark' | 'system';
 
-  let theme = $state<Theme>('system');
+let theme = $state<Theme>('system');
 
-  function applyTheme(t: Theme) {
-    const isDark =
-      t === 'dark' ||
-      (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.classList.toggle('dark', isDark);
+function applyTheme(t: Theme) {
+  const isDark =
+    t === 'dark' ||
+    (t === 'system' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', isDark);
+}
+
+function setTheme(next: Theme) {
+  theme = next;
+  localStorage.setItem('theme', next);
+  applyTheme(next);
+  window.dispatchEvent(new CustomEvent('twf-theme-change', { detail: next }));
+}
+
+onMount(() => {
+  const saved = localStorage.getItem('theme') as Theme | null;
+  if (saved === 'light' || saved === 'dark' || saved === 'system') {
+    theme = saved;
+  } else {
+    theme = 'system';
   }
+  applyTheme(theme);
 
-  function setTheme(next: Theme) {
-    theme = next;
-    localStorage.setItem('theme', next);
-    applyTheme(next);
-    window.dispatchEvent(new CustomEvent('twf-theme-change', { detail: next }));
-  }
-
-  onMount(() => {
-    const saved = localStorage.getItem('theme') as Theme | null;
-    if (saved === 'light' || saved === 'dark' || saved === 'system') {
-      theme = saved;
-    } else {
-      theme = 'system';
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const onChange = () => {
+    if (theme === 'system') applyTheme('system');
+  };
+  const onThemeSync = (e: Event) => {
+    const next = (e as CustomEvent<Theme>).detail;
+    if (next && next !== theme) {
+      theme = next;
     }
-    applyTheme(theme);
-
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => {
-      if (theme === 'system') applyTheme('system');
-    };
-    const onThemeSync = (e: Event) => {
-      const next = (e as CustomEvent<Theme>).detail;
-      if (next && next !== theme) {
-        theme = next;
-      }
-    };
-    mq.addEventListener('change', onChange);
-    window.addEventListener('twf-theme-change', onThemeSync);
-    return () => {
-      mq.removeEventListener('change', onChange);
-      window.removeEventListener('twf-theme-change', onThemeSync);
-    };
-  });
+  };
+  mq.addEventListener('change', onChange);
+  window.addEventListener('twf-theme-change', onThemeSync);
+  return () => {
+    mq.removeEventListener('change', onChange);
+    window.removeEventListener('twf-theme-change', onThemeSync);
+  };
+});
 </script>
 
 <div

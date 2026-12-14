@@ -1,20 +1,20 @@
 ---
 import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Download, ExternalLink } from '@lucide/astro';
 import FontDetailTabs from '../../components/FontDetailTabs.svelte';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   CDN_BASE,
-  MISANS_WEIGHT_NAMES,
-  TYPE_LABELS,
-  WEIGHT_NAMES,
   getDownloadUrl,
   getFontFiles,
   getStaticCssUrl,
   getStaticFontFaceCss,
   getVariableCssUrl,
   getVariableFontFaceCss,
+  MISANS_WEIGHT_NAMES,
+  TYPE_LABELS,
+  WEIGHT_NAMES,
 } from '../../lib/fonts';
-import { Download, ExternalLink } from '@lucide/astro';
 
 export async function getStaticPaths() {
   const fonts = await getCollection('fonts');
@@ -42,11 +42,16 @@ const licenseLink = parseMarkdownLink(f.license);
 const hasVarWidth = Boolean(f.variable?.width);
 const staticCssUrl = getStaticCssUrl(f.namespace);
 const variableCssUrl = getVariableCssUrl(f.namespace, hasVarWidth);
-const staticFontFaceCss = getStaticFontFaceCss(f.title, f.namespace, f.weight.weight);
+const staticFontFaceCss = getStaticFontFaceCss(
+  f.title,
+  f.namespace,
+  f.weight.weight,
+);
 const variableFontFaceCss = f.variable
   ? getVariableFontFaceCss(f.title, f.namespace, f.variable)
   : '';
-const weightLabels = f.namespace === 'MiSansThai' ? MISANS_WEIGHT_NAMES : WEIGHT_NAMES;
+const weightLabels =
+  f.namespace === 'MiSansThai' ? MISANS_WEIGHT_NAMES : WEIGHT_NAMES;
 const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
 const pageDescription = f.external
   ? `ฟอนต์ ${f.title} (${f.titleThai}) ใช้ฟรี และ CDN ฟอนต์ไทยอื่นๆ`

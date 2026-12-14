@@ -101,13 +101,8 @@ html.dark {
   html {
     scroll-behavior: smooth;
     font-family:
-      "Noto Sans Thai",
-      "Anuphan",
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      Roboto,
-      sans-serif;
+      "Noto Sans Thai", "Anuphan", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Roboto, sans-serif;
   }
 
   body {

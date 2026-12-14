@@ -1,433 +1,449 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import {
-    Check,
-    ChevronDown,
-    LayoutGrid,
-    List,
-    Search,
-    Shuffle,
-    SlidersHorizontal,
-    X,
-  } from '@lucide/svelte';
-  import {
-    PREVIEW_MOTTOES,
-    getPreviewPresetText,
-    getRandomMotto,
-    isPresetRandomizable,
-    type PreviewPresetId,
-    type PreviewPresetSelection,
-  } from '../lib/preview-texts';
-  import PreviewPresetDropdown from './PreviewPresetDropdown.svelte';
+import {
+  Check,
+  ChevronDown,
+  LayoutGrid,
+  List,
+  Search,
+  Shuffle,
+  SlidersHorizontal,
+  X,
+} from '@lucide/svelte';
+import { onMount } from 'svelte';
+import {
+  getPreviewPresetText,
+  getRandomMotto,
+  isPresetRandomizable,
+  PREVIEW_MOTTOES,
+  type PreviewPresetId,
+  type PreviewPresetSelection,
+} from '../lib/preview-texts';
+import PreviewPresetDropdown from './PreviewPresetDropdown.svelte';
 
-  export interface DirectoryFontItem {
-    slug: string;
-    title: string;
-    titleThai: string;
-    namespace: string;
-    type: 'sans-serif' | 'serif' | 'monospace' | 'cursive';
-    loop: 'looped' | 'loopless';
-    author: string;
-    weightsCount: number;
-    defaultWeight: number;
-    isVariable: boolean;
-    external: boolean;
-    previewUrl: string;
-  }
+export interface DirectoryFontItem {
+  slug: string;
+  title: string;
+  titleThai: string;
+  namespace: string;
+  type: 'sans-serif' | 'serif' | 'monospace' | 'cursive';
+  loop: 'looped' | 'loopless';
+  author: string;
+  weightsCount: number;
+  defaultWeight: number;
+  isVariable: boolean;
+  external: boolean;
+  previewUrl: string;
+}
 
-  interface Props {
-    fonts: DirectoryFontItem[];
-  }
+interface Props {
+  fonts: DirectoryFontItem[];
+}
 
-  let { fonts }: Props = $props();
+let { fonts }: Props = $props();
 
-  const DEFAULT_PREVIEW_TEXT = PREVIEW_MOTTOES[0];
-  const MAX_PREVIEW_LENGTH = 100;
+const DEFAULT_PREVIEW_TEXT = PREVIEW_MOTTOES[0];
+const MAX_PREVIEW_LENGTH = 100;
 
-  type LoopStyle = 'all' | 'looped' | 'loopless';
+type LoopStyle = 'all' | 'looped' | 'loopless';
 
-  let searchQuery = $state('');
-  let selectedPreset = $state<PreviewPresetSelection>('thai');
-  let previewText = $state(DEFAULT_PREVIEW_TEXT.slice(0, MAX_PREVIEW_LENGTH));
-  let fontSize = $state(32);
-  let selectedTypes = $state<string[]>([]);
-  let selectedLoop = $state<LoopStyle>('all');
-  let variableOnly = $state(false);
-  let viewMode = $state<'grid' | 'list'>('grid');
+let searchQuery = $state('');
+let selectedPreset = $state<PreviewPresetSelection>('thai');
+let previewText = $state(DEFAULT_PREVIEW_TEXT.slice(0, MAX_PREVIEW_LENGTH));
+let fontSize = $state(32);
+let selectedTypes = $state<string[]>([]);
+let selectedLoop = $state<LoopStyle>('all');
+let variableOnly = $state(false);
+let viewMode = $state<'grid' | 'list'>('grid');
 
-  // UI state for dropdowns & mobile filter drawer
-  let typeDropdownOpen = $state(false);
-  let loopDropdownOpen = $state(false);
-  let mobileFiltersOpen = $state(false);
-  let initializedFromUrl = $state(false);
+// UI state for dropdowns & mobile filter drawer
+let typeDropdownOpen = $state(false);
+let loopDropdownOpen = $state(false);
+let mobileFiltersOpen = $state(false);
+let initializedFromUrl = $state(false);
 
-  let typeDropdownEl = $state<HTMLDivElement | null>(null);
-  let loopDropdownEl = $state<HTMLDivElement | null>(null);
+let typeDropdownEl = $state<HTMLDivElement | null>(null);
+let loopDropdownEl = $state<HTMLDivElement | null>(null);
 
-  const loadedNamespaces = $state<Record<string, boolean>>({});
-  const injectedStyles = new Set<string>();
-  let fontLoadTick = $state(0);
+const loadedNamespaces = $state<Record<string, boolean>>({});
+const injectedStyles = new Set<string>();
+let fontLoadTick = $state(0);
 
-  function loadFontFace(item: DirectoryFontItem) {
-    if (injectedStyles.has(item.namespace)) return;
-    injectedStyles.add(item.namespace);
+function loadFontFace(item: DirectoryFontItem) {
+  if (injectedStyles.has(item.namespace)) return;
+  injectedStyles.add(item.namespace);
 
-    const style = document.createElement('style');
-    const weightDecl = item.isVariable ? '100 900' : String(item.defaultWeight || 400);
-    style.textContent = `@font-face {
+  const style = document.createElement('style');
+  const weightDecl = item.isVariable
+    ? '100 900'
+    : String(item.defaultWeight || 400);
+  style.textContent = `@font-face {
   font-family: 'TWF-Preview-${item.namespace}';
   src: url('${item.previewUrl}') format('woff2');
   font-style: normal;
   font-weight: ${weightDecl};
   font-display: swap;
 }`;
-    document.head.appendChild(style);
-    loadedNamespaces[item.namespace] = true;
-  }
+  document.head.appendChild(style);
+  loadedNamespaces[item.namespace] = true;
+}
 
-  function observeCard(node: HTMLElement, item: DirectoryFontItem) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            loadFontFace(item);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { rootMargin: '200px 0px' },
-    );
-    observer.observe(node);
-    return {
-      destroy() {
-        observer.disconnect();
-      },
-    };
-  }
-
-  const graphemeSegmenter =
-    typeof Intl !== 'undefined' && 'Segmenter' in Intl
-      ? new Intl.Segmenter('th', { granularity: 'grapheme' })
-      : null;
-
-  function getGraphemeOffsets(text: string): number[] {
-    const offsets = [0];
-    if (graphemeSegmenter) {
-      for (const seg of graphemeSegmenter.segment(text)) {
-        offsets.push(seg.index + seg.segment.length);
-      }
-    } else {
-      for (const ch of text) {
-        offsets.push(offsets[offsets.length - 1] + ch.length);
-      }
-    }
-    return offsets;
-  }
-
-  function countRangeLines(rects: DOMRectList, fontSizePx: number): number {
-    let lines = 0;
-    let lastTop = -Infinity;
-    const threshold = Math.max(4, fontSizePx * 0.5);
-    for (let i = 0; i < rects.length; i++) {
-      const r = rects[i];
-      if (r.height === 0 || r.width === 0) continue;
-      if (r.top - lastTop > threshold) {
-        lines++;
-        lastTop = r.top;
-      }
-    }
-    return lines;
-  }
-
-  function clampLines(
-    node: HTMLElement,
-    params: { text: string; size: number; tick: number },
-  ) {
-    let current = params;
-    let rafId = 0;
-    let lastWidth = -1;
-
-    const applyClamp = () => {
-      rafId = 0;
-      const fullText = current.text;
-      if (!fullText) {
-        node.textContent = '';
-        return;
-      }
-
-      node.textContent = fullText;
-      const textNode = node.firstChild;
-      if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return;
-
-      const range = document.createRange();
-      range.selectNodeContents(textNode);
-      if (countRangeLines(range.getClientRects(), current.size) <= 3) {
-        return;
-      }
-
-      const offsets = getGraphemeOffsets(fullText);
-      let lo = 0;
-      let hi = offsets.length - 1;
-
-      while (lo < hi) {
-        const mid = Math.ceil((lo + hi) / 2);
-        range.setStart(textNode, 0);
-        range.setEnd(textNode, offsets[mid]);
-        if (countRangeLines(range.getClientRects(), current.size) <= 3) {
-          lo = mid;
-        } else {
-          hi = mid - 1;
-        }
-      }
-
-      while (lo > 0) {
-        const prefix = fullText.slice(0, offsets[lo]).trimEnd();
-        const candidate = prefix ? `${prefix}…` : '…';
-        node.textContent = candidate;
-        const nextText = node.firstChild;
-        if (!nextText || nextText.nodeType !== Node.TEXT_NODE) break;
-        range.selectNodeContents(nextText);
-        if (countRangeLines(range.getClientRects(), current.size) <= 3) {
+function observeCard(node: HTMLElement, item: DirectoryFontItem) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          loadFontFace(item);
+          observer.disconnect();
           break;
         }
-        lo--;
       }
-    };
+    },
+    { rootMargin: '200px 0px' },
+  );
+  observer.observe(node);
+  return {
+    destroy() {
+      observer.disconnect();
+    },
+  };
+}
 
-    const schedule = () => {
+const graphemeSegmenter =
+  typeof Intl !== 'undefined' && 'Segmenter' in Intl
+    ? new Intl.Segmenter('th', { granularity: 'grapheme' })
+    : null;
+
+function getGraphemeOffsets(text: string): number[] {
+  const offsets = [0];
+  if (graphemeSegmenter) {
+    for (const seg of graphemeSegmenter.segment(text)) {
+      offsets.push(seg.index + seg.segment.length);
+    }
+  } else {
+    for (const ch of text) {
+      offsets.push(offsets[offsets.length - 1] + ch.length);
+    }
+  }
+  return offsets;
+}
+
+function countRangeLines(rects: DOMRectList, fontSizePx: number): number {
+  let lines = 0;
+  let lastTop = -Infinity;
+  const threshold = Math.max(4, fontSizePx * 0.5);
+  for (let i = 0; i < rects.length; i++) {
+    const r = rects[i];
+    if (r.height === 0 || r.width === 0) continue;
+    if (r.top - lastTop > threshold) {
+      lines++;
+      lastTop = r.top;
+    }
+  }
+  return lines;
+}
+
+function clampLines(
+  node: HTMLElement,
+  params: { text: string; size: number; tick: number },
+) {
+  let current = params;
+  let rafId = 0;
+  let lastWidth = -1;
+
+  const applyClamp = () => {
+    rafId = 0;
+    const fullText = current.text;
+    if (!fullText) {
+      node.textContent = '';
+      return;
+    }
+
+    node.textContent = fullText;
+    const textNode = node.firstChild;
+    if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return;
+
+    const range = document.createRange();
+    range.selectNodeContents(textNode);
+    if (countRangeLines(range.getClientRects(), current.size) <= 3) {
+      return;
+    }
+
+    const offsets = getGraphemeOffsets(fullText);
+    let lo = 0;
+    let hi = offsets.length - 1;
+
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      range.setStart(textNode, 0);
+      range.setEnd(textNode, offsets[mid]);
+      if (countRangeLines(range.getClientRects(), current.size) <= 3) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+
+    while (lo > 0) {
+      const prefix = fullText.slice(0, offsets[lo]).trimEnd();
+      const candidate = prefix ? `${prefix}…` : '…';
+      node.textContent = candidate;
+      const nextText = node.firstChild;
+      if (!nextText || nextText.nodeType !== Node.TEXT_NODE) break;
+      range.selectNodeContents(nextText);
+      if (countRangeLines(range.getClientRects(), current.size) <= 3) {
+        break;
+      }
+      lo--;
+    }
+  };
+
+  const schedule = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(applyClamp);
+  };
+
+  const resizeObserver = new ResizeObserver((entries) => {
+    const width = entries[0]?.contentRect.width ?? 0;
+    if (Math.abs(width - lastWidth) > 0.5) {
+      lastWidth = width;
+      schedule();
+    }
+  });
+  resizeObserver.observe(node);
+  schedule();
+
+  return {
+    update(next: { text: string; size: number; tick: number }) {
+      current = next;
+      schedule();
+    },
+    destroy() {
       if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(applyClamp);
-    };
+      resizeObserver.disconnect();
+    },
+  };
+}
 
-    const resizeObserver = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width ?? 0;
-      if (Math.abs(width - lastWidth) > 0.5) {
-        lastWidth = width;
-        schedule();
-      }
-    });
-    resizeObserver.observe(node);
-    schedule();
+const typeOptions = [
+  { value: 'sans-serif', label: 'Sans-serif' },
+  { value: 'serif', label: 'Serif' },
+  { value: 'monospace', label: 'Monospace' },
+  { value: 'cursive', label: 'Cursive' },
+];
 
-    return {
-      update(next: { text: string; size: number; tick: number }) {
-        current = next;
-        schedule();
-      },
-      destroy() {
-        if (rafId) cancelAnimationFrame(rafId);
-        resizeObserver.disconnect();
-      },
-    };
+const loopOptions: { value: LoopStyle; label: string }[] = [
+  { value: 'all', label: 'ทั้งหมด' },
+  { value: 'looped', label: 'มีหัว' },
+  { value: 'loopless', label: 'ไม่มีหัว' },
+];
+
+const validTypeSet = new Set(typeOptions.map((opt) => opt.value));
+
+function toggleType(typeValue: string) {
+  if (selectedTypes.includes(typeValue)) {
+    selectedTypes = selectedTypes.filter((t) => t !== typeValue);
+  } else {
+    selectedTypes = [...selectedTypes, typeValue];
   }
+}
 
-  const typeOptions = [
-    { value: 'sans-serif', label: 'Sans-serif' },
-    { value: 'serif', label: 'Serif' },
-    { value: 'monospace', label: 'Monospace' },
-    { value: 'cursive', label: 'Cursive' },
-  ];
-
-  const loopOptions: { value: LoopStyle; label: string }[] = [
-    { value: 'all', label: 'ทั้งหมด' },
-    { value: 'looped', label: 'มีหัว' },
-    { value: 'loopless', label: 'ไม่มีหัว' },
-  ];
-
-  const validTypeSet = new Set(typeOptions.map((opt) => opt.value));
-
-  function toggleType(typeValue: string) {
-    if (selectedTypes.includes(typeValue)) {
-      selectedTypes = selectedTypes.filter((t) => t !== typeValue);
-    } else {
-      selectedTypes = [...selectedTypes, typeValue];
-    }
-  }
-
-  function selectLoop(loopValue: LoopStyle) {
-    if (loopValue !== 'all' && selectedLoop === loopValue) {
-      selectedLoop = 'all';
-    } else {
-      selectedLoop = loopValue;
-    }
-    loopDropdownOpen = false;
-  }
-
-  function handlePreviewInput(e: Event) {
-    const target = e.currentTarget as HTMLInputElement;
-    selectedPreset = 'custom';
-    if (target.value.length > MAX_PREVIEW_LENGTH) {
-      previewText = target.value.slice(0, MAX_PREVIEW_LENGTH);
-    } else {
-      previewText = target.value;
-    }
-  }
-
-  const canShufflePreset = $derived(isPresetRandomizable(selectedPreset));
-
-  function handlePresetSelect(presetId: PreviewPresetId) {
-    selectedPreset = presetId;
-    previewText = getPreviewPresetText(presetId, previewText).slice(0, MAX_PREVIEW_LENGTH);
-  }
-
-  function handleShufflePreview() {
-    if (selectedPreset === 'custom' || !isPresetRandomizable(selectedPreset)) return;
-    previewText = getPreviewPresetText(selectedPreset, previewText).slice(0, MAX_PREVIEW_LENGTH);
-  }
-
-  const formatFilterCount = $derived(
-    selectedTypes.length + (selectedLoop !== 'all' ? 1 : 0),
-  );
-
-  const typeButtonLabel = $derived.by(() => {
-    if (selectedTypes.length === 0) return 'ประเภท: ทั้งหมด';
-    if (selectedTypes.length === 1) {
-      const found = typeOptions.find((o) => o.value === selectedTypes[0]);
-      return `ประเภท: ${found?.label ?? selectedTypes[0]}`;
-    }
-    return `ประเภท (${selectedTypes.length})`;
-  });
-
-  const loopButtonLabel = $derived.by(() => {
-    const foundLoop = loopOptions.find((o) => o.value === selectedLoop);
-    return `รูปแบบอักษรไทย: ${foundLoop?.label ?? 'ทั้งหมด'}`;
-  });
-
-  const filteredFonts = $derived.by(() => {
-    const q = searchQuery.trim().toLowerCase();
-
-    return fonts.filter((f) => {
-      if (selectedTypes.length > 0 && !selectedTypes.includes(f.type)) return false;
-      if (selectedLoop !== 'all' && f.loop !== selectedLoop) return false;
-      if (variableOnly && !f.isVariable) return false;
-      if (q) {
-        const match =
-          f.title.toLowerCase().includes(q) ||
-          f.titleThai.toLowerCase().includes(q) ||
-          f.author.toLowerCase().includes(q) ||
-          f.namespace.toLowerCase().includes(q);
-        if (!match) return false;
-      }
-      return true;
-    });
-  });
-
-  const activeFilterCount = $derived(
-    formatFilterCount + (variableOnly ? 1 : 0),
-  );
-
-  const hasActiveFilters = $derived(
-    searchQuery.trim() !== '' || activeFilterCount > 0,
-  );
-
-  function resetFormatFilters() {
-    selectedTypes = [];
+function selectLoop(loopValue: LoopStyle) {
+  if (loopValue !== 'all' && selectedLoop === loopValue) {
     selectedLoop = 'all';
+  } else {
+    selectedLoop = loopValue;
+  }
+  loopDropdownOpen = false;
+}
+
+function handlePreviewInput(e: Event) {
+  const target = e.currentTarget as HTMLInputElement;
+  selectedPreset = 'custom';
+  if (target.value.length > MAX_PREVIEW_LENGTH) {
+    previewText = target.value.slice(0, MAX_PREVIEW_LENGTH);
+  } else {
+    previewText = target.value;
+  }
+}
+
+const canShufflePreset = $derived(isPresetRandomizable(selectedPreset));
+
+function handlePresetSelect(presetId: PreviewPresetId) {
+  selectedPreset = presetId;
+  previewText = getPreviewPresetText(presetId, previewText).slice(
+    0,
+    MAX_PREVIEW_LENGTH,
+  );
+}
+
+function handleShufflePreview() {
+  if (selectedPreset === 'custom' || !isPresetRandomizable(selectedPreset))
+    return;
+  previewText = getPreviewPresetText(selectedPreset, previewText).slice(
+    0,
+    MAX_PREVIEW_LENGTH,
+  );
+}
+
+const formatFilterCount = $derived(
+  selectedTypes.length + (selectedLoop !== 'all' ? 1 : 0),
+);
+
+const typeButtonLabel = $derived.by(() => {
+  if (selectedTypes.length === 0) return 'ประเภท: ทั้งหมด';
+  if (selectedTypes.length === 1) {
+    const found = typeOptions.find((o) => o.value === selectedTypes[0]);
+    return `ประเภท: ${found?.label ?? selectedTypes[0]}`;
+  }
+  return `ประเภท (${selectedTypes.length})`;
+});
+
+const loopButtonLabel = $derived.by(() => {
+  const foundLoop = loopOptions.find((o) => o.value === selectedLoop);
+  return `รูปแบบอักษรไทย: ${foundLoop?.label ?? 'ทั้งหมด'}`;
+});
+
+const filteredFonts = $derived.by(() => {
+  const q = searchQuery.trim().toLowerCase();
+
+  return fonts.filter((f) => {
+    if (selectedTypes.length > 0 && !selectedTypes.includes(f.type))
+      return false;
+    if (selectedLoop !== 'all' && f.loop !== selectedLoop) return false;
+    if (variableOnly && !f.isVariable) return false;
+    if (q) {
+      const match =
+        f.title.toLowerCase().includes(q) ||
+        f.titleThai.toLowerCase().includes(q) ||
+        f.author.toLowerCase().includes(q) ||
+        f.namespace.toLowerCase().includes(q);
+      if (!match) return false;
+    }
+    return true;
+  });
+});
+
+const activeFilterCount = $derived(formatFilterCount + (variableOnly ? 1 : 0));
+
+const hasActiveFilters = $derived(
+  searchQuery.trim() !== '' || activeFilterCount > 0,
+);
+
+function resetFormatFilters() {
+  selectedTypes = [];
+  selectedLoop = 'all';
+}
+
+function resetFilters() {
+  searchQuery = '';
+  resetFormatFilters();
+  variableOnly = false;
+  typeDropdownOpen = false;
+  loopDropdownOpen = false;
+}
+
+// Sync URL query params whenever search/filter/view changes
+$effect(() => {
+  if (!initializedFromUrl) return;
+
+  const params = new URLSearchParams();
+  const q = searchQuery.trim();
+  if (q) params.set('q', q);
+  if (selectedTypes.length > 0) params.set('type', selectedTypes.join(','));
+  if (selectedLoop !== 'all') params.set('style', selectedLoop);
+  if (variableOnly) params.set('variable', '1');
+  if (viewMode !== 'grid') params.set('view', viewMode);
+
+  const qs = params.toString();
+  const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+  if (nextUrl !== currentUrl) {
+    window.history.replaceState(null, '', nextUrl);
+  }
+});
+
+onMount(() => {
+  // Restore state from URL query params
+  const params = new URLSearchParams(window.location.search);
+  const q = params.get('q');
+  if (q) searchQuery = q;
+
+  const typeParam = params.get('type');
+  if (typeParam) {
+    const parsedTypes = Array.from(
+      new Set(
+        typeParam
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => validTypeSet.has(s)),
+      ),
+    );
+    if (parsedTypes.length > 0) {
+      selectedTypes = parsedTypes;
+    }
   }
 
-  function resetFilters() {
-    searchQuery = '';
-    resetFormatFilters();
-    variableOnly = false;
-    typeDropdownOpen = false;
-    loopDropdownOpen = false;
+  const styleParam = params.get('style');
+  if (styleParam === 'looped' || styleParam === 'loopless') {
+    selectedLoop = styleParam;
   }
 
-  // Sync URL query params whenever search/filter/view changes
-  $effect(() => {
-    if (!initializedFromUrl) return;
+  const variableParam = params.get('variable');
+  if (variableParam === '1' || variableParam === 'true') {
+    variableOnly = true;
+  }
 
-    const params = new URLSearchParams();
-    const q = searchQuery.trim();
-    if (q) params.set('q', q);
-    if (selectedTypes.length > 0) params.set('type', selectedTypes.join(','));
-    if (selectedLoop !== 'all') params.set('style', selectedLoop);
-    if (variableOnly) params.set('variable', '1');
-    if (viewMode !== 'grid') params.set('view', viewMode);
+  const viewParam = params.get('view');
+  if (viewParam === 'list' || viewParam === 'grid') {
+    viewMode = viewParam;
+  }
 
-    const qs = params.toString();
-    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
-    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  initializedFromUrl = true;
 
-    if (nextUrl !== currentUrl) {
-      window.history.replaceState(null, '', nextUrl);
+  previewText = getRandomMotto().slice(0, MAX_PREVIEW_LENGTH);
+  // Preload first 6 fonts immediately for instant above-the-fold rendering
+  fonts.slice(0, 6).forEach(loadFontFace);
+
+  const handlePointerDown = (e: PointerEvent) => {
+    const target = e.target as Node | null;
+    if (!target) return;
+    if (
+      typeDropdownOpen &&
+      typeDropdownEl &&
+      !typeDropdownEl.contains(target)
+    ) {
+      typeDropdownOpen = false;
     }
-  });
-
-  onMount(() => {
-    // Restore state from URL query params
-    const params = new URLSearchParams(window.location.search);
-    const q = params.get('q');
-    if (q) searchQuery = q;
-
-    const typeParam = params.get('type');
-    if (typeParam) {
-      const parsedTypes = Array.from(
-        new Set(
-          typeParam
-            .split(',')
-            .map((s) => s.trim())
-            .filter((s) => validTypeSet.has(s)),
-        ),
-      );
-      if (parsedTypes.length > 0) {
-        selectedTypes = parsedTypes;
-      }
+    if (
+      loopDropdownOpen &&
+      loopDropdownEl &&
+      !loopDropdownEl.contains(target)
+    ) {
+      loopDropdownOpen = false;
     }
+  };
 
-    const styleParam = params.get('style');
-    if (styleParam === 'looped' || styleParam === 'loopless') {
-      selectedLoop = styleParam;
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      typeDropdownOpen = false;
+      loopDropdownOpen = false;
     }
+  };
 
-    const variableParam = params.get('variable');
-    if (variableParam === '1' || variableParam === 'true') {
-      variableOnly = true;
-    }
+  const handleFontLoad = () => {
+    fontLoadTick += 1;
+  };
 
-    const viewParam = params.get('view');
-    if (viewParam === 'list' || viewParam === 'grid') {
-      viewMode = viewParam;
-    }
-
-    initializedFromUrl = true;
-
-    previewText = getRandomMotto().slice(0, MAX_PREVIEW_LENGTH);
-    // Preload first 6 fonts immediately for instant above-the-fold rendering
-    fonts.slice(0, 6).forEach(loadFontFace);
-
-    const handlePointerDown = (e: PointerEvent) => {
-      const target = e.target as Node | null;
-      if (!target) return;
-      if (typeDropdownOpen && typeDropdownEl && !typeDropdownEl.contains(target)) {
-        typeDropdownOpen = false;
-      }
-      if (loopDropdownOpen && loopDropdownEl && !loopDropdownEl.contains(target)) {
-        loopDropdownOpen = false;
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        typeDropdownOpen = false;
-        loopDropdownOpen = false;
-      }
-    };
-
-    const handleFontLoad = () => {
-      fontLoadTick += 1;
-    };
-
-    window.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    document.fonts?.addEventListener('loadingdone', handleFontLoad);
-    return () => {
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-      document.fonts?.removeEventListener('loadingdone', handleFontLoad);
-    };
-  });
+  window.addEventListener('pointerdown', handlePointerDown);
+  window.addEventListener('keydown', handleKeyDown);
+  document.fonts?.addEventListener('loadingdone', handleFontLoad);
+  return () => {
+    window.removeEventListener('pointerdown', handlePointerDown);
+    window.removeEventListener('keydown', handleKeyDown);
+    document.fonts?.removeEventListener('loadingdone', handleFontLoad);
+  };
+});
 </script>
 
 <div>
