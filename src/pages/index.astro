@@ -28,9 +28,21 @@ const fonts: DirectoryFontItem[] = fontEntries
     };
   })
   .sort((a, b) => a.title.localeCompare(b.title));
+
+const pageTitle = `Thai Web Fonts — รวมฟอนต์ภาษาไทยใช้ฟรี ${fonts.length} ฟอนต์ พร้อม CDN`;
+const pageDescription = `รวมฟอนต์ภาษาไทยใช้ฟรี ${fonts.length} ฟอนต์ ทั้งมีหัวและไม่มีหัว พร้อมลิงก์ CDN ผ่าน jsDelivr และดาวน์โหลดไฟล์ฟอนต์ ทดลองพิมพ์ได้ทันที ใช้เชิงพาณิชย์ได้ฟรี`;
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Thai Web Fonts',
+  alternateName: 'รวมฟอนต์ภาษาไทยใช้ฟรี',
+  url: new URL('/', Astro.site).toString(),
+  inLanguage: 'th',
+  description: pageDescription,
+};
 ---
 
-<BaseLayout title="Thai Web Fonts">
+<BaseLayout fullTitle={pageTitle} description={pageDescription} jsonLd={homeJsonLd}>
   <section class="py-8 sm:py-10">
     <div class="mx-auto mb-8 max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary">

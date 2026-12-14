@@ -1,6 +1,6 @@
 ---
-title: เริ่มต้นใช้งาน
-description: เริ่มใช้งาน CDN ฟอนต์ไทย Thai Web Fonts ใช้ฟรี
+title: เริ่มต้นใช้งาน CDN ฟอนต์ไทย
+description: คู่มือเริ่มต้นใช้งาน CDN ฟอนต์ภาษาไทยฟรีผ่าน jsDelivr รองรับไฟล์ WOFF2 ทั้งแบบ @font-face และลิงก์ CSS สำหรับเว็บไซต์ทุกประเภท
 toc: true
 order: 100
 ---

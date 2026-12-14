@@ -387,8 +387,7 @@ const waterfallSizes = [48, 36, 24, 18, 14];
   </div>
 
   <!-- Tab 1: Specimen -->
-  {#if activeTab === 'specimen'}
-    <div class="space-y-8">
+  <div class="space-y-8" class:hidden={activeTab !== 'specimen'}>
       <!-- Controls -->
       <div
         class="flex flex-col gap-5 rounded-2xl border border-line bg-surface-subtle/70 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8"
@@ -582,7 +581,7 @@ const waterfallSizes = [48, 36, 24, 18, 14];
     </div>
 
   <!-- Tab 2: Glyphs -->
-  {:else if activeTab === 'glyphs'}
+  {#if activeTab === 'glyphs'}
     <div class="space-y-5">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative max-w-sm flex-1">
@@ -700,9 +699,10 @@ const waterfallSizes = [48, 36, 24, 18, 14];
         </div>
       {/if}
     </div>
+  {/if}
 
   <!-- Tab 3: Usage -->
-  {:else if activeTab === 'usage'}
+  <div class:hidden={activeTab !== 'usage'}>
     {#if external}
       <div class="space-y-6">
         <div
@@ -859,5 +859,5 @@ const waterfallSizes = [48, 36, 24, 18, 14];
         {/if}
       </div>
     {/if}
-  {/if}
+  </div>
 </div>
