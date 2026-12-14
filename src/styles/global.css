@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic color tokens (Light mode defaults) */
+@theme {
+  /* Surfaces */
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #fafafa;
+  --color-surface-muted: #f4f4f5;
+  --color-surface-emphasis: #e4e4e7;
+
+  /* Text / Foreground */
+  --color-ink: #18181b;
+  --color-ink-secondary: #3f3f46;
+  --color-ink-muted: #52525b;
+  --color-ink-subtle: #a1a1aa;
+
+  /* Borders & Dividers */
+  --color-line: #e4e4e7;
+  --color-line-subtle: #f4f4f5;
+  --color-line-strong: #d4d4d8;
+
+  /* Primary Action (high-contrast button & active controls) */
+  --color-primary: #18181b;
+  --color-primary-hover: #27272a;
+  --color-on-primary: #ffffff;
+
+  /* Brand / Accent */
+  --color-accent: #4f46e5;
+  --color-accent-soft: #eef2ff;
+  --color-accent-ink: #4338ca;
+  --color-accent-line: #c7d2fe;
+
+  /* Semantic Status */
+  --color-success: #10b981;
+  --color-success-soft: #d1fae5;
+  --color-success-ink: #065f46;
+
+  --color-warning-soft: #fffbeb;
+  --color-warning-ink: #78350f;
+  --color-warning-line: #fde68a;
+
+  --color-danger-soft: #fef2f2;
+  --color-danger-ink: #b91c1c;
+  --color-danger-line: #fecaca;
+
+  /* Code Blocks (always dark) */
+  --color-code-bg: #09090b;
+  --color-code-header: #18181b;
+  --color-code-surface: #27272a;
+  --color-code-surface-hover: #3f3f46;
+  --color-code-border: #3f3f46;
+  --color-code-ink: #f4f4f5;
+}
+
+/* Dark mode semantic overrides */
+html.dark {
+  color-scheme: dark;
+
+  --color-canvas: #09090b;
+  --color-surface: #18181b;
+  --color-surface-subtle: #18181b;
+  --color-surface-muted: #27272a;
+  --color-surface-emphasis: #3f3f46;
+
+  --color-ink: #f4f4f5;
+  --color-ink-secondary: #d4d4d8;
+  --color-ink-muted: #a1a1aa;
+  --color-ink-subtle: #71717a;
+
+  --color-line: #27272a;
+  --color-line-subtle: #27272a;
+  --color-line-strong: #3f3f46;
+
+  --color-primary: #f4f4f5;
+  --color-primary-hover: #e4e4e7;
+  --color-on-primary: #18181b;
+
+  --color-accent: #818cf8;
+  --color-accent-soft: #1e1b4b;
+  --color-accent-ink: #a5b4fc;
+  --color-accent-line: #312e81;
+
+  --color-success: #34d399;
+  --color-success-soft: #022c22;
+  --color-success-ink: #6ee7b7;
+
+  --color-warning-soft: #451a03;
+  --color-warning-ink: #fde68a;
+  --color-warning-line: #78350f;
+
+  --color-danger-soft: #450a0a;
+  --color-danger-ink: #fca5a5;
+  --color-danger-line: #7f1d1d;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family:
+      "Noto Sans Thai",
+      "Anuphan",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}

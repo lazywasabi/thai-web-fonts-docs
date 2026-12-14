@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="ไม่พบหน้าที่ต้องการ (404)">
+  <section class="mx-auto flex max-w-xl flex-col items-center justify-center px-4 py-24 text-center">
+    <p class="font-mono text-sm font-semibold text-accent">404</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-ink">
+      ไม่พบหน้าที่ต้องการ
+    </h1>
+    <p class="mt-3 text-sm text-ink-muted">
+      หน้าเว็บนี้อาจถูกย้ายหรือไม่มีอยู่แล้ว ลองกลับไปดูรายการฟอนต์ทั้งหมดได้เลยครับ
+    </p>
+    <a
+      href="/"
+      class="mt-6 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-on-primary hover:bg-primary-hover"
+    >
+      กลับหน้าแรก
+    </a>
+  </section>
+</BaseLayout>

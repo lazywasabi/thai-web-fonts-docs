@@ -1,0 +1,19 @@
+---
+title: Bai Jamjuree
+menu:
+  sidebar:
+    parent: fonts
+font:
+  title: Bai Jamjuree
+  titleThai: ใบจามจุรี
+  namespace: BaiJamjuree
+  type: sans-serif
+  loop: looped
+  author: คัดสรร ดีมาก
+  thaifaces: https://thaifaces.com/specimen/bai-jamjuree/
+  website: https://cadsondemak.github.io/Bai-Jamjuree/
+  source: https://github.com/cadsondemak/Bai-Jamjuree
+  license: '[SIL Open Font License, version 1.1](https://github.com/cadsondemak/Bai-Jamjuree/blob/master/OFL.txt)'
+  weight:
+    weight: [200, 300, 400, 500, 600, 700]
+---

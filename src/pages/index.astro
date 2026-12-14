@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FontDirectory, { type DirectoryFontItem } from '../components/FontDirectory.svelte';
+import { getPreviewWoff2Url, TWF_VERSION } from '../lib/fonts';
+
+const fontEntries = await getCollection('fonts');
+
+const fonts: DirectoryFontItem[] = fontEntries
+  .map((entry) => {
+    const f = entry.data.font;
+    return {
+      slug: entry.id,
+      title: f.title,
+      titleThai: f.titleThai,
+      namespace: f.namespace,
+      type: f.type,
+      loop: f.loop,
+      author: f.author,
+      weightsCount: f.weight.weight.length,
+      defaultWeight: f.weight.default ?? 400,
+      isVariable: Boolean(f.variable),
+      external: Boolean(f.external),
+      previewUrl: getPreviewWoff2Url(f.namespace, f.external),
+    };
+  })
+  .sort((a, b) => a.title.localeCompare(b.title));
+---
+
+<BaseLayout title="Thai Web Fonts">
+  <section class="py-8 sm:py-10">
+    <div class="mx-auto mb-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary">
+        <span>v{TWF_VERSION}</span>
+        <span class="text-ink-subtle">•</span>
+        <span>{fonts.length} ฟอนต์</span>
+      </div>
+      <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        รวมฟอนต์ภาษาไทยใช้ฟรี
+      </h1>
+      <p class="mt-2 text-base text-ink-muted">
+        ใช้งานเชิงพาณิชย์ฟรีทุกฟอนต์ พร้อม CDN ผ่าน jsDelivr หรือดาวน์โหลดไฟล์ฟอนต์เพื่อการใช้งานทุกรูปแบบ
+      </p>
+    </div>
+
+    <FontDirectory client:load fonts={fonts} />
+  </section>
+</BaseLayout>

@@ -1,4 +1,0 @@
-User-agent: *
-Disallow: /download/
-
-Sitemap: https://fonts.shabu.dev/sitemap.xml

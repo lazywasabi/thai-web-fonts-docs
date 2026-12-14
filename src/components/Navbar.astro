@@ -1,0 +1,180 @@
+---
+import ThemeToggle from './ThemeToggle.svelte';
+import { BookOpen, BookType, ExternalLink, Menu, X } from '@lucide/astro';
+
+const pathname = Astro.url.pathname;
+const isFonts = pathname === '/' || pathname.startsWith('/fonts');
+const isDocs = pathname.startsWith('/docs');
+---
+
+<header class="sticky top-0 z-40 border-b border-line/80 bg-canvas/85 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-6">
+      <a
+        href="/"
+        class="flex shrink-0 items-center whitespace-nowrap text-lg font-bold tracking-tight text-ink"
+      >
+        <span>Thai Web Fonts</span>
+      </a>
+
+      <nav class="hidden items-center gap-1 md:flex" aria-label="เมนูหลัก">
+        <a
+          href="/"
+          class:list={[
+            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+            isFonts
+              ? 'bg-surface-muted text-ink'
+              : 'text-ink-muted hover:bg-surface-muted/70 hover:text-ink',
+          ]}
+        >
+          <BookType class="h-4 w-4" />
+          ฟอนต์ทั้งหมด
+        </a>
+        <a
+          href="/docs/getting-started/"
+          class:list={[
+            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+            isDocs
+              ? 'bg-surface-muted text-ink'
+              : 'text-ink-muted hover:bg-surface-muted/70 hover:text-ink',
+          ]}
+        >
+          <BookOpen class="h-4 w-4" />
+          การใช้งาน
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="hidden items-center gap-1 sm:flex">
+        <a
+          href="https://github.com/lazywasabi/thai-web-fonts"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+        >
+          GitHub
+          <ExternalLink class="h-3.5 w-3.5 opacity-60" />
+        </a>
+        <a
+          href="https://www.jsdelivr.com/package/gh/lazywasabi/thai-web-fonts"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+        >
+          jsDelivr
+          <ExternalLink class="h-3.5 w-3.5 opacity-60" />
+        </a>
+      </div>
+
+      <div class="hidden md:block">
+        <ThemeToggle client:load />
+      </div>
+
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="เปิดเมนู"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex items-center justify-center rounded-lg border border-line p-2 text-ink-muted hover:bg-surface-muted md:hidden"
+      >
+        <Menu class="h-5 w-5" data-menu-open />
+        <X class="hidden h-5 w-5" data-menu-close />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div
+    id="mobile-menu"
+    class="absolute inset-x-0 top-full z-50 hidden border-b border-line bg-canvas/95 px-4 py-3 shadow-lg backdrop-blur-md md:hidden"
+  >
+    <nav class="flex flex-col gap-1" aria-label="เมนูมือถือ">
+      <a
+        href="/"
+        class:list={[
+          'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium',
+          isFonts
+            ? 'bg-surface-muted text-ink'
+            : 'text-ink-secondary hover:bg-surface-muted',
+        ]}
+      >
+        <BookType class="h-4 w-4" />
+        ฟอนต์ทั้งหมด
+      </a>
+      <a
+        href="/docs/getting-started/"
+        class:list={[
+          'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium',
+          isDocs
+            ? 'bg-surface-muted text-ink'
+            : 'text-ink-secondary hover:bg-surface-muted',
+        ]}
+      >
+        <BookOpen class="h-4 w-4" />
+        การใช้งาน
+      </a>
+      <div class="my-1 border-t border-line"></div>
+      <a
+        href="https://github.com/lazywasabi/thai-web-fonts"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-muted"
+      >
+        <span>GitHub</span>
+        <ExternalLink class="h-4 w-4 opacity-60" />
+      </a>
+      <a
+        href="https://www.jsdelivr.com/package/gh/lazywasabi/thai-web-fonts"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-muted"
+      >
+        <span>jsDelivr</span>
+        <ExternalLink class="h-4 w-4 opacity-60" />
+      </a>
+      <div class="my-1 border-t border-line"></div>
+      <div class="flex items-center justify-between px-3 py-1.5">
+        <span class="text-sm font-medium text-ink-secondary">ธีมสี</span>
+        <ThemeToggle client:load />
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  const openIcon = btn?.querySelector('[data-menu-open]');
+  const closeIcon = btn?.querySelector('[data-menu-close]');
+
+  function setMenuOpen(open: boolean) {
+    btn?.setAttribute('aria-expanded', String(open));
+    menu?.classList.toggle('hidden', !open);
+    openIcon?.classList.toggle('hidden', open);
+    closeIcon?.classList.toggle('hidden', !open);
+  }
+
+  btn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    setMenuOpen(!expanded);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (
+      btn?.getAttribute('aria-expanded') === 'true' &&
+      menu &&
+      !menu.contains(e.target as Node)
+    ) {
+      setMenuOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false);
+    }
+  });
+</script>

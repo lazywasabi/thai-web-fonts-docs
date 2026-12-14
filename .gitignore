@@ -2,3 +2,8 @@
 .hugo_build.lock
 node_modules/
 resources
+dist/
+.astro/
+.venv/
+__pycache__/
+*.py[cod]

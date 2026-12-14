@@ -1,0 +1,64 @@
+# Thai Web Fonts Docs — Agent Guide
+
+Documentation and directory website for **Thai Web Fonts** (`https://thaiwebfonts.pages.dev`), curating 54 free-to-use Thai web fonts (WOFF2) hosted via jsDelivr CDN or downloadable as `.zip` archives.
+
+## Tech Stack
+
+- **Framework**: Astro (`output: 'static'`, Content Collections with Zod schemas)
+- **Interactive Islands**: Svelte 5 (`@astrojs/svelte`)
+- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`, `@tailwindcss/typography`, class-based dark mode via `@custom-variant dark`) — **do not use daisyUI**
+- **Icons**: `@lucide/svelte` (Svelte) and `@lucide/astro` (Astro)
+- **Package Manager**: `pnpm` (never `npm`; keep `pnpm-lock.yaml` committed)
+- **Font Sync Script**: Python 3 with `fonttools[woff]` (`.venv/bin/python scripts/sync-fonts.py`)
+
+## Commands
+
+```bash
+pnpm install              # Install Node dependencies
+pnpm dev                  # Start local dev server
+pnpm check                # Run Astro + TypeScript diagnostics
+pnpm build                # Build static site to dist/
+pnpm preview              # Preview built site locally
+
+# Regenerate src/data/fonts-meta.json and public/data/glyphs/*.json
+.venv/bin/python scripts/sync-fonts.py
+```
+
+## Repository Layout
+
+- `src/content.config.ts` — Zod schemas for `fonts` and `docs` collections
+- `src/content/fonts/*.md` — 54 font metadata entries (and optional custom notes)
+- `src/content/docs/*.md` — Documentation pages (`getting-started`, `versioning`, `changelog`)
+- `src/data/fonts-meta.json` — Machine-generated version numbers (`twfVersion`, `twfVersionMinor`, `twfVersionMajor`) and `.woff2` file lists per namespace
+- `public/data/glyphs/<Namespace>.json` — Machine-generated Unicode codepoints per font (lazy-loaded by the Glyphs tab)
+- `src/lib/fonts.ts` — CDN URL builders, weight name mappings, and `fonts-meta.json` helpers
+- `src/lib/preview-texts.ts` — Thai provincial mottoes used for random specimen preview text
+- `src/components/FontDirectory.svelte` — Home page search, filters, global preview controls, and lazy `@font-face` font cards
+- `src/components/FontDetailTabs.svelte` — Font detail tabs (Specimen, Glyphs, Usage)
+- `src/pages/fonts/[slug].astro` — Static routes for all 54 fonts (`/fonts/<slug>/`)
+- `src/pages/docs/[...slug].astro` — Documentation routes (`/docs/getting-started/`, `/docs/versioning/`, `/docs/changelog/`)
+- `public/_redirects` — Cloudflare Pages 301 redirects (`/fonts` → `/`, `/fonts/` → `/`, `/fonts/noto-sans-thai-ui/` → `/fonts/noto-sans-thai/`)
+- `scripts/sync-fonts.py` — Syncs `.woff2` file lists from `~/Projects/thai-web-fonts` (or shallow-clones from GitHub into a temporary directory if not present locally) and extracts glyph codepoints
+- `.github/workflows/deploy.yml` — Builds `dist/` with `pnpm` and deploys to Cloudflare Pages (`--project-name=thaiwebfonts`)
+
+## Project Conventions & Gotchas
+
+- **Committed generated data**: `~/Projects/thai-web-fonts` is a separate local repository and is not checked out in GitHub Actions CI. Always run `scripts/sync-fonts.py` locally and commit `src/data/fonts-meta.json` and `public/data/glyphs/*.json` whenever fonts or versions change.
+- **External fonts (`MiSansThai`)**: Marked `external: true` with `contentPlacement: usage` and custom weights (`150–700`, default `330`). It has no jsDelivr CDN files; preview and glyph extraction pair `MiSansThaiVF.woff2` with `MiSansLatinVF.woff2`, and its usage notes render inside the Usage tab via the `usageExtra` slot.
+- **Variable-only fonts**: Fonts with `variable.only: true` (e.g., `GoogleSansThai`, `GoogleSansThaiLoopless`) only show Variable CSS snippets in the Usage tab.
+- **Dark mode**: Persisted in `localStorage` (`light` / `dark` / `system`) with an inline `<head>` script in `src/layouts/BaseLayout.astro` to prevent FOUC and `color-scheme: dark` in `src/styles/global.css`.
+- **Prose code styling**: Keep `prose-code:before:content-none prose-code:after:content-none` on `.prose` containers so inline `<code>` does not render extra backticks.
+
+## Verification
+
+Before finishing any code or content change, run:
+
+```bash
+pnpm check && pnpm build
+```
+
+Both must exit with 0 errors.
+
+## Documentation Maintenance
+
+When a change makes any instruction or reference here inaccurate (such as adding/removing scripts, changing collection schemas, or updating build/deploy commands), update `AGENTS.md` in the same change. Keep `AGENTS.md` concise and focused on durable project guidance.

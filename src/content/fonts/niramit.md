@@ -1,0 +1,19 @@
+---
+title: Niramit
+menu:
+  sidebar:
+    parent: fonts
+font:
+  title: Niramit
+  titleThai: นิรมิตร
+  namespace: Niramit
+  type: sans-serif
+  loop: looped
+  author: คัดสรร ดีมาก
+  thaifaces: https://thaifaces.com/specimen/niramit/
+  website: https://cadsondemak.github.io/Niramit/
+  source: https://github.com/cadsondemak/Niramit
+  license: '[SIL Open Font License, version 1.1](https://github.com/cadsondemak/Niramit/blob/master/OFL.txt)'
+  weight:
+    weight: [200, 300, 400, 500, 600, 700]
+---

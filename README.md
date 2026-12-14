@@ -3,8 +3,8 @@
 เว็บไซต์ [Thai Web Fonts](https://thaiwebfonts.pages.dev/)
 
 - สร้างด้วย
-  - [Hugo](https://gohugo.io/)
-  - [Bootstrap](https://getbootstrap.com/)
-  - [Bootstrap Icons](https://icons.getbootstrap.com/)
-  - [Tabler Icons](https://tabler-icons.io/)
+  - [Astro](https://astro.build/)
+  - [Tailwind CSS](https://tailwindcss.com/)
+  - [Svelte](https://svelte.dev/)
+  - [Lucide](https://lucide.dev/)
 - โฮสต์บน [Cloudflare Pages](https://pages.cloudflare.com/)

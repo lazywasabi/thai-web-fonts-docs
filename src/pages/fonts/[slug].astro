@@ -1,0 +1,198 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FontDetailTabs from '../../components/FontDetailTabs.svelte';
+import {
+  CDN_BASE,
+  MISANS_WEIGHT_NAMES,
+  TYPE_LABELS,
+  WEIGHT_NAMES,
+  getDownloadUrl,
+  getFontFiles,
+  getStaticCssUrl,
+  getStaticFontFaceCss,
+  getVariableCssUrl,
+  getVariableFontFaceCss,
+} from '../../lib/fonts';
+import { Download, ExternalLink } from '@lucide/astro';
+
+export async function getStaticPaths() {
+  const fonts = await getCollection('fonts');
+  return fonts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const f = entry.data.font;
+const loopLabel = f.loop === 'looped' ? 'มีหัว' : 'ไม่มีหัว';
+const files = getFontFiles(f.namespace);
+const downloadUrl = getDownloadUrl(f.namespace, f.download);
+
+function parseMarkdownLink(md?: string): { label: string; url: string } | null {
+  if (!md) return null;
+  const match = md.match(/^\[(.+?)\]\((.+?)\)$/);
+  if (match) return { label: match[1], url: match[2] };
+  return { label: md, url: md };
+}
+
+const licenseLink = parseMarkdownLink(f.license);
+const hasVarWidth = Boolean(f.variable?.width);
+const staticCssUrl = getStaticCssUrl(f.namespace);
+const variableCssUrl = getVariableCssUrl(f.namespace, hasVarWidth);
+const staticFontFaceCss = getStaticFontFaceCss(f.title, f.namespace, f.weight.weight);
+const variableFontFaceCss = f.variable
+  ? getVariableFontFaceCss(f.title, f.namespace, f.variable)
+  : '';
+const weightLabels = f.namespace === 'MiSansThai' ? MISANS_WEIGHT_NAMES : WEIGHT_NAMES;
+const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
+const pageDescription = f.external
+  ? `ฟอนต์ ${f.title} (${f.titleThai}) ใช้ฟรี และ CDN ฟอนต์ไทยอื่นๆ`
+  : `CDN ฟอนต์ ${f.title} (${f.titleThai}) ใช้ฟรี และ CDN ฟอนต์ไทยอื่นๆ`;
+---
+
+<BaseLayout title={entry.data.title} description={pageDescription}>
+  <article class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <!-- Font Header -->
+    <header class="mb-4 flex flex-col justify-between gap-6 md:flex-row md:items-start">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            {f.title}
+          </h1>
+          <span class="text-xl font-medium text-ink-muted">{f.titleThai}</span>
+        </div>
+
+        <p class="text-sm text-ink-muted">
+          โดย <strong class="font-semibold text-ink">{f.author}</strong>
+        </p>
+
+        <!-- Badges -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
+            {TYPE_LABELS[f.type] ?? f.type}
+          </span>
+          <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
+            {loopLabel}
+          </span>
+          {f.variable && (
+            <span class="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent-ink">
+              Variable Font
+            </span>
+          )}
+          <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-muted">
+            {f.weight.weight.length} น้ำหนัก
+          </span>
+        </div>
+
+        <!-- External Links -->
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-sm">
+          {f.website && (
+            <a
+              href={f.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-ink-muted hover:text-ink hover:underline"
+            >
+              <span>เว็บไซต์</span>
+              <ExternalLink class="h-3.5 w-3.5 opacity-60" />
+            </a>
+          )}
+          {f.source && (
+            <a
+              href={f.source}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-ink-muted hover:text-ink hover:underline"
+            >
+              <span>ซอร์สโค้ด</span>
+              <ExternalLink class="h-3.5 w-3.5 opacity-60" />
+            </a>
+          )}
+          {f.thaifaces && (
+            <a
+              href={f.thaifaces}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-ink-muted hover:text-ink hover:underline"
+            >
+              <span>ไทยเฟซ</span>
+              <ExternalLink class="h-3.5 w-3.5 opacity-60" />
+            </a>
+          )}
+          {licenseLink && (
+            <a
+              href={licenseLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-ink-muted hover:text-ink hover:underline"
+            >
+              <span>สัญญาอนุญาต: {licenseLink.label}</span>
+              <ExternalLink class="h-3.5 w-3.5 shrink-0 opacity-60" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Direct Download Button -->
+      <div class="shrink-0">
+        {f.external ? (
+          <a
+            href={downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover"
+          >
+            <span>ดาวน์โหลดจากเว็บไซต์ผู้พัฒนา</span>
+            <ExternalLink class="h-5 w-5" />
+          </a>
+        ) : (
+          <a
+            href={downloadUrl}
+            download
+            class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover"
+          >
+            <Download class="h-5 w-5" />
+            <span>ดาวน์โหลดฟอนต์</span>
+          </a>
+        )}
+      </div>
+    </header>
+
+    <!-- Custom Notes / Alerts from Markdown Body (unless placed inside Usage tab) -->
+    {hasBody && entry.data.contentPlacement !== 'usage' && (
+      <div class="prose prose-zinc mb-5 max-w-none rounded-2xl border border-line bg-surface-subtle/70 p-5 prose-a:text-accent prose-code:before:content-none prose-code:after:content-none dark:prose-invert">
+        <Content />
+      </div>
+    )}
+
+    <!-- 3 Interactive Tabs -->
+    <FontDetailTabs
+      client:load
+      title={f.title}
+      namespace={f.namespace}
+      weights={f.weight.weight}
+      defaultWeight={f.weight.default ?? 400}
+      variable={f.variable}
+      external={Boolean(f.external)}
+      files={files}
+      cdnBase={CDN_BASE}
+      staticCssUrl={staticCssUrl}
+      variableCssUrl={variableCssUrl}
+      staticFontFaceCss={staticFontFaceCss}
+      variableFontFaceCss={variableFontFaceCss}
+      weightLabels={weightLabels}
+    >
+      {hasBody && entry.data.contentPlacement === 'usage' && (
+        <div
+          slot="usageExtra"
+          class="prose prose-zinc max-w-none rounded-2xl border border-line bg-surface-subtle/70 p-5 prose-a:text-accent prose-code:before:content-none prose-code:after:content-none dark:prose-invert"
+        >
+          <Content />
+        </div>
+      )}
+    </FontDetailTabs>
+  </article>
+</BaseLayout>

@@ -1,0 +1,19 @@
+---
+title: Chonburi
+menu:
+  sidebar:
+    parent: fonts
+font:
+  title: Chonburi
+  titleThai: ชลบุรี
+  namespace: Chonburi
+  type: serif
+  loop: loopless
+  author: คัดสรร ดีมาก
+  thaifaces: https://thaifaces.com/specimen/chonburi/
+  website: https://cadsondemak.github.io/chonburi/
+  source: https://github.com/cadsondemak/chonburi
+  license: '[SIL Open Font License, version 1.1](https://github.com/cadsondemak/chonburi/blob/master/OFL.txt)'
+  weight:
+    weight: [400]
+---

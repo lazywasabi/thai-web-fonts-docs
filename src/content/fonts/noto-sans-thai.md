@@ -1,0 +1,26 @@
+---
+title: Noto Sans Thai
+menu:
+  sidebar:
+    parent: fonts
+font:
+  title: Noto Sans Thai
+  titleThai: โนโต แซนส์ ไทย
+  namespace: NotoSansThai
+  type: sans-serif
+  loop: loopless
+  author: Google
+  thaifaces: https://thaifaces.com/specimen/noto-sans-thai/
+  website: https://fonts.google.com/noto/specimen/Noto+Sans+Thai
+  source: https://github.com/notofonts/thai
+  license: '[SIL Open Font License, version 1.1](https://github.com/notofonts/thai/blob/main/OFL.txt)'
+  weight:
+    weight: [100, 200, 300, 400, 500, 600, 700, 800, 900]
+  variable:
+    weight:
+      min: 100
+      max: 900
+    width:
+      min: 62.5
+      max: 100
+---

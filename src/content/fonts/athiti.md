@@ -1,0 +1,19 @@
+---
+title: Athiti
+menu:
+  sidebar:
+    parent: fonts
+font:
+  title: Athiti
+  titleThai: อทิติ
+  namespace: Athiti
+  type: sans-serif
+  loop: loopless
+  author: คัดสรร ดีมาก
+  thaifaces: https://thaifaces.com/specimen/athiti/
+  website: https://cadsondemak.github.io/athiti/
+  source: https://github.com/cadsondemak/athiti
+  license: '[SIL Open Font License, version 1.1](https://github.com/cadsondemak/athiti/blob/master/OFL)'
+  weight:
+    weight: [200, 300, 400, 500, 600, 700]
+---

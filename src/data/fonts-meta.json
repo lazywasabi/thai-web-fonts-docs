@@ -1,0 +1,684 @@
+{
+  "twfVersion": "7.7.1",
+  "twfVersionMinor": "7.7",
+  "twfVersionMajor": "7",
+  "fonts": {
+    "Anakotmai": {
+      "files": [
+        "Anakotmai-Bold.woff2",
+        "Anakotmai-Light.woff2",
+        "Anakotmai-Medium.woff2"
+      ]
+    },
+    "Anuphan": {
+      "files": [
+        "Anuphan-Bold.woff2",
+        "Anuphan-ExtraLight.woff2",
+        "Anuphan-Light.woff2",
+        "Anuphan-Medium.woff2",
+        "Anuphan-Regular.woff2",
+        "Anuphan-SemiBold.woff2",
+        "Anuphan-Thin.woff2",
+        "var/Anuphan[wght].woff2"
+      ]
+    },
+    "Athiti": {
+      "files": [
+        "Athiti-Bold.woff2",
+        "Athiti-ExtraLight.woff2",
+        "Athiti-Light.woff2",
+        "Athiti-Medium.woff2",
+        "Athiti-Regular.woff2",
+        "Athiti-SemiBold.woff2"
+      ]
+    },
+    "BaiJamjuree": {
+      "files": [
+        "BaiJamjuree-Bold.woff2",
+        "BaiJamjuree-BoldItalic.woff2",
+        "BaiJamjuree-ExtraLight.woff2",
+        "BaiJamjuree-ExtraLightItalic.woff2",
+        "BaiJamjuree-Italic.woff2",
+        "BaiJamjuree-Light.woff2",
+        "BaiJamjuree-LightItalic.woff2",
+        "BaiJamjuree-Medium.woff2",
+        "BaiJamjuree-MediumItalic.woff2",
+        "BaiJamjuree-Regular.woff2",
+        "BaiJamjuree-SemiBold.woff2",
+        "BaiJamjuree-SemiBoldItalic.woff2"
+      ]
+    },
+    "Boon": {
+      "files": [
+        "Boon-Bold.woff2",
+        "Boon-BoldItalic.woff2",
+        "Boon-Italic.woff2",
+        "Boon-Light.woff2",
+        "Boon-LightItalic.woff2",
+        "Boon-Medium.woff2",
+        "Boon-MediumItalic.woff2",
+        "Boon-Regular.woff2",
+        "Boon-SemiBold.woff2",
+        "Boon-SemiBoldItalic.woff2"
+      ]
+    },
+    "BoonJot": {
+      "files": [
+        "BoonJot-Italic.woff2",
+        "BoonJot-Regular.woff2"
+      ]
+    },
+    "BoonTook": {
+      "files": [
+        "BoonTook-Italic.woff2",
+        "BoonTook-Regular.woff2"
+      ]
+    },
+    "BoonTookMon": {
+      "files": [
+        "BoonTookMon-Italic.woff2",
+        "BoonTookMon-Regular.woff2"
+      ]
+    },
+    "ChakraPetch": {
+      "files": [
+        "ChakraPetch-Bold.woff2",
+        "ChakraPetch-BoldItalic.woff2",
+        "ChakraPetch-ExtraLight.woff2",
+        "ChakraPetch-ExtraLightItalic.woff2",
+        "ChakraPetch-Italic.woff2",
+        "ChakraPetch-Light.woff2",
+        "ChakraPetch-LightItalic.woff2",
+        "ChakraPetch-Medium.woff2",
+        "ChakraPetch-MediumItalic.woff2",
+        "ChakraPetch-Regular.woff2",
+        "ChakraPetch-SemiBold.woff2",
+        "ChakraPetch-SemiBoldItalic.woff2"
+      ]
+    },
+    "Charm": {
+      "files": [
+        "Charm-Bold.woff2",
+        "Charm-Regular.woff2"
+      ]
+    },
+    "Charmonman": {
+      "files": [
+        "Charmonman-Bold.woff2",
+        "Charmonman-Regular.woff2"
+      ]
+    },
+    "Chonburi": {
+      "files": [
+        "Chonburi-Regular.woff2"
+      ]
+    },
+    "ChulabhornLikitDisplay": {
+      "files": [
+        "ChulabhornLikitDisplay-Medium.woff2"
+      ]
+    },
+    "ChulabhornLikitText": {
+      "files": [
+        "ChulabhornLikitText-Bold.woff2",
+        "ChulabhornLikitText-Light.woff2",
+        "ChulabhornLikitText-Medium.woff2",
+        "ChulabhornLikitText-Regular.woff2"
+      ]
+    },
+    "DroidSansThai": {
+      "files": [
+        "DroidSansThai-Bold.woff2",
+        "DroidSansThai-Regular.woff2"
+      ]
+    },
+    "Fahkwang": {
+      "files": [
+        "Fahkwang-Bold.woff2",
+        "Fahkwang-BoldItalic.woff2",
+        "Fahkwang-ExtraLight.woff2",
+        "Fahkwang-ExtraLightItalic.woff2",
+        "Fahkwang-Italic.woff2",
+        "Fahkwang-Light.woff2",
+        "Fahkwang-LightItalic.woff2",
+        "Fahkwang-Medium.woff2",
+        "Fahkwang-MediumItalic.woff2",
+        "Fahkwang-Regular.woff2",
+        "Fahkwang-SemiBold.woff2",
+        "Fahkwang-SemiBoldItalic.woff2"
+      ]
+    },
+    "Garuda": {
+      "files": [
+        "Garuda-Bold.woff2",
+        "Garuda-BoldOblique.woff2",
+        "Garuda-Oblique.woff2",
+        "Garuda-Regular.woff2"
+      ]
+    },
+    "GoogleSansThai": {
+      "files": [
+        "var/GoogleSansThai-Italic[wght].woff2",
+        "var/GoogleSansThai[wght].woff2"
+      ]
+    },
+    "GoogleSansThaiLoopless": {
+      "files": [
+        "var/GoogleSansThaiLoopless-Italic[wght].woff2",
+        "var/GoogleSansThaiLoopless[wght].woff2"
+      ]
+    },
+    "IBMPlexSansThai": {
+      "files": [
+        "IBMPlexSansThai-Bold.woff2",
+        "IBMPlexSansThai-ExtraLight.woff2",
+        "IBMPlexSansThai-Light.woff2",
+        "IBMPlexSansThai-Medium.woff2",
+        "IBMPlexSansThai-Regular.woff2",
+        "IBMPlexSansThai-SemiBold.woff2",
+        "IBMPlexSansThai-Text.woff2",
+        "IBMPlexSansThai-Thin.woff2"
+      ]
+    },
+    "IBMPlexSansThaiLooped": {
+      "files": [
+        "IBMPlexSansThaiLooped-Bold.woff2",
+        "IBMPlexSansThaiLooped-ExtraLight.woff2",
+        "IBMPlexSansThaiLooped-Light.woff2",
+        "IBMPlexSansThaiLooped-Medium.woff2",
+        "IBMPlexSansThaiLooped-Regular.woff2",
+        "IBMPlexSansThaiLooped-SemiBold.woff2",
+        "IBMPlexSansThaiLooped-Text.woff2",
+        "IBMPlexSansThaiLooped-Thin.woff2"
+      ]
+    },
+    "Itim": {
+      "files": [
+        "Itim-Regular.woff2"
+      ]
+    },
+    "K2D": {
+      "files": [
+        "K2D-Bold.woff2",
+        "K2D-BoldItalic.woff2",
+        "K2D-ExtraBold.woff2",
+        "K2D-ExtraBoldItalic.woff2",
+        "K2D-ExtraLight.woff2",
+        "K2D-ExtraLightItalic.woff2",
+        "K2D-Italic.woff2",
+        "K2D-Light.woff2",
+        "K2D-LightItalic.woff2",
+        "K2D-Medium.woff2",
+        "K2D-MediumItalic.woff2",
+        "K2D-Regular.woff2",
+        "K2D-SemiBold.woff2",
+        "K2D-SemiBoldItalic.woff2",
+        "K2D-Thin.woff2",
+        "K2D-ThinItalic.woff2"
+      ]
+    },
+    "Kanit": {
+      "files": [
+        "Kanit-Black.woff2",
+        "Kanit-BlackItalic.woff2",
+        "Kanit-Bold.woff2",
+        "Kanit-BoldItalic.woff2",
+        "Kanit-ExtraBold.woff2",
+        "Kanit-ExtraBoldItalic.woff2",
+        "Kanit-ExtraLight.woff2",
+        "Kanit-ExtraLightItalic.woff2",
+        "Kanit-Italic.woff2",
+        "Kanit-Light.woff2",
+        "Kanit-LightItalic.woff2",
+        "Kanit-Medium.woff2",
+        "Kanit-MediumItalic.woff2",
+        "Kanit-Regular.woff2",
+        "Kanit-SemiBold.woff2",
+        "Kanit-SemiBoldItalic.woff2",
+        "Kanit-Thin.woff2",
+        "Kanit-ThinItalic.woff2"
+      ]
+    },
+    "Kinnari": {
+      "files": [
+        "Kinnari-Bold.woff2",
+        "Kinnari-BoldItalic.woff2",
+        "Kinnari-BoldOblique.woff2",
+        "Kinnari-Italic.woff2",
+        "Kinnari-Oblique.woff2",
+        "Kinnari-Regular.woff2"
+      ]
+    },
+    "KoHo": {
+      "files": [
+        "KoHo-Bold.woff2",
+        "KoHo-BoldItalic.woff2",
+        "KoHo-ExtraLight.woff2",
+        "KoHo-ExtraLightItalic.woff2",
+        "KoHo-Italic.woff2",
+        "KoHo-Light.woff2",
+        "KoHo-LightItalic.woff2",
+        "KoHo-Medium.woff2",
+        "KoHo-MediumItalic.woff2",
+        "KoHo-Regular.woff2",
+        "KoHo-SemiBold.woff2",
+        "KoHo-SemiBoldItalic.woff2"
+      ]
+    },
+    "Kodchasan": {
+      "files": [
+        "Kodchasan-Bold.woff2",
+        "Kodchasan-BoldItalic.woff2",
+        "Kodchasan-ExtraLight.woff2",
+        "Kodchasan-ExtraLightItalic.woff2",
+        "Kodchasan-Italic.woff2",
+        "Kodchasan-Light.woff2",
+        "Kodchasan-LightItalic.woff2",
+        "Kodchasan-Medium.woff2",
+        "Kodchasan-MediumItalic.woff2",
+        "Kodchasan-Regular.woff2",
+        "Kodchasan-SemiBold.woff2",
+        "Kodchasan-SemiBoldItalic.woff2"
+      ]
+    },
+    "Krub": {
+      "files": [
+        "Krub-Bold.woff2",
+        "Krub-BoldItalic.woff2",
+        "Krub-ExtraLight.woff2",
+        "Krub-ExtraLightItalic.woff2",
+        "Krub-Italic.woff2",
+        "Krub-Light.woff2",
+        "Krub-LightItalic.woff2",
+        "Krub-Medium.woff2",
+        "Krub-MediumItalic.woff2",
+        "Krub-Regular.woff2",
+        "Krub-SemiBold.woff2",
+        "Krub-SemiBoldItalic.woff2"
+      ]
+    },
+    "LINESeedSansTH": {
+      "files": [
+        "LINESeedSansTH-Black.woff2",
+        "LINESeedSansTH-Bold.woff2",
+        "LINESeedSansTH-ExtraBold.woff2",
+        "LINESeedSansTH-Regular.woff2",
+        "LINESeedSansTH-Thin.woff2"
+      ]
+    },
+    "Loma": {
+      "files": [
+        "Loma-Bold.woff2",
+        "Loma-BoldOblique.woff2",
+        "Loma-Oblique.woff2",
+        "Loma-Regular.woff2"
+      ]
+    },
+    "Maitree": {
+      "files": [
+        "Maitree-Bold.woff2",
+        "Maitree-ExtraLight.woff2",
+        "Maitree-Light.woff2",
+        "Maitree-Medium.woff2",
+        "Maitree-Regular.woff2",
+        "Maitree-Semibold.woff2"
+      ]
+    },
+    "Mali": {
+      "files": [
+        "Mali-Bold.woff2",
+        "Mali-BoldItalic.woff2",
+        "Mali-ExtraLight.woff2",
+        "Mali-ExtraLightItalic.woff2",
+        "Mali-Italic.woff2",
+        "Mali-Light.woff2",
+        "Mali-LightItalic.woff2",
+        "Mali-Medium.woff2",
+        "Mali-MediumItalic.woff2",
+        "Mali-Regular.woff2",
+        "Mali-SemiBold.woff2",
+        "Mali-SemiBoldItalic.woff2"
+      ]
+    },
+    "MiSansThai": {
+      "files": []
+    },
+    "Mitr": {
+      "files": [
+        "Mitr-Bold.woff2",
+        "Mitr-ExtraLight.woff2",
+        "Mitr-Light.woff2",
+        "Mitr-Medium.woff2",
+        "Mitr-Regular.woff2",
+        "Mitr-SemiBold.woff2"
+      ]
+    },
+    "Niramit": {
+      "files": [
+        "Niramit-Bold.woff2",
+        "Niramit-BoldItalic.woff2",
+        "Niramit-ExtraLight.woff2",
+        "Niramit-ExtraLightItalic.woff2",
+        "Niramit-Italic.woff2",
+        "Niramit-Light.woff2",
+        "Niramit-LightItalic.woff2",
+        "Niramit-Medium.woff2",
+        "Niramit-MediumItalic.woff2",
+        "Niramit-Regular.woff2",
+        "Niramit-SemiBold.woff2",
+        "Niramit-SemiBoldItalic.woff2"
+      ]
+    },
+    "Norasi": {
+      "files": [
+        "Norasi-Bold.woff2",
+        "Norasi-BoldItalic.woff2",
+        "Norasi-BoldOblique.woff2",
+        "Norasi-Italic.woff2",
+        "Norasi-Oblique.woff2",
+        "Norasi-Regular.woff2"
+      ]
+    },
+    "NotoSansThai": {
+      "files": [
+        "NotoSansThai-Black.woff2",
+        "NotoSansThai-Bold.woff2",
+        "NotoSansThai-Condensed.woff2",
+        "NotoSansThai-CondensedBlack.woff2",
+        "NotoSansThai-CondensedBold.woff2",
+        "NotoSansThai-CondensedExtraBold.woff2",
+        "NotoSansThai-CondensedExtraLight.woff2",
+        "NotoSansThai-CondensedLight.woff2",
+        "NotoSansThai-CondensedMedium.woff2",
+        "NotoSansThai-CondensedSemiBold.woff2",
+        "NotoSansThai-CondensedThin.woff2",
+        "NotoSansThai-ExtraBold.woff2",
+        "NotoSansThai-ExtraCondensed.woff2",
+        "NotoSansThai-ExtraCondensedBlack.woff2",
+        "NotoSansThai-ExtraCondensedBold.woff2",
+        "NotoSansThai-ExtraCondensedExtraBold.woff2",
+        "NotoSansThai-ExtraCondensedExtraLight.woff2",
+        "NotoSansThai-ExtraCondensedLight.woff2",
+        "NotoSansThai-ExtraCondensedMedium.woff2",
+        "NotoSansThai-ExtraCondensedSemiBold.woff2",
+        "NotoSansThai-ExtraCondensedThin.woff2",
+        "NotoSansThai-ExtraLight.woff2",
+        "NotoSansThai-Light.woff2",
+        "NotoSansThai-Medium.woff2",
+        "NotoSansThai-Regular.woff2",
+        "NotoSansThai-SemiBold.woff2",
+        "NotoSansThai-SemiCondensed.woff2",
+        "NotoSansThai-SemiCondensedBlack.woff2",
+        "NotoSansThai-SemiCondensedBold.woff2",
+        "NotoSansThai-SemiCondensedExtraBold.woff2",
+        "NotoSansThai-SemiCondensedExtraLight.woff2",
+        "NotoSansThai-SemiCondensedLight.woff2",
+        "NotoSansThai-SemiCondensedMedium.woff2",
+        "NotoSansThai-SemiCondensedSemiBold.woff2",
+        "NotoSansThai-SemiCondensedThin.woff2",
+        "NotoSansThai-Thin.woff2",
+        "var/NotoSansThai[wdth,wght].woff2",
+        "var/NotoSansThai[wght].woff2"
+      ]
+    },
+    "NotoSansThaiLooped": {
+      "files": [
+        "NotoSansThaiLooped-Black.woff2",
+        "NotoSansThaiLooped-Bold.woff2",
+        "NotoSansThaiLooped-Condensed.woff2",
+        "NotoSansThaiLooped-CondensedBlack.woff2",
+        "NotoSansThaiLooped-CondensedBold.woff2",
+        "NotoSansThaiLooped-CondensedExtraBold.woff2",
+        "NotoSansThaiLooped-CondensedExtraLight.woff2",
+        "NotoSansThaiLooped-CondensedLight.woff2",
+        "NotoSansThaiLooped-CondensedMedium.woff2",
+        "NotoSansThaiLooped-CondensedSemiBold.woff2",
+        "NotoSansThaiLooped-CondensedThin.woff2",
+        "NotoSansThaiLooped-ExtraBold.woff2",
+        "NotoSansThaiLooped-ExtraCondensed.woff2",
+        "NotoSansThaiLooped-ExtraCondensedBlack.woff2",
+        "NotoSansThaiLooped-ExtraCondensedBold.woff2",
+        "NotoSansThaiLooped-ExtraCondensedExtraBold.woff2",
+        "NotoSansThaiLooped-ExtraCondensedExtraLight.woff2",
+        "NotoSansThaiLooped-ExtraCondensedLight.woff2",
+        "NotoSansThaiLooped-ExtraCondensedMedium.woff2",
+        "NotoSansThaiLooped-ExtraCondensedSemiBold.woff2",
+        "NotoSansThaiLooped-ExtraCondensedThin.woff2",
+        "NotoSansThaiLooped-ExtraLight.woff2",
+        "NotoSansThaiLooped-Light.woff2",
+        "NotoSansThaiLooped-Medium.woff2",
+        "NotoSansThaiLooped-Regular.woff2",
+        "NotoSansThaiLooped-SemiBold.woff2",
+        "NotoSansThaiLooped-SemiCondensed.woff2",
+        "NotoSansThaiLooped-SemiCondensedBlack.woff2",
+        "NotoSansThaiLooped-SemiCondensedBold.woff2",
+        "NotoSansThaiLooped-SemiCondensedExtraBold.woff2",
+        "NotoSansThaiLooped-SemiCondensedExtraLight.woff2",
+        "NotoSansThaiLooped-SemiCondensedLight.woff2",
+        "NotoSansThaiLooped-SemiCondensedMedium.woff2",
+        "NotoSansThaiLooped-SemiCondensedSemiBold.woff2",
+        "NotoSansThaiLooped-SemiCondensedThin.woff2",
+        "NotoSansThaiLooped-Thin.woff2",
+        "var/NotoSansThaiLooped[wdth,wght].woff2",
+        "var/NotoSansThaiLooped[wght].woff2"
+      ]
+    },
+    "NotoSerifThai": {
+      "files": [
+        "NotoSerifThai-Black.woff2",
+        "NotoSerifThai-Bold.woff2",
+        "NotoSerifThai-Condensed.woff2",
+        "NotoSerifThai-CondensedBlack.woff2",
+        "NotoSerifThai-CondensedBold.woff2",
+        "NotoSerifThai-CondensedExtraBold.woff2",
+        "NotoSerifThai-CondensedExtraLight.woff2",
+        "NotoSerifThai-CondensedLight.woff2",
+        "NotoSerifThai-CondensedMedium.woff2",
+        "NotoSerifThai-CondensedSemiBold.woff2",
+        "NotoSerifThai-CondensedThin.woff2",
+        "NotoSerifThai-ExtraBold.woff2",
+        "NotoSerifThai-ExtraCondensed.woff2",
+        "NotoSerifThai-ExtraCondensedBlack.woff2",
+        "NotoSerifThai-ExtraCondensedBold.woff2",
+        "NotoSerifThai-ExtraCondensedExtraBold.woff2",
+        "NotoSerifThai-ExtraCondensedExtraLight.woff2",
+        "NotoSerifThai-ExtraCondensedLight.woff2",
+        "NotoSerifThai-ExtraCondensedMedium.woff2",
+        "NotoSerifThai-ExtraCondensedSemiBold.woff2",
+        "NotoSerifThai-ExtraCondensedThin.woff2",
+        "NotoSerifThai-ExtraLight.woff2",
+        "NotoSerifThai-Light.woff2",
+        "NotoSerifThai-Medium.woff2",
+        "NotoSerifThai-Regular.woff2",
+        "NotoSerifThai-SemiBold.woff2",
+        "NotoSerifThai-SemiCondensed.woff2",
+        "NotoSerifThai-SemiCondensedBlack.woff2",
+        "NotoSerifThai-SemiCondensedBold.woff2",
+        "NotoSerifThai-SemiCondensedExtraBold.woff2",
+        "NotoSerifThai-SemiCondensedExtraLight.woff2",
+        "NotoSerifThai-SemiCondensedLight.woff2",
+        "NotoSerifThai-SemiCondensedMedium.woff2",
+        "NotoSerifThai-SemiCondensedSemiBold.woff2",
+        "NotoSerifThai-SemiCondensedThin.woff2",
+        "NotoSerifThai-Thin.woff2",
+        "var/NotoSerifThai[wdth,wght].woff2",
+        "var/NotoSerifThai[wght].woff2"
+      ]
+    },
+    "Pattaya": {
+      "files": [
+        "Pattaya-Regular.woff2"
+      ]
+    },
+    "PlaypenSansThai": {
+      "files": [
+        "PlaypenSansThai-Bold.woff2",
+        "PlaypenSansThai-ExtraBold.woff2",
+        "PlaypenSansThai-ExtraLight.woff2",
+        "PlaypenSansThai-Light.woff2",
+        "PlaypenSansThai-Medium.woff2",
+        "PlaypenSansThai-Regular.woff2",
+        "PlaypenSansThai-SemiBold.woff2",
+        "PlaypenSansThai-Thin.woff2",
+        "var/PlaypenSansThai[wght].woff2"
+      ]
+    },
+    "Pridi": {
+      "files": [
+        "Pridi-Bold.woff2",
+        "Pridi-ExtraLight.woff2",
+        "Pridi-Light.woff2",
+        "Pridi-Medium.woff2",
+        "Pridi-Regular.woff2",
+        "Pridi-SemiBold.woff2"
+      ]
+    },
+    "Prompt": {
+      "files": [
+        "Prompt-Black.woff2",
+        "Prompt-BlackItalic.woff2",
+        "Prompt-Bold.woff2",
+        "Prompt-BoldItalic.woff2",
+        "Prompt-ExtraBold.woff2",
+        "Prompt-ExtraBoldItalic.woff2",
+        "Prompt-ExtraLight.woff2",
+        "Prompt-ExtraLightItalic.woff2",
+        "Prompt-Italic.woff2",
+        "Prompt-Light.woff2",
+        "Prompt-LightItalic.woff2",
+        "Prompt-Medium.woff2",
+        "Prompt-MediumItalic.woff2",
+        "Prompt-Regular.woff2",
+        "Prompt-SemiBold.woff2",
+        "Prompt-SemiBoldItalic.woff2",
+        "Prompt-Thin.woff2",
+        "Prompt-ThinItalic.woff2"
+      ]
+    },
+    "Purisa": {
+      "files": [
+        "Purisa-Bold.woff2",
+        "Purisa-BoldOblique.woff2",
+        "Purisa-Oblique.woff2",
+        "Purisa-Regular.woff2"
+      ]
+    },
+    "Sarabun": {
+      "files": [
+        "Sarabun-Bold.woff2",
+        "Sarabun-BoldItalic.woff2",
+        "Sarabun-ExtraBold.woff2",
+        "Sarabun-ExtraBoldItalic.woff2",
+        "Sarabun-ExtraLight.woff2",
+        "Sarabun-ExtraLightItalic.woff2",
+        "Sarabun-Italic.woff2",
+        "Sarabun-Light.woff2",
+        "Sarabun-LightItalic.woff2",
+        "Sarabun-Medium.woff2",
+        "Sarabun-MediumItalic.woff2",
+        "Sarabun-Regular.woff2",
+        "Sarabun-SemiBold.woff2",
+        "Sarabun-SemiBoldItalic.woff2",
+        "Sarabun-Thin.woff2",
+        "Sarabun-ThinItalic.woff2"
+      ]
+    },
+    "Sawasdee": {
+      "files": [
+        "Sawasdee-Bold.woff2",
+        "Sawasdee-BoldOblique.woff2",
+        "Sawasdee-Oblique.woff2",
+        "Sawasdee-Regular.woff2"
+      ]
+    },
+    "Sriracha": {
+      "files": [
+        "Sriracha-Regular.woff2"
+      ]
+    },
+    "Srisakdi": {
+      "files": [
+        "Srisakdi-Bold.woff2",
+        "Srisakdi-Regular.woff2"
+      ]
+    },
+    "Taviraj": {
+      "files": [
+        "Taviraj-Black.woff2",
+        "Taviraj-BlackItalic.woff2",
+        "Taviraj-Bold.woff2",
+        "Taviraj-BoldItalic.woff2",
+        "Taviraj-ExtraBold.woff2",
+        "Taviraj-ExtraBoldItalic.woff2",
+        "Taviraj-ExtraLight.woff2",
+        "Taviraj-ExtraLightItalic.woff2",
+        "Taviraj-Italic.woff2",
+        "Taviraj-Light.woff2",
+        "Taviraj-LightItalic.woff2",
+        "Taviraj-Medium.woff2",
+        "Taviraj-MediumItalic.woff2",
+        "Taviraj-Regular.woff2",
+        "Taviraj-SemiBold.woff2",
+        "Taviraj-SemiBoldItalic.woff2",
+        "Taviraj-Thin.woff2",
+        "Taviraj-ThinItalic.woff2"
+      ]
+    },
+    "Thasadith": {
+      "files": [
+        "Thasadith-Bold.woff2",
+        "Thasadith-BoldItalic.woff2",
+        "Thasadith-Italic.woff2",
+        "Thasadith-Regular.woff2"
+      ]
+    },
+    "TlwgTypewriter": {
+      "files": [
+        "TlwgTypewriter-Bold.woff2",
+        "TlwgTypewriter-BoldOblique.woff2",
+        "TlwgTypewriter-Oblique.woff2",
+        "TlwgTypewriter-Regular.woff2"
+      ]
+    },
+    "TlwgTypist": {
+      "files": [
+        "TlwgTypist-Bold.woff2",
+        "TlwgTypist-BoldOblique.woff2",
+        "TlwgTypist-Oblique.woff2",
+        "TlwgTypist-Regular.woff2"
+      ]
+    },
+    "Trirong": {
+      "files": [
+        "Trirong-Black.woff2",
+        "Trirong-BlackItalic.woff2",
+        "Trirong-Bold.woff2",
+        "Trirong-BoldItalic.woff2",
+        "Trirong-ExtraBold.woff2",
+        "Trirong-ExtraBoldItalic.woff2",
+        "Trirong-ExtraLight.woff2",
+        "Trirong-ExtraLightItalic.woff2",
+        "Trirong-Italic.woff2",
+        "Trirong-Light.woff2",
+        "Trirong-LightItalic.woff2",
+        "Trirong-Medium.woff2",
+        "Trirong-MediumItalic.woff2",
+        "Trirong-Regular.woff2",
+        "Trirong-SemiBold.woff2",
+        "Trirong-SemiBoldItalic.woff2",
+        "Trirong-Thin.woff2",
+        "Trirong-ThinItalic.woff2"
+      ]
+    },
+    "Umpush": {
+      "files": [
+        "Umpush-Bold.woff2",
+        "Umpush-BoldOblique.woff2",
+        "Umpush-Light.woff2",
+        "Umpush-LightOblique.woff2",
+        "Umpush-Oblique.woff2",
+        "Umpush-Regular.woff2"
+      ]
+    }
+  }
+}

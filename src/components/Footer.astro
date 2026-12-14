@@ -1,0 +1,33 @@
+---
+import { TWF_VERSION } from '../lib/fonts';
+---
+
+<footer class="mt-8 border-t border-line bg-surface-subtle/70 py-10 text-sm text-ink-muted">
+  <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+    <div class="space-y-1">
+      <div class="flex items-center gap-2 font-semibold text-ink">
+        <span>Thai Web Fonts</span>
+        <a
+          href="/docs/changelog/"
+          class="rounded-full bg-surface-emphasis/80 px-2 py-0.5 text-xs font-medium text-ink-secondary hover:bg-surface-emphasis"
+        >
+          v{TWF_VERSION}
+        </a>
+      </div>
+      <p>รวมฟอนต์ภาษาไทยใช้ฟรี</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <a href="/" class="hover:text-ink">ฟอนต์ทั้งหมด</a>
+      <a href="/docs/getting-started/" class="hover:text-ink">การใช้งาน</a>
+      <a
+        href="https://github.com/lazywasabi/thai-web-fonts"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-ink"
+      >
+        GitHub
+      </a>
+    </div>
+  </div>
+</footer>
