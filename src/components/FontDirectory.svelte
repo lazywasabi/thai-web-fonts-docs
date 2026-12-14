@@ -20,6 +20,11 @@ import {
 } from '../lib/preview-texts';
 import PreviewPresetDropdown from './PreviewPresetDropdown.svelte';
 
+export interface FontBadge {
+  text: string;
+  variant?: 'accent' | 'success' | 'warning' | 'danger' | 'neutral';
+}
+
 export interface DirectoryFontItem {
   slug: string;
   title: string;
@@ -33,7 +38,19 @@ export interface DirectoryFontItem {
   isVariable: boolean;
   external: boolean;
   previewUrl: string;
+  badge?: FontBadge;
 }
+
+const BADGE_VARIANT_CLASSES: Record<
+  NonNullable<FontBadge['variant']>,
+  string
+> = {
+  accent: 'bg-accent-soft text-accent-ink',
+  success: 'bg-success-soft text-success-ink',
+  warning: 'bg-warning-soft text-warning-ink',
+  danger: 'bg-danger-soft text-danger-ink',
+  neutral: 'bg-surface-muted text-ink-muted',
+};
 
 interface Props {
   fonts: DirectoryFontItem[];
@@ -841,11 +858,20 @@ onMount(() => {
             class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-all hover:border-line-strong hover:shadow-md"
           >
             <div class="min-w-0">
-              <h2
-                class="text-lg font-semibold leading-snug text-ink group-hover:text-accent"
-              >
-                {font.title}
-              </h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2
+                  class="text-lg font-semibold leading-snug text-ink group-hover:text-accent"
+                >
+                  {font.title}
+                </h2>
+                {#if font.badge}
+                  <span
+                    class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium {BADGE_VARIANT_CLASSES[font.badge.variant ?? 'accent']}"
+                  >
+                    {font.badge.text}
+                  </span>
+                {/if}
+              </div>
               <p class="mt-0.5 truncate text-sm text-ink-muted">
                 {font.titleThai}
               </p>
@@ -896,11 +922,20 @@ onMount(() => {
           >
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <h2
-                  class="text-base font-semibold text-ink group-hover:text-accent sm:text-lg"
-                >
-                  {font.title}
-                </h2>
+                <div class="flex items-center gap-2">
+                  <h2
+                    class="text-base font-semibold text-ink group-hover:text-accent sm:text-lg"
+                  >
+                    {font.title}
+                  </h2>
+                  {#if font.badge}
+                    <span
+                      class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium {BADGE_VARIANT_CLASSES[font.badge.variant ?? 'accent']}"
+                    >
+                      {font.badge.text}
+                    </span>
+                  {/if}
+                </div>
                 <span class="text-sm text-ink-muted">{font.titleThai}</span>
                 <span class="text-xs text-ink-subtle">โดย {font.author}</span>
               </div>

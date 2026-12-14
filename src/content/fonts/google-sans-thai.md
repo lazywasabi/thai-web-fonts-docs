@@ -23,5 +23,5 @@ font:
       max: 700
 badge:
   text: ใหม่
-  class: text-bg-danger
+  variant: danger
 ---

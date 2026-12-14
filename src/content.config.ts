@@ -42,6 +42,14 @@ const fonts = defineCollection({
         .optional(),
     }),
     contentPlacement: z.string().optional(),
+    badge: z
+      .object({
+        text: z.string(),
+        variant: z
+          .enum(['accent', 'success', 'warning', 'danger', 'neutral'])
+          .optional(),
+      })
+      .optional(),
   }),
 });
 

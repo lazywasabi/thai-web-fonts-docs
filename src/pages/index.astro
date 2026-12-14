@@ -24,6 +24,7 @@ const fonts: DirectoryFontItem[] = fontEntries
       isVariable: Boolean(f.variable),
       external: Boolean(f.external),
       previewUrl: getPreviewWoff2Url(f.namespace, f.external),
+      badge: entry.data.badge,
     };
   })
   .sort((a, b) => a.title.localeCompare(b.title));
