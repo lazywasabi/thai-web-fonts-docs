@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "thai-web-fonts",
+      "type": "skill-md",
+      "description": "Select and integrate free Thai web fonts (WOFF2, static and variable) from Thai Web Fonts (fonts.wayla.app) via jsDelivr CDN or self-hosted archives.",
+      "url": "/.well-known/agent-skills/thai-web-fonts/SKILL.md",
+      "digest": "sha256:9f0701fd722b842f09032dbaaa913105e9fe061157913b7b927dad2f92d033cc"
+    }
+  ]
+}

@@ -42,7 +42,12 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 - `src/components/FontDirectory.svelte` — Home page directory state, URL sync, and lazy `@font-face` loading (subcomponents in `src/components/directory/`)
 - `src/components/FontDetailTabs.svelte` — Font detail tab shell, URL sync, and `@font-face` injection (tab panels in `src/components/font-detail/`)
 - `src/pages/fonts/[slug].astro` — Static routes for all 54 fonts (`/fonts/<slug>/`)
+- `src/pages/fonts/[slug].md.ts` — Static Markdown twins for all 54 fonts (`/fonts/<slug>.md`)
 - `src/pages/docs/[...slug].astro` — Documentation routes (`/docs/getting-started/`, `/docs/versioning/`, `/docs/changelog/`)
+- `src/pages/docs/[...slug].md.ts` — Static Markdown twins for documentation pages (`/docs/<slug>.md`)
+- `src/pages/fonts.json.ts` — Static JSON catalog of all fonts, weights, CDN URLs, and `.woff2` file lists (`/fonts.json`)
+- `src/pages/llms.txt.ts` — Static `llms.txt` index (`/llms.txt`)
+- `public/.well-known/agent-skills/` — Agent Skill (`SKILL.md`, mirrored from [`lazywasabi/thai-web-fonts`](https://github.com/lazywasabi/thai-web-fonts/blob/main/skills/thai-web-fonts/SKILL.md)) and `.well-known/agent-skills/index.json` discovery endpoint (update the `sha256` digest in `index.json` whenever `SKILL.md` changes)
 - `public/_redirects` — Cloudflare Workers Static Assets 301 redirects (`/fonts` → `/`, `/fonts/` → `/`, `/fonts/noto-sans-thai-ui/` → `/fonts/noto-sans-thai/`)
 - `scripts/sync-fonts.mjs` — Syncs `.woff2` file lists from `~/Projects/thai-web-fonts` (or shallow-clones from GitHub into a temporary directory if not present locally) and extracts glyph codepoints
 - `scripts/sync-popularity.mjs` — Fetches top 5 jsDelivr versions' monthly `.woff2` stats and writes `src/data/fonts-popularity.json`

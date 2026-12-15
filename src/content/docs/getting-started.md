@@ -64,3 +64,16 @@ https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/NotoSansThai/NotoS
 ```plaintext
 https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/NotoSansThai/NotoSansThai.min.css
 ```
+
+## การใช้งานร่วมกับ AI Agent
+
+หากใช้ AI Agent สามารถติดตั้ง Skill ของโปรเจคนี้เพื่อให้ AI เลือกฟอนต์และสร้างโค้ด CSS โดยใช้ CDN ได้ถูกต้องอัตโนมัติ ดาวน์โหลด [SKILL.md](/.well-known/agent-skills/thai-web-fonts/SKILL.md) หรือใช้
+
+```bash
+npx skills add lazywasabi/thai-web-fonts
+```
+
+หากไม่ต้องการติดตั้ง Skill ให้ Agent ดึงข้อมูลโดยตรงได้จาก
+
+- [**llms.txt**](/llms.txt)
+- [**ข้อมูลฟอนต์ทั้งหมด (JSON)**](/fonts.json)

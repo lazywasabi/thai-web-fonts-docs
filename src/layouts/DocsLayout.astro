@@ -38,7 +38,12 @@ const docsJsonLd = {
 };
 ---
 
-<BaseLayout title={title} description={description} jsonLd={docsJsonLd}>
+<BaseLayout
+  title={title}
+  description={description}
+  markdownAlternate={`/docs/${currentSlug}.md`}
+  jsonLd={docsJsonLd}
+>
   <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
       <!-- Left Sidebar -->

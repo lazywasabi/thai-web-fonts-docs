@@ -34,7 +34,7 @@ order: 300
   <div class="space-y-4">
     <div>
       <span class="mb-1 inline-block rounded-md bg-success-soft px-2 py-0.5 text-xs font-medium text-success-ink">
-        เวอร์ชันใหม่ (v2 / ล่าสุด)
+        เวอร์ชันใหม่
       </span>
       <p class="noto-looped-new text-2xl leading-relaxed text-ink sm:text-3xl">
         แม่น้ำบางปะกงแหล่งชีวิต พระศักดิ์สิทธิ์หลวงพ่อโสธร พระยาศรีสุนทรปราชญ์ภาษาไทย เขาอ่างฤๅไนป่าสมบูรณ์
@@ -42,7 +42,7 @@ order: 300
     </div>
     <div class="border-t border-line pt-4">
       <span class="mb-1 inline-block rounded-md bg-surface-muted px-2 py-0.5 text-xs font-medium text-ink-secondary">
-        เวอร์ชันเก่า (v7.3.0)
+        เวอร์ชันเก่า
       </span>
       <p class="noto-looped-old text-2xl leading-relaxed text-ink sm:text-3xl">
         แม่น้ำบางปะกงแหล่งชีวิต พระศักดิ์สิทธิ์หลวงพ่อโสธร พระยาศรีสุนทรปราชญ์ภาษาไทย เขาอ่างฤๅไนป่าสมบูรณ์

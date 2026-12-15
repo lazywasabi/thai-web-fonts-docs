@@ -8,6 +8,7 @@ interface Props {
   fullTitle?: string;
   description?: string;
   noindex?: boolean;
+  markdownAlternate?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -16,6 +17,7 @@ const {
   fullTitle,
   description = 'รวมฟอนต์ภาษาไทยใช้ฟรี พร้อมลิงก์ CDN ผ่าน jsDelivr และดาวน์โหลดไฟล์ฟอนต์ ทดลองพิมพ์ได้ทันที ใช้เชิงพาณิชย์ได้ฟรีไม่มีค่าใช้จ่าย',
   noindex = false,
+  markdownAlternate,
   jsonLd,
 } = Astro.props;
 
@@ -23,6 +25,9 @@ const pageTitle =
   fullTitle ??
   (title === 'Thai Web Fonts' ? title : `${title} | Thai Web Fonts`);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const markdownAlternateUrl = markdownAlternate
+  ? new URL(markdownAlternate, Astro.site).toString()
+  : null;
 ---
 
 <!doctype html>
@@ -36,6 +41,9 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
       <meta name="robots" content="noindex, nofollow" />
     ) : (
       <link rel="canonical" href={canonicalUrl} />
+    )}
+    {markdownAlternateUrl && (
+      <link rel="alternate" type="text/markdown" href={markdownAlternateUrl} />
     )}
 
     <!-- Open Graph -->
