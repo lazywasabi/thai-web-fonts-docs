@@ -10,7 +10,7 @@ Documentation and directory website for **Thai Web Fonts** (`https://fonts.wayla
 - **Icons**: `@lucide/svelte` (Svelte) and `@lucide/astro` (Astro)
 - **Package Manager**: `pnpm` (never `npm`; keep `pnpm-lock.yaml` committed)
 - **Linter & Formatter**: Biome (`biome.json`)
-- **Font Sync Script**: Python 3 with `fonttools[woff]` (`.venv/bin/python scripts/sync-fonts.py`)
+- **Font Sync Script**: Node.js with `fontkit` (`pnpm sync:fonts` / `node scripts/sync-fonts.mjs`)
 
 ## Commands
 
@@ -23,10 +23,8 @@ pnpm lint:fix             # Apply safe Biome fixes and formatting
 pnpm format               # Format files with Biome
 pnpm build                # Build static site to dist/
 pnpm preview              # Preview built site locally
+pnpm sync:fonts           # Regenerate src/data/fonts-meta.json and public/data/glyphs/*.json
 pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popularity.json
-
-# Regenerate src/data/fonts-meta.json and public/data/glyphs/*.json
-.venv/bin/python scripts/sync-fonts.py
 ```
 
 ## Repository Layout
@@ -45,13 +43,13 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 - `src/pages/fonts/[slug].astro` — Static routes for all 54 fonts (`/fonts/<slug>/`)
 - `src/pages/docs/[...slug].astro` — Documentation routes (`/docs/getting-started/`, `/docs/versioning/`, `/docs/changelog/`)
 - `public/_redirects` — Cloudflare Pages 301 redirects (`/fonts` → `/`, `/fonts/` → `/`, `/fonts/noto-sans-thai-ui/` → `/fonts/noto-sans-thai/`)
-- `scripts/sync-fonts.py` — Syncs `.woff2` file lists from `~/Projects/thai-web-fonts` (or shallow-clones from GitHub into a temporary directory if not present locally) and extracts glyph codepoints
+- `scripts/sync-fonts.mjs` — Syncs `.woff2` file lists from `~/Projects/thai-web-fonts` (or shallow-clones from GitHub into a temporary directory if not present locally) and extracts glyph codepoints
 - `scripts/sync-popularity.mjs` — Fetches top 5 jsDelivr versions' monthly `.woff2` stats and writes `src/data/fonts-popularity.json`
 - `.github/workflows/deploy.yml` — Builds `dist/` with `pnpm` and deploys to Cloudflare Pages (`--project-name=thaiwebfonts`)
 
 ## Project Conventions & Gotchas
 
-- **Committed generated data**: `~/Projects/thai-web-fonts` is a separate local repository and is not checked out in GitHub Actions CI. Always run `scripts/sync-fonts.py` locally and commit `src/data/fonts-meta.json` and `public/data/glyphs/*.json` whenever fonts or versions change.
+- **Committed generated data**: `~/Projects/thai-web-fonts` is a separate local repository and is not checked out in GitHub Actions CI. Always run `pnpm sync:fonts` locally and commit `src/data/fonts-meta.json` and `public/data/glyphs/*.json` whenever fonts or versions change.
 - **External fonts (`MiSansThai`)**: Marked `external: true` with `contentPlacement: usage` and custom weights (`150–700`, default `330`). It has no jsDelivr CDN files; preview and glyph extraction pair `MiSansThaiVF.woff2` with `MiSansLatinVF.woff2`, and its usage notes render inside the Usage tab via the `usageExtra` slot.
 - **Variable-only fonts**: Fonts with `variable.only: true` (e.g., `GoogleSansThai`, `GoogleSansThaiLoopless`) only show Variable CSS snippets in the Usage tab.
 - **Dark mode**: Persisted in `localStorage` (`light` / `dark` / `system`) with an inline `<head>` script in `src/layouts/BaseLayout.astro` to prevent FOUC and `color-scheme: dark` in `src/styles/global.css`.
