@@ -2,6 +2,7 @@
 import {
   Check,
   ChevronDown,
+  Funnel,
   LayoutGrid,
   List,
   Search,
@@ -72,10 +73,10 @@ let selectedLoop = $state<LoopStyle>('all');
 let variableOnly = $state(false);
 let viewMode = $state<'grid' | 'list'>('grid');
 
-// UI state for dropdowns & mobile filter drawer
+// UI state for dropdowns & mobile panels
 let typeDropdownOpen = $state(false);
 let loopDropdownOpen = $state(false);
-let mobileFiltersOpen = $state(false);
+let mobilePanel = $state<'none' | 'filters' | 'display'>('none');
 let initializedFromUrl = $state(false);
 
 let typeDropdownEl = $state<HTMLDivElement | null>(null);
@@ -346,6 +347,10 @@ const hasActiveFilters = $derived(
   searchQuery.trim() !== '' || activeFilterCount > 0,
 );
 
+const hasCustomDisplay = $derived(
+  fontSize !== 32 || selectedPreset !== 'thai' || viewMode !== 'grid',
+);
+
 function resetFormatFilters() {
   selectedTypes = [];
   selectedLoop = 'all';
@@ -445,6 +450,7 @@ onMount(() => {
     if (e.key === 'Escape') {
       typeDropdownOpen = false;
       loopDropdownOpen = false;
+      mobilePanel = 'none';
     }
   };
 
@@ -476,11 +482,13 @@ onMount(() => {
             class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-subtle"
           />
           <input
-            type="search"
+            type="text"
+            inputmode="search"
+            enterkeyhint="search"
             bind:value={searchQuery}
             placeholder="ค้นหาฟอนต์..."
             aria-label="ค้นหาฟอนต์"
-            class="w-full rounded-xl border border-line bg-surface-subtle py-2 pr-8 pl-9 text-sm text-ink placeholder-ink-subtle transition-colors focus:border-line-strong focus:bg-canvas focus:outline-none"
+            class="h-10 w-full rounded-xl border border-line bg-surface-subtle pr-8 pl-9 text-sm text-ink placeholder-ink-subtle transition-colors focus:border-line-strong focus:bg-canvas focus:outline-none"
           />
           {#if searchQuery}
             <button
@@ -496,14 +504,15 @@ onMount(() => {
 
         <button
           type="button"
-          onclick={() => (mobileFiltersOpen = !mobileFiltersOpen)}
-          aria-expanded={mobileFiltersOpen}
-          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors {mobileFiltersOpen ||
-          activeFilterCount > 0
+          onclick={() =>
+            (mobilePanel = mobilePanel === 'filters' ? 'none' : 'filters')}
+          aria-expanded={mobilePanel === 'filters'}
+          class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors {mobilePanel ===
+            'filters' || activeFilterCount > 0
             ? 'border-accent bg-accent-soft text-accent-ink'
             : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
         >
-          <SlidersHorizontal class="h-4 w-4" />
+          <Funnel class="h-4 w-4" />
           <span>ตัวกรอง</span>
           {#if activeFilterCount > 0}
             <span
@@ -514,42 +523,35 @@ onMount(() => {
           {/if}
         </button>
 
-        <!-- Mobile View Mode Toggle -->
-        <div
-          class="inline-flex shrink-0 items-center rounded-xl border border-line bg-surface-muted p-0.5"
-          role="group"
-          aria-label="รูปแบบการแสดงผล"
+        <button
+          type="button"
+          onclick={() =>
+            (mobilePanel = mobilePanel === 'display' ? 'none' : 'display')}
+          aria-expanded={mobilePanel === 'display'}
+          aria-label="การแสดงผล"
+          title="การแสดงผล"
+          class="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors {mobilePanel ===
+          'display'
+            ? 'border-accent bg-accent-soft text-accent-ink'
+            : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
         >
-          <button
-            type="button"
-            onclick={() => (viewMode = 'grid')}
-            aria-pressed={viewMode === 'grid'}
-            aria-label="มุมมองแบบตาราง"
-            class="rounded-lg p-1.5 transition-colors {viewMode === 'grid'
-              ? 'bg-canvas text-ink shadow-xs'
-              : 'text-ink-muted hover:text-ink'}"
-          >
-            <LayoutGrid class="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onclick={() => (viewMode = 'list')}
-            aria-pressed={viewMode === 'list'}
-            aria-label="มุมมองแบบรายการ"
-            class="rounded-lg p-1.5 transition-colors {viewMode === 'list'
-              ? 'bg-canvas text-ink shadow-xs'
-              : 'text-ink-muted hover:text-ink'}"
-          >
-            <List class="h-4 w-4" />
-          </button>
-        </div>
+          <SlidersHorizontal class="h-4 w-4" />
+          {#if hasCustomDisplay && mobilePanel !== 'display'}
+            <span
+              class="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-accent"
+              aria-hidden="true"
+            ></span>
+          {/if}
+        </button>
       </div>
 
-      <!-- Collapsible on Mobile, Always Visible on Desktop (lg+) -->
+      <!-- Display Panel on Mobile, Row 1 on Desktop (lg+) -->
       <div
-        class="{mobileFiltersOpen ? 'mt-3 block border-t border-line-subtle pt-3' : 'hidden'} lg:mt-0 lg:block lg:border-t-0 lg:pt-0"
+        class="{mobilePanel === 'display'
+          ? 'mt-3 block border-t border-line-subtle pt-3'
+          : 'hidden'} lg:mt-0 lg:block lg:border-t-0 lg:pt-0"
       >
-        <!-- Row 1: Search (desktop), Preview Text, Font Size -->
+        <!-- Row 1: Search (desktop), Preview Text, Font Size, View Mode (mobile) -->
         <div class="grid gap-3 lg:grid-cols-12 lg:items-center">
           <!-- Search (Desktop) -->
           <div class="relative hidden lg:col-span-4 lg:block">
@@ -557,7 +559,9 @@ onMount(() => {
               class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-subtle"
             />
             <input
-              type="search"
+              type="text"
+              inputmode="search"
+              enterkeyhint="search"
               bind:value={searchQuery}
               placeholder="ค้นหาชื่อฟอนต์, ชื่อไทย หรือผู้ออกแบบ..."
               aria-label="ค้นหาฟอนต์"
@@ -640,15 +644,59 @@ onMount(() => {
               class="block h-1.5 w-full cursor-pointer accent-primary"
             />
           </div>
-        </div>
 
+          <!-- View Mode Toggle (Mobile Display Panel) -->
+          <div class="flex items-center justify-between gap-3 pt-1 lg:hidden">
+            <span class="text-sm font-medium text-ink-secondary">มุมมอง</span>
+            <div
+              class="inline-flex items-center rounded-xl border border-line bg-surface-muted p-0.5"
+              role="group"
+              aria-label="รูปแบบการแสดงผล"
+            >
+              <button
+                type="button"
+                onclick={() => (viewMode = 'grid')}
+                aria-pressed={viewMode === 'grid'}
+                aria-label="มุมมองแบบตาราง"
+                class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {viewMode ===
+                'grid'
+                  ? 'bg-canvas text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'}"
+              >
+                <LayoutGrid class="h-3.5 w-3.5" />
+                <span>ตาราง</span>
+              </button>
+              <button
+                type="button"
+                onclick={() => (viewMode = 'list')}
+                aria-pressed={viewMode === 'list'}
+                aria-label="มุมมองแบบรายการ"
+                class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {viewMode ===
+                'list'
+                  ? 'bg-canvas text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'}"
+              >
+                <List class="h-3.5 w-3.5" />
+                <span>รายการ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Panel on Mobile, Row 2 on Desktop (lg+) -->
+      <div
+        class="{mobilePanel === 'filters'
+          ? 'mt-3 block border-t border-line-subtle pt-3'
+          : 'hidden'} lg:mt-3 lg:block lg:border-t-0 lg:pt-0"
+      >
         <!-- Row 2: Type Dropdown, Thai Loop Style Dropdown, Variable Toggle, Count, View Toggle -->
         <div
-          class="mt-3 flex flex-wrap items-center justify-between gap-2.5"
+          class="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between"
         >
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
             <!-- Dropdown 1: Font Type ("ประเภท") -->
-            <div class="relative" bind:this={typeDropdownEl}>
+            <div class="relative w-full lg:w-auto" bind:this={typeDropdownEl}>
               <button
                 type="button"
                 onclick={() => {
@@ -657,14 +705,14 @@ onMount(() => {
                 }}
                 aria-haspopup="true"
                 aria-expanded={typeDropdownOpen}
-                class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors {selectedTypes.length >
+                class="flex w-full items-center justify-between gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5 {selectedTypes.length >
                 0
                   ? 'border-accent bg-accent-soft text-accent-ink'
                   : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
               >
                 <span>{typeButtonLabel}</span>
                 <ChevronDown
-                  class="h-3.5 w-3.5 transition-transform {typeDropdownOpen ? 'rotate-180' : ''}"
+                  class="h-3.5 w-3.5 shrink-0 transition-transform {typeDropdownOpen ? 'rotate-180' : ''}"
                 />
               </button>
 
@@ -672,7 +720,7 @@ onMount(() => {
                 <div
                   role="dialog"
                   aria-label="เลือกประเภทฟอนต์"
-                  class="absolute left-0 z-40 mt-1.5 w-56 rounded-xl border border-line bg-canvas p-2 shadow-lg"
+                  class="absolute left-0 z-40 mt-1.5 w-full rounded-xl border border-line bg-canvas p-2 shadow-lg lg:w-56"
                 >
                   <div class="space-y-0.5">
                     {#each typeOptions as opt}
@@ -716,7 +764,7 @@ onMount(() => {
             </div>
 
             <!-- Dropdown 2: Thai Loop Style ("รูปแบบอักษรไทย") -->
-            <div class="relative" bind:this={loopDropdownEl}>
+            <div class="relative w-full lg:w-auto" bind:this={loopDropdownEl}>
               <button
                 type="button"
                 onclick={() => {
@@ -725,14 +773,14 @@ onMount(() => {
                 }}
                 aria-haspopup="true"
                 aria-expanded={loopDropdownOpen}
-                class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors {selectedLoop !==
+                class="flex w-full items-center justify-between gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5 {selectedLoop !==
                 'all'
                   ? 'border-accent bg-accent-soft text-accent-ink'
                   : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
               >
                 <span>{loopButtonLabel}</span>
                 <ChevronDown
-                  class="h-3.5 w-3.5 transition-transform {loopDropdownOpen ? 'rotate-180' : ''}"
+                  class="h-3.5 w-3.5 shrink-0 transition-transform {loopDropdownOpen ? 'rotate-180' : ''}"
                 />
               </button>
 
@@ -740,7 +788,7 @@ onMount(() => {
                 <div
                   role="dialog"
                   aria-label="เลือกรูปแบบอักษรไทย"
-                  class="absolute left-0 z-40 mt-1.5 w-52 rounded-xl border border-line bg-canvas p-2 shadow-lg"
+                  class="absolute left-0 z-40 mt-1.5 w-full rounded-xl border border-line bg-canvas p-2 shadow-lg lg:w-52"
                 >
                   <div class="space-y-0.5">
                     {#each loopOptions as opt}
@@ -770,18 +818,27 @@ onMount(() => {
               type="button"
               onclick={() => (variableOnly = !variableOnly)}
               aria-pressed={variableOnly}
-              class="inline-flex items-center rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors {variableOnly
+              class="flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5 {variableOnly
                 ? 'border-accent bg-accent-soft text-accent-ink'
                 : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
             >
-              Variable Fonts
+              <span>Variable Fonts</span>
+              <span
+                class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors lg:hidden {variableOnly
+                  ? 'bg-accent'
+                  : 'bg-line-strong'}"
+                aria-hidden="true"
+              >
+                <span
+                  class="inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform {variableOnly
+                    ? 'translate-x-4.5'
+                    : 'translate-x-1'}"
+                ></span>
+              </span>
             </button>
           </div>
 
-          <div class="flex items-center gap-3 text-sm text-ink-muted">
-            <span>
-              แสดง <strong class="font-semibold text-ink">{filteredFonts.length}</strong> จาก {fonts.length} ฟอนต์
-            </span>
+          <div class="flex items-center justify-between gap-3 pt-0.5 text-sm text-ink-muted lg:justify-start lg:pt-0">
             {#if hasActiveFilters}
               <button
                 type="button"
@@ -791,6 +848,9 @@ onMount(() => {
                 ล้างตัวกรอง
               </button>
             {/if}
+            <span class="ml-auto lg:ml-0">
+              แสดง <strong class="font-semibold text-ink">{filteredFonts.length}</strong> จาก {fonts.length} ฟอนต์
+            </span>
 
             <!-- Desktop View Mode Toggle -->
             <div
@@ -918,29 +978,39 @@ onMount(() => {
           <a
             href={`/fonts/${font.slug}/`}
             use:observeCard={font}
-            class="group flex flex-col gap-2.5 overflow-hidden rounded-2xl border border-line bg-surface px-5 py-4 transition-all hover:border-line-strong hover:shadow-md"
+            class="group flex flex-col gap-2 overflow-hidden rounded-2xl border border-line bg-surface px-5 py-4 transition-all hover:border-line-strong hover:shadow-md sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-2.5 sm:gap-y-2"
           >
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <div class="flex items-center gap-2">
-                  <h2
-                    class="text-base font-semibold text-ink group-hover:text-accent sm:text-lg"
+            <div class="flex min-w-0 flex-col sm:col-start-1 sm:row-start-1 sm:flex-row sm:items-baseline sm:gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2
+                  class="text-base font-semibold leading-snug text-ink group-hover:text-accent sm:text-lg"
+                >
+                  {font.title}
+                </h2>
+                {#if font.badge}
+                  <span
+                    class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium {BADGE_VARIANT_CLASSES[font.badge.variant ?? 'accent']}"
                   >
-                    {font.title}
-                  </h2>
-                  {#if font.badge}
-                    <span
-                      class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium {BADGE_VARIANT_CLASSES[font.badge.variant ?? 'accent']}"
-                    >
-                      {font.badge.text}
-                    </span>
-                  {/if}
-                </div>
-                <span class="text-sm text-ink-muted">{font.titleThai}</span>
-                <span class="text-xs text-ink-subtle">โดย {font.author}</span>
+                    {font.badge.text}
+                  </span>
+                {/if}
               </div>
+              <span class="mt-0.5 truncate text-sm text-ink-muted sm:mt-0">{font.titleThai}</span>
+            </div>
 
-              <div class="flex flex-wrap items-center gap-1.5">
+            <div
+              class="truncate py-[0.25em] text-ink sm:col-span-2 sm:row-start-2"
+              style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.7;"
+            >
+              {previewText.trim() || DEFAULT_PREVIEW_TEXT}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 sm:col-start-2 sm:row-start-1 sm:min-w-0 sm:pt-0">
+              <span class="min-w-0 truncate text-xs text-ink-muted sm:text-ink-subtle">
+                โดย {font.author}
+              </span>
+
+              <div class="flex shrink-0 items-center gap-1.5">
                 {#if font.isVariable}
                   <span
                     class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-ink"
@@ -954,13 +1024,6 @@ onMount(() => {
                   {font.weightsCount} น้ำหนัก
                 </span>
               </div>
-            </div>
-
-            <div
-              class="truncate py-[0.25em] text-ink"
-              style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.7;"
-            >
-              {previewText.trim() || DEFAULT_PREVIEW_TEXT}
             </div>
           </a>
         {/each}

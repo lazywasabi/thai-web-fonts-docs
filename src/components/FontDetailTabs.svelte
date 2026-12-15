@@ -531,8 +531,8 @@ const waterfallSizes = [48, 36, 24, 18, 14];
           oninput={() => (selectedPreset = 'custom')}
           rows="4"
           aria-label="ทดลองพิมพ์ข้อความ"
-          class="min-h-48 max-h-[40rem] w-full resize-y bg-transparent text-ink placeholder-ink-subtle focus:outline-none"
-          style="font-family: {previewFontFamily}; font-size: {specimenSize}px; font-weight: {specimenWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.45;"
+          class="min-h-48 max-h-[40rem] w-full resize-y bg-transparent py-[0.25em] text-ink placeholder-ink-subtle focus:outline-none"
+          style="font-family: {previewFontFamily}; font-size: {specimenSize}px; font-weight: {specimenWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
         ></textarea>
       </div>
 
@@ -546,8 +546,8 @@ const waterfallSizes = [48, 36, 24, 18, 14];
             <div class="flex flex-col gap-1 p-4 sm:flex-row sm:items-baseline sm:gap-6">
               <span class="w-14 shrink-0 font-mono text-xs text-ink-subtle">{sz}px</span>
               <p
-                class="min-w-0 flex-1 truncate text-ink"
-                style="font-family: {previewFontFamily}; font-size: {sz}px; font-weight: {specimenWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.4;"
+                class="min-w-0 flex-1 truncate py-[0.25em] text-ink"
+                style="font-family: {previewFontFamily}; font-size: {sz}px; font-weight: {specimenWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
               >
                 {singleLineSpecimen}
               </p>
@@ -568,8 +568,8 @@ const waterfallSizes = [48, 36, 24, 18, 14];
                   {weightLabels[w] ?? w} ({w})
                 </span>
                 <p
-                  class="min-w-0 flex-1 truncate text-2xl text-ink"
-                  style="font-family: {previewFontFamily}; font-weight: {w}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.4;"
+                  class="min-w-0 flex-1 truncate py-[0.25em] text-2xl text-ink"
+                  style="font-family: {previewFontFamily}; font-weight: {w}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
                 >
                   {singleLineSpecimen}
                 </p>
