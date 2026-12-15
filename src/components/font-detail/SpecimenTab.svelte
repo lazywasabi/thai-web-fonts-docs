@@ -5,9 +5,11 @@ import {
   getPreviewPresetText,
   getRandomThai,
   isPresetRandomizable,
+  loadStoredPreview,
   PREVIEW_THAI,
   type PreviewPresetId,
   type PreviewPresetSelection,
+  saveStoredPreview,
 } from '../../lib/preview-texts';
 import PreviewPresetDropdown from '../PreviewPresetDropdown.svelte';
 
@@ -35,10 +37,15 @@ const DEFAULT_SPECIMEN = PREVIEW_THAI[0];
 const WATERFALL_SIZES = [48, 36, 24, 18, 14];
 
 let selectedPreset = $state<PreviewPresetSelection>('thai');
-let specimenText = $state(DEFAULT_SPECIMEN);
+let specimenText = $state('');
 let specimenSize = $state(42);
 let specimenWeight = $state(defaultWeight);
 let specimenWidth = $state(100);
+let initializedStorage = $state(false);
+let initialUnmodifiedState: {
+  preset: PreviewPresetSelection;
+  text: string;
+} | null = null;
 
 const hasVarWeight = $derived(Boolean(variable?.weight));
 const hasVarWidth = $derived(Boolean(variable?.width));
@@ -49,7 +56,9 @@ const staticWeightIndex = $derived.by(() => {
 });
 const canShufflePreset = $derived(isPresetRandomizable(selectedPreset));
 const singleLineSpecimen = $derived(
-  specimenText.replace(/[\r\n]+/g, ' ').trim() || DEFAULT_SPECIMEN,
+  !initializedStorage
+    ? ''
+    : specimenText.replace(/[\r\n]+/g, ' ').trim() || DEFAULT_SPECIMEN,
 );
 
 function handlePresetSelect(presetId: PreviewPresetId) {
@@ -63,8 +72,32 @@ function handleShuffleSpecimen() {
   specimenText = getPreviewPresetText(selectedPreset, specimenText);
 }
 
+$effect(() => {
+  if (!initializedStorage) return;
+  const preset = selectedPreset;
+  const text = specimenText;
+  if (
+    initialUnmodifiedState !== null &&
+    preset === initialUnmodifiedState.preset &&
+    text === initialUnmodifiedState.text
+  ) {
+    return;
+  }
+  initialUnmodifiedState = null;
+  saveStoredPreview({ preset, text });
+});
+
 onMount(() => {
-  specimenText = getRandomThai();
+  const stored = loadStoredPreview();
+  if (stored) {
+    selectedPreset = stored.preset;
+    specimenText = stored.text;
+  } else {
+    const initialText = getRandomThai();
+    initialUnmodifiedState = { preset: 'thai', text: initialText };
+    specimenText = initialText;
+  }
+  initializedStorage = true;
 });
 </script>
 
@@ -230,7 +263,7 @@ onMount(() => {
             class="min-w-0 flex-1 truncate py-[0.25em] text-ink"
             style="font-family: {previewFontFamily}; font-size: {sz}px; font-weight: {specimenWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
           >
-            {singleLineSpecimen}
+            {singleLineSpecimen || '\u00A0'}
           </p>
         </div>
       {/each}
@@ -252,7 +285,7 @@ onMount(() => {
               class="min-w-0 flex-1 truncate py-[0.25em] text-2xl text-ink"
               style="font-family: {previewFontFamily}; font-weight: {w}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
             >
-              {singleLineSpecimen}
+              {singleLineSpecimen || '\u00A0'}
             </p>
           </div>
         {/each}

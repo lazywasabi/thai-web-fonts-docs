@@ -2,8 +2,10 @@
 import { onMount } from 'svelte';
 import {
   getRandomThai,
+  loadStoredPreview,
   PREVIEW_THAI,
   type PreviewPresetSelection,
+  saveStoredPreview,
 } from '../lib/preview-texts';
 import DirectoryToolbar from './directory/DirectoryToolbar.svelte';
 import FontCard from './directory/FontCard.svelte';
@@ -27,7 +29,7 @@ const validTypeSet = new Set<string>(TYPE_OPTIONS.map((opt) => opt.value));
 
 let searchQuery = $state('');
 let selectedPreset = $state<PreviewPresetSelection>('thai');
-let previewText = $state(DEFAULT_PREVIEW_TEXT.slice(0, MAX_PREVIEW_LENGTH));
+let previewText = $state('');
 let fontSize = $state(32);
 let selectedTypes = $state<string[]>([]);
 let selectedLoop = $state<LoopStyle>('all');
@@ -35,6 +37,12 @@ let variableOnly = $state(false);
 let sortMode = $state<SortMode>('popular');
 let viewMode = $state<ViewMode>('grid');
 let initializedFromUrl = $state(false);
+let initializedStorage = $state(false);
+let untruncatedStoredText: string | null = null;
+let initialUnmodifiedState: {
+  preset: PreviewPresetSelection;
+  text: string;
+} | null = null;
 
 const injectedStyles = new Set<string>();
 let fontLoadTick = $state(0);
@@ -120,7 +128,7 @@ const hasActiveFilters = $derived(
 );
 
 const effectivePreviewText = $derived(
-  previewText.trim() || DEFAULT_PREVIEW_TEXT,
+  !initializedStorage ? '' : previewText.trim() || DEFAULT_PREVIEW_TEXT,
 );
 
 function resetFilters() {
@@ -150,6 +158,29 @@ $effect(() => {
   if (nextUrl !== currentUrl) {
     window.history.replaceState(null, '', nextUrl);
   }
+});
+
+// Sync preview preset & text to sessionStorage after user changes them
+$effect(() => {
+  if (!initializedStorage) return;
+  const preset = selectedPreset;
+  const text = previewText;
+  if (
+    initialUnmodifiedState !== null &&
+    preset === initialUnmodifiedState.preset &&
+    text === initialUnmodifiedState.text
+  ) {
+    return;
+  }
+  initialUnmodifiedState = null;
+  if (
+    untruncatedStoredText !== null &&
+    text === untruncatedStoredText.slice(0, MAX_PREVIEW_LENGTH)
+  ) {
+    return;
+  }
+  untruncatedStoredText = null;
+  saveStoredPreview({ preset, text });
 });
 
 onMount(() => {
@@ -194,7 +225,21 @@ onMount(() => {
 
   initializedFromUrl = true;
 
-  previewText = getRandomThai().slice(0, MAX_PREVIEW_LENGTH);
+  const stored = loadStoredPreview();
+  if (stored) {
+    selectedPreset = stored.preset;
+    if (stored.text.length > MAX_PREVIEW_LENGTH) {
+      untruncatedStoredText = stored.text;
+      previewText = stored.text.slice(0, MAX_PREVIEW_LENGTH);
+    } else {
+      previewText = stored.text;
+    }
+  } else {
+    const initialText = getRandomThai().slice(0, MAX_PREVIEW_LENGTH);
+    initialUnmodifiedState = { preset: 'thai', text: initialText };
+    previewText = initialText;
+  }
+  initializedStorage = true;
   // Preload first 6 fonts immediately for instant above-the-fold rendering
   fonts.slice(0, 6).forEach(loadFontFace);
 

@@ -54,17 +54,35 @@ let {
       </p>
     </div>
 
-    <div
-      use:clampLines={{
-        text: previewText,
-        size: fontSize,
-        tick: fontLoadTick,
-      }}
-      class="mt-3 min-h-[3.5rem] overflow-hidden break-words line-clamp-3 py-[0.35em] text-ink"
-      style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.75;"
-    >
-      {previewText}
-    </div>
+    {#if previewText}
+      <div
+        use:clampLines={{
+          text: previewText,
+          size: fontSize,
+          tick: fontLoadTick,
+        }}
+        class="mt-3 min-h-[3.5rem] overflow-hidden break-words line-clamp-3 py-[0.35em] text-ink"
+        style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.75;"
+      >
+        {previewText}
+      </div>
+    {:else}
+      <div
+        aria-hidden="true"
+        class="mt-3 py-[0.35em]"
+        style="font-size: {fontSize}px; line-height: 1.75; min-height: calc(3 * 1.75em + 0.7em);"
+      >
+        <div class="flex h-[1.8em] items-center">
+          <div class="h-[0.65em] w-full animate-pulse rounded-md bg-surface-muted"></div>
+        </div>
+        <div class="flex h-[1.8em] items-center">
+          <div class="h-[0.65em] w-11/12 animate-pulse rounded-md bg-surface-muted"></div>
+        </div>
+        <div class="flex h-[1.8em] items-center">
+          <div class="h-[0.65em] w-3/4 animate-pulse rounded-md bg-surface-muted"></div>
+        </div>
+      </div>
+    {/if}
 
     <div class="mt-auto flex items-center justify-between gap-2 pt-4">
       <p class="min-w-0 truncate text-xs text-ink-muted">
@@ -139,11 +157,23 @@ let {
       </div>
     </div>
 
-    <div
-      class="truncate py-[0.25em] text-ink sm:col-span-2 sm:row-start-2"
-      style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.7;"
-    >
-      {previewText}
-    </div>
+    {#if previewText}
+      <div
+        class="truncate py-[0.25em] text-ink sm:col-span-2 sm:row-start-2"
+        style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.7;"
+      >
+        {previewText}
+      </div>
+    {:else}
+      <div
+        aria-hidden="true"
+        class="py-[0.25em] sm:col-span-2 sm:row-start-2"
+        style="font-size: {fontSize}px; line-height: 1.7; min-height: calc(1.7em + 0.5em);"
+      >
+        <div class="flex h-[1.7em] items-center">
+          <div class="h-[0.65em] w-2/3 max-w-md animate-pulse rounded-md bg-surface-muted"></div>
+        </div>
+      </div>
+    {/if}
   </a>
 {/if}

@@ -155,3 +155,54 @@ export function getPreviewPresetText(
   const preset = PREVIEW_PRESETS.find((p) => p.id === presetId);
   return preset ? preset.getText(exclude) : getRandomThai(exclude);
 }
+
+const PREVIEW_STORAGE_KEY = 'twf:preview';
+
+export interface StoredPreviewState {
+  preset: PreviewPresetSelection;
+  text: string;
+}
+
+function isValidPresetSelection(
+  value: unknown,
+): value is PreviewPresetSelection {
+  return (
+    value === 'custom' || PREVIEW_PRESETS.some((preset) => preset.id === value)
+  );
+}
+
+export function loadStoredPreview(): StoredPreviewState | null {
+  if (typeof sessionStorage === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(PREVIEW_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'preset' in parsed &&
+      'text' in parsed &&
+      isValidPresetSelection(parsed.preset) &&
+      typeof parsed.text === 'string' &&
+      parsed.text.trim() !== ''
+    ) {
+      return { preset: parsed.preset, text: parsed.text };
+    }
+  } catch {
+    // Ignore storage or JSON parse errors
+  }
+  return null;
+}
+
+export function saveStoredPreview(state: StoredPreviewState): void {
+  if (typeof sessionStorage === 'undefined') return;
+  try {
+    if (!state.text.trim()) {
+      sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
+      return;
+    }
+    sessionStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota or access errors
+  }
+}
