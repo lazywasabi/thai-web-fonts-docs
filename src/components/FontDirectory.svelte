@@ -39,6 +39,7 @@ export interface DirectoryFontItem {
   isVariable: boolean;
   external: boolean;
   previewUrl: string;
+  popularityScore: number;
   badge?: FontBadge;
 }
 
@@ -63,6 +64,7 @@ const DEFAULT_PREVIEW_TEXT = PREVIEW_MOTTOES[0];
 const MAX_PREVIEW_LENGTH = 100;
 
 type LoopStyle = 'all' | 'looped' | 'loopless';
+type SortMode = 'popular' | 'az';
 
 let searchQuery = $state('');
 let selectedPreset = $state<PreviewPresetSelection>('thai');
@@ -71,6 +73,7 @@ let fontSize = $state(32);
 let selectedTypes = $state<string[]>([]);
 let selectedLoop = $state<LoopStyle>('all');
 let variableOnly = $state(false);
+let sortMode = $state<SortMode>('popular');
 let viewMode = $state<'grid' | 'list'>('grid');
 
 // UI state for dropdowns & mobile panels
@@ -324,7 +327,7 @@ const loopButtonLabel = $derived.by(() => {
 const filteredFonts = $derived.by(() => {
   const q = searchQuery.trim().toLowerCase();
 
-  return fonts.filter((f) => {
+  const list = fonts.filter((f) => {
     if (selectedTypes.length > 0 && !selectedTypes.includes(f.type))
       return false;
     if (selectedLoop !== 'all' && f.loop !== selectedLoop) return false;
@@ -339,16 +342,23 @@ const filteredFonts = $derived.by(() => {
     }
     return true;
   });
+
+  if (sortMode === 'az') {
+    return [...list].sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  return [...list].sort((a, b) => {
+    if (b.popularityScore !== a.popularityScore) {
+      return b.popularityScore - a.popularityScore;
+    }
+    return a.title.localeCompare(b.title);
+  });
 });
 
 const activeFilterCount = $derived(formatFilterCount + (variableOnly ? 1 : 0));
 
 const hasActiveFilters = $derived(
   searchQuery.trim() !== '' || activeFilterCount > 0,
-);
-
-const hasCustomDisplay = $derived(
-  fontSize !== 32 || selectedPreset !== 'thai' || viewMode !== 'grid',
 );
 
 function resetFormatFilters() {
@@ -374,6 +384,7 @@ $effect(() => {
   if (selectedTypes.length > 0) params.set('type', selectedTypes.join(','));
   if (selectedLoop !== 'all') params.set('style', selectedLoop);
   if (variableOnly) params.set('variable', '1');
+  if (sortMode !== 'popular') params.set('sort', sortMode);
   if (viewMode !== 'grid') params.set('view', viewMode);
 
   const qs = params.toString();
@@ -414,6 +425,11 @@ onMount(() => {
   const variableParam = params.get('variable');
   if (variableParam === '1' || variableParam === 'true') {
     variableOnly = true;
+  }
+
+  const sortParam = params.get('sort');
+  if (sortParam === 'az' || sortParam === 'popular') {
+    sortMode = sortParam;
   }
 
   const viewParam = params.get('view');
@@ -516,7 +532,7 @@ onMount(() => {
           <span>ตัวกรอง</span>
           {#if activeFilterCount > 0}
             <span
-              class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-white"
+              class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-sans text-[10px] leading-none font-semibold text-white tabular-nums"
             >
               {activeFilterCount}
             </span>
@@ -530,18 +546,12 @@ onMount(() => {
           aria-expanded={mobilePanel === 'display'}
           aria-label="การแสดงผล"
           title="การแสดงผล"
-          class="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors {mobilePanel ===
+          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors {mobilePanel ===
           'display'
             ? 'border-accent bg-accent-soft text-accent-ink'
             : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
         >
           <SlidersHorizontal class="h-4 w-4" />
-          {#if hasCustomDisplay && mobilePanel !== 'display'}
-            <span
-              class="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-accent"
-              aria-hidden="true"
-            ></span>
-          {/if}
         </button>
       </div>
 
@@ -643,6 +653,39 @@ onMount(() => {
               bind:value={fontSize}
               class="block h-1.5 w-full cursor-pointer accent-primary"
             />
+          </div>
+
+          <!-- Sort Mode Toggle (Mobile Display Panel) -->
+          <div class="flex items-center justify-between gap-3 pt-1 lg:hidden">
+            <span class="text-sm font-medium text-ink-secondary">เรียงลำดับ</span>
+            <div
+              class="inline-flex items-center rounded-xl border border-line bg-surface-muted p-0.5"
+              role="group"
+              aria-label="การเรียงลำดับฟอนต์"
+            >
+              <button
+                type="button"
+                onclick={() => (sortMode = 'popular')}
+                aria-pressed={sortMode === 'popular'}
+                class="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {sortMode ===
+                'popular'
+                  ? 'bg-canvas text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'}"
+              >
+                ยอดนิยม
+              </button>
+              <button
+                type="button"
+                onclick={() => (sortMode = 'az')}
+                aria-pressed={sortMode === 'az'}
+                class="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {sortMode ===
+                'az'
+                  ? 'bg-canvas text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'}"
+              >
+                A–Z
+              </button>
+            </div>
           </div>
 
           <!-- View Mode Toggle (Mobile Display Panel) -->
@@ -852,6 +895,38 @@ onMount(() => {
               แสดง <strong class="font-semibold text-ink">{filteredFonts.length}</strong> จาก {fonts.length} ฟอนต์
             </span>
 
+            <!-- Desktop Sort Mode Toggle -->
+            <div
+              class="hidden items-center rounded-xl border border-line bg-surface-muted p-0.5 lg:inline-flex"
+              role="group"
+              aria-label="การเรียงลำดับฟอนต์"
+            >
+              <button
+                type="button"
+                onclick={() => (sortMode = 'popular')}
+                aria-pressed={sortMode === 'popular'}
+                title="เรียงตามความนิยม (jsDelivr CDN)"
+                class="inline-flex items-center rounded-lg px-2.5 py-1 text-sm font-medium transition-colors {sortMode ===
+                'popular'
+                  ? 'bg-canvas text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'}"
+              >
+                ยอดนิยม
+              </button>
+              <button
+                type="button"
+                onclick={() => (sortMode = 'az')}
+                aria-pressed={sortMode === 'az'}
+                title="เรียงตามตัวอักษร A–Z"
+                class="inline-flex items-center rounded-lg px-2.5 py-1 text-sm font-medium transition-colors {sortMode ===
+                'az'
+                  ? 'bg-canvas text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'}"
+              >
+                A–Z
+              </button>
+            </div>
+
             <!-- Desktop View Mode Toggle -->
             <div
               class="hidden items-center rounded-xl border border-line bg-surface-muted p-0.5 lg:inline-flex"
@@ -978,39 +1053,39 @@ onMount(() => {
           <a
             href={`/fonts/${font.slug}/`}
             use:observeCard={font}
-            class="group flex flex-col gap-2 overflow-hidden rounded-2xl border border-line bg-surface px-5 py-4 transition-all hover:border-line-strong hover:shadow-md sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-2.5 sm:gap-y-2"
+            class="group flex flex-col gap-1.5 overflow-hidden rounded-2xl border border-line bg-surface px-5 py-4 transition-all hover:border-line-strong hover:shadow-md sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-baseline sm:gap-x-2.5 sm:gap-y-2"
           >
-            <div class="flex min-w-0 flex-col sm:col-start-1 sm:row-start-1 sm:flex-row sm:items-baseline sm:gap-2.5">
-              <div class="flex flex-wrap items-center gap-2">
+            <div class="flex min-w-0 items-center justify-between gap-2 sm:col-start-1 sm:row-start-1 sm:justify-start">
+              <div class="flex min-w-0 items-baseline gap-2 sm:gap-2.5">
                 <h2
-                  class="text-base font-semibold leading-snug text-ink group-hover:text-accent sm:text-lg"
+                  class="shrink-0 text-base font-semibold leading-snug text-ink group-hover:text-accent sm:text-lg"
                 >
                   {font.title}
                 </h2>
-                {#if font.badge}
-                  <span
-                    class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium {BADGE_VARIANT_CLASSES[font.badge.variant ?? 'accent']}"
-                  >
-                    {font.badge.text}
-                  </span>
-                {/if}
+                <span class="min-w-0 truncate text-sm text-ink-muted">{font.titleThai}</span>
               </div>
-              <span class="mt-0.5 truncate text-sm text-ink-muted sm:mt-0">{font.titleThai}</span>
+              {#if font.badge}
+                <span
+                  class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium sm:hidden {BADGE_VARIANT_CLASSES[font.badge.variant ?? 'accent']}"
+                >
+                  {font.badge.text}
+                </span>
+              {/if}
             </div>
 
-            <div
-              class="truncate py-[0.25em] text-ink sm:col-span-2 sm:row-start-2"
-              style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.7;"
-            >
-              {previewText.trim() || DEFAULT_PREVIEW_TEXT}
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-1 sm:col-start-2 sm:row-start-1 sm:min-w-0 sm:pt-0">
-              <span class="min-w-0 truncate text-xs text-ink-muted sm:text-ink-subtle">
+            <div class="hidden sm:col-start-2 sm:row-start-1 sm:flex sm:min-w-0 sm:items-baseline sm:justify-between sm:gap-2">
+              <span class="min-w-0 truncate text-xs text-ink-subtle">
                 โดย {font.author}
               </span>
 
               <div class="flex shrink-0 items-center gap-1.5">
+                {#if font.badge}
+                  <span
+                    class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium {BADGE_VARIANT_CLASSES[font.badge.variant ?? 'accent']}"
+                  >
+                    {font.badge.text}
+                  </span>
+                {/if}
                 {#if font.isVariable}
                   <span
                     class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-ink"
@@ -1024,6 +1099,13 @@ onMount(() => {
                   {font.weightsCount} น้ำหนัก
                 </span>
               </div>
+            </div>
+
+            <div
+              class="truncate py-[0.25em] text-ink sm:col-span-2 sm:row-start-2"
+              style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.7;"
+            >
+              {previewText.trim() || DEFAULT_PREVIEW_TEXT}
             </div>
           </a>
         {/each}

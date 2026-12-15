@@ -4,7 +4,11 @@ import FontDirectory, {
   type DirectoryFontItem,
 } from '../components/FontDirectory.svelte';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPreviewWoff2Url, TWF_VERSION } from '../lib/fonts';
+import {
+  getFontPopularityScore,
+  getPreviewWoff2Url,
+  TWF_VERSION,
+} from '../lib/fonts';
 
 const fontEntries = await getCollection('fonts');
 
@@ -24,10 +28,16 @@ const fonts: DirectoryFontItem[] = fontEntries
       isVariable: Boolean(f.variable),
       external: Boolean(f.external),
       previewUrl: getPreviewWoff2Url(f.namespace, f.external),
+      popularityScore: getFontPopularityScore(f.namespace),
       badge: entry.data.badge,
     };
   })
-  .sort((a, b) => a.title.localeCompare(b.title));
+  .sort((a, b) => {
+    if (b.popularityScore !== a.popularityScore) {
+      return b.popularityScore - a.popularityScore;
+    }
+    return a.title.localeCompare(b.title);
+  });
 
 const pageTitle = `Thai Web Fonts — รวมฟอนต์ภาษาไทยใช้ฟรี ${fonts.length} ฟอนต์ พร้อม CDN`;
 const pageDescription = `รวมฟอนต์ภาษาไทยใช้ฟรี ${fonts.length} ฟอนต์ ทั้งมีหัวและไม่มีหัว พร้อมลิงก์ CDN ผ่าน jsDelivr และดาวน์โหลดไฟล์ฟอนต์ ทดลองพิมพ์ได้ทันที ใช้เชิงพาณิชย์ได้ฟรี`;

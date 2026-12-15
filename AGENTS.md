@@ -23,6 +23,7 @@ pnpm lint:fix             # Apply safe Biome fixes and formatting
 pnpm format               # Format files with Biome
 pnpm build                # Build static site to dist/
 pnpm preview              # Preview built site locally
+pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popularity.json
 
 # Regenerate src/data/fonts-meta.json and public/data/glyphs/*.json
 .venv/bin/python scripts/sync-fonts.py
@@ -34,6 +35,7 @@ pnpm preview              # Preview built site locally
 - `src/content/fonts/*.md` — 54 font metadata entries (and optional custom notes)
 - `src/content/docs/*.md` — Documentation pages (`getting-started`, `versioning`, `changelog`)
 - `src/data/fonts-meta.json` — Machine-generated version numbers (`twfVersion`, `twfVersionMinor`, `twfVersionMajor`) and `.woff2` file lists per namespace
+- `src/data/fonts-popularity.json` — Machine-generated monthly jsDelivr popularity scores and ranks per namespace
 - `public/data/glyphs/<Namespace>.json` — Machine-generated Unicode codepoints per font (lazy-loaded by the Glyphs tab)
 - `src/lib/fonts.ts` — CDN URL builders, weight name mappings, and `fonts-meta.json` helpers
 - `src/lib/preview-texts.ts` — Thai provincial mottoes used for random specimen preview text
@@ -43,6 +45,7 @@ pnpm preview              # Preview built site locally
 - `src/pages/docs/[...slug].astro` — Documentation routes (`/docs/getting-started/`, `/docs/versioning/`, `/docs/changelog/`)
 - `public/_redirects` — Cloudflare Pages 301 redirects (`/fonts` → `/`, `/fonts/` → `/`, `/fonts/noto-sans-thai-ui/` → `/fonts/noto-sans-thai/`)
 - `scripts/sync-fonts.py` — Syncs `.woff2` file lists from `~/Projects/thai-web-fonts` (or shallow-clones from GitHub into a temporary directory if not present locally) and extracts glyph codepoints
+- `scripts/sync-popularity.mjs` — Fetches top 5 jsDelivr versions' monthly `.woff2` stats and writes `src/data/fonts-popularity.json`
 - `.github/workflows/deploy.yml` — Builds `dist/` with `pnpm` and deploys to Cloudflare Pages (`--project-name=thaiwebfonts`)
 
 ## Project Conventions & Gotchas

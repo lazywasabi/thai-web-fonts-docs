@@ -1,0 +1,249 @@
+{
+  "period": "month",
+  "updatedAt": "2026-12-15T08:42:08.300Z",
+  "versions": [
+    {
+      "version": "7.6.0",
+      "hits": 2859598,
+      "filesScanned": 444
+    },
+    {
+      "version": "6.1.1",
+      "hits": 1223776,
+      "filesScanned": 198
+    },
+    {
+      "version": "7.3.0",
+      "hits": 106435,
+      "filesScanned": 532
+    },
+    {
+      "version": "7.5.0",
+      "hits": 76805,
+      "filesScanned": 115
+    },
+    {
+      "version": "5.1.0",
+      "hits": 47435,
+      "filesScanned": 5
+    }
+  ],
+  "fonts": {
+    "NotoSansThai": {
+      "score": 709445,
+      "rank": 1
+    },
+    "LINESeedSansTH": {
+      "score": 292821,
+      "rank": 2
+    },
+    "Kanit": {
+      "score": 107259,
+      "rank": 3
+    },
+    "BoonJot": {
+      "score": 72471,
+      "rank": 4
+    },
+    "Prompt": {
+      "score": 37988,
+      "rank": 5
+    },
+    "Anuphan": {
+      "score": 36593,
+      "rank": 6
+    },
+    "Sarabun": {
+      "score": 27504,
+      "rank": 7
+    },
+    "Anakotmai": {
+      "score": 22038,
+      "rank": 8
+    },
+    "IBMPlexSansThai": {
+      "score": 8814,
+      "rank": 9
+    },
+    "ChulabhornLikitText": {
+      "score": 6143,
+      "rank": 10
+    },
+    "TlwgTypist": {
+      "score": 3666,
+      "rank": 11
+    },
+    "NotoSansThaiLooped": {
+      "score": 2345,
+      "rank": 12
+    },
+    "Loma": {
+      "score": 1141,
+      "rank": 13
+    },
+    "IBMPlexSansThaiLooped": {
+      "score": 1099,
+      "rank": 14
+    },
+    "Umpush": {
+      "score": 989,
+      "rank": 15
+    },
+    "K2D": {
+      "score": 958,
+      "rank": 16
+    },
+    "ChulabhornLikitDisplay": {
+      "score": 846,
+      "rank": 17
+    },
+    "Mitr": {
+      "score": 772,
+      "rank": 18
+    },
+    "Garuda": {
+      "score": 768,
+      "rank": 19
+    },
+    "Boon": {
+      "score": 749,
+      "rank": 20
+    },
+    "Itim": {
+      "score": 731,
+      "rank": 21
+    },
+    "TlwgTypewriter": {
+      "score": 725,
+      "rank": 22
+    },
+    "Srisakdi": {
+      "score": 713,
+      "rank": 23
+    },
+    "DroidSansThai": {
+      "score": 703,
+      "rank": 24
+    },
+    "BoonTook": {
+      "score": 693,
+      "rank": 25
+    },
+    "Mali": {
+      "score": 681,
+      "rank": 26
+    },
+    "BaiJamjuree": {
+      "score": 678,
+      "rank": 27
+    },
+    "Sriracha": {
+      "score": 678,
+      "rank": 28
+    },
+    "Niramit": {
+      "score": 674,
+      "rank": 29
+    },
+    "Purisa": {
+      "score": 671,
+      "rank": 30
+    },
+    "Sawasdee": {
+      "score": 666,
+      "rank": 31
+    },
+    "BoonTookMon": {
+      "score": 664,
+      "rank": 32
+    },
+    "Pridi": {
+      "score": 660,
+      "rank": 33
+    },
+    "Taviraj": {
+      "score": 658,
+      "rank": 34
+    },
+    "Thasadith": {
+      "score": 658,
+      "rank": 35
+    },
+    "Trirong": {
+      "score": 656,
+      "rank": 36
+    },
+    "Pattaya": {
+      "score": 654,
+      "rank": 37
+    },
+    "Athiti": {
+      "score": 651,
+      "rank": 38
+    },
+    "Kinnari": {
+      "score": 651,
+      "rank": 39
+    },
+    "Norasi": {
+      "score": 651,
+      "rank": 40
+    },
+    "PlaypenSansThai": {
+      "score": 651,
+      "rank": 41
+    },
+    "Charmonman": {
+      "score": 650,
+      "rank": 42
+    },
+    "Fahkwang": {
+      "score": 649,
+      "rank": 43
+    },
+    "ChakraPetch": {
+      "score": 648,
+      "rank": 44
+    },
+    "Charm": {
+      "score": 647,
+      "rank": 45
+    },
+    "Krub": {
+      "score": 646,
+      "rank": 46
+    },
+    "NotoSerifThai": {
+      "score": 646,
+      "rank": 47
+    },
+    "Maitree": {
+      "score": 644,
+      "rank": 48
+    },
+    "Chonburi": {
+      "score": 643,
+      "rank": 49
+    },
+    "Kodchasan": {
+      "score": 640,
+      "rank": 50
+    },
+    "KoHo": {
+      "score": 638,
+      "rank": 51
+    },
+    "GoogleSansThai": {
+      "score": 9999999999,
+      "rank": null
+    },
+    "GoogleSansThaiLoopless": {
+      "score": 9999999999,
+      "rank": null
+    },
+    "MiSansThai": {
+      "score": 0,
+      "rank": null
+    }
+  }
+}

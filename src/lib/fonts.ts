@@ -1,4 +1,5 @@
 import fontsMeta from '../data/fonts-meta.json';
+import fontsPopularity from '../data/fonts-popularity.json';
 
 export const TWF_VERSION = fontsMeta.twfVersion;
 export const TWF_VERSION_MINOR = fontsMeta.twfVersionMinor;
@@ -43,6 +44,16 @@ export function getFontFiles(namespace: string): string[] {
     namespace
   ];
   return entry?.files ?? [];
+}
+
+export function getFontPopularityScore(namespace: string): number {
+  const entry = (
+    fontsPopularity.fonts as Record<
+      string,
+      { score: number; rank: number | null }
+    >
+  )[namespace];
+  return entry?.score ?? 0;
 }
 
 export function getPreviewWoff2Url(
