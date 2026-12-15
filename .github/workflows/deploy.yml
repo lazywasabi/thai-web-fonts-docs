@@ -1,9 +1,13 @@
 name: Deploy
 
-on: [push, workflow_dispatch]
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 concurrency:
-  group: "cf-pages"
+  group: "cf-workers"
   cancel-in-progress: false
 
 defaults:
@@ -11,11 +15,15 @@ defaults:
     shell: bash
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
-    name: Build
+    name: Build and Deploy
+    permissions:
+      contents: read
+      deployments: write
     env:
       TZ: Asia/Bangkok
+      CF_SEND_TELEMETRY: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,36 +42,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run checks
-        run: pnpm check
+      - name: Run checks and lint
+        run: pnpm check && pnpm lint
 
-      - name: Build with Astro
-        run: pnpm build
+      - name: Build for Cloudflare Workers
+        run: pnpm exec cf build
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: site
-          path: ./dist
+      - name: Dry-run deploy check
+        run: pnpm exec cf deploy --prebuilt --dry-run
 
-  deploy:
-    runs-on: ubuntu-latest
-    name: Deploy
-    needs: build
-    permissions:
-      contents: read
-      deployments: write
-    steps:
-      - name: Download artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: ./dist
-
-      - name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=thaiwebfonts
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy to Cloudflare Workers
+        if: github.event_name != 'pull_request'
+        run: pnpm exec cf deploy --prebuilt
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

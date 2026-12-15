@@ -23,6 +23,7 @@ pnpm lint:fix             # Apply safe Biome fixes and formatting
 pnpm format               # Format files with Biome
 pnpm build                # Build static site to dist/
 pnpm preview              # Preview built site locally
+pnpm deploy               # Build and deploy static site to Cloudflare Workers via cf CLI
 pnpm sync:fonts           # Regenerate src/data/fonts-meta.json and public/data/glyphs/*.json
 pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popularity.json
 ```
@@ -42,10 +43,11 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 - `src/components/FontDetailTabs.svelte` — Font detail tab shell, URL sync, and `@font-face` injection (tab panels in `src/components/font-detail/`)
 - `src/pages/fonts/[slug].astro` — Static routes for all 54 fonts (`/fonts/<slug>/`)
 - `src/pages/docs/[...slug].astro` — Documentation routes (`/docs/getting-started/`, `/docs/versioning/`, `/docs/changelog/`)
-- `public/_redirects` — Cloudflare Pages 301 redirects (`/fonts` → `/`, `/fonts/` → `/`, `/fonts/noto-sans-thai-ui/` → `/fonts/noto-sans-thai/`)
+- `public/_redirects` — Cloudflare Workers Static Assets 301 redirects (`/fonts` → `/`, `/fonts/` → `/`, `/fonts/noto-sans-thai-ui/` → `/fonts/noto-sans-thai/`)
 - `scripts/sync-fonts.mjs` — Syncs `.woff2` file lists from `~/Projects/thai-web-fonts` (or shallow-clones from GitHub into a temporary directory if not present locally) and extracts glyph codepoints
 - `scripts/sync-popularity.mjs` — Fetches top 5 jsDelivr versions' monthly `.woff2` stats and writes `src/data/fonts-popularity.json`
-- `.github/workflows/deploy.yml` — Builds `dist/` with `pnpm` and deploys to Cloudflare Pages (`--project-name=thaiwebfonts`)
+- `cloudflare.config.ts` — Cloudflare Workers configuration (`cf` CLI, static assets with `404-page` handling)
+- `.github/workflows/deploy.yml` — Builds and deploys static assets to Cloudflare Workers via `cf` CLI
 
 ## Project Conventions & Gotchas
 

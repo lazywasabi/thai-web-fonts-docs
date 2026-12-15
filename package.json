@@ -13,7 +13,8 @@
     "format": "biome format --write .",
     "sync:fonts": "node scripts/sync-fonts.mjs",
     "sync:popularity": "node scripts/sync-popularity.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "deploy": "cf deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -29,6 +30,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@biomejs/biome": "2.6.11",
+    "cf": "^1.1.0",
     "fontkit": "^3.0.0",
     "typescript": "^6.0.3"
   }
