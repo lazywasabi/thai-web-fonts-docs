@@ -39,8 +39,9 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 - `public/data/glyphs/<Namespace>.json` — Machine-generated Unicode codepoints per font (lazy-loaded by the Glyphs tab)
 - `src/lib/fonts.ts` — CDN URL builders, weight name mappings, and `fonts-meta.json` helpers
 - `src/lib/preview-texts.ts` — Thai provincial mottoes used for random specimen preview text
-- `src/components/FontDirectory.svelte` — Home page search, filters, global preview controls, and lazy `@font-face` font cards
-- `src/components/FontDetailTabs.svelte` — Font detail tabs (Specimen, Glyphs, Usage)
+- `src/lib/clamp-lines.ts` — Svelte action (`clampLines`) for grapheme-aware 3-line text clamping
+- `src/components/FontDirectory.svelte` — Home page directory state, URL sync, and lazy `@font-face` loading (subcomponents in `src/components/directory/`)
+- `src/components/FontDetailTabs.svelte` — Font detail tab shell, URL sync, and `@font-face` injection (tab panels in `src/components/font-detail/`)
 - `src/pages/fonts/[slug].astro` — Static routes for all 54 fonts (`/fonts/<slug>/`)
 - `src/pages/docs/[...slug].astro` — Documentation routes (`/docs/getting-started/`, `/docs/versioning/`, `/docs/changelog/`)
 - `public/_redirects` — Cloudflare Pages 301 redirects (`/fonts` → `/`, `/fonts/` → `/`, `/fonts/noto-sans-thai-ui/` → `/fonts/noto-sans-thai/`)

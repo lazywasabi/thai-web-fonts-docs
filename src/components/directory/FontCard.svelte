@@ -1,0 +1,149 @@
+<script lang="ts">
+import { clampLines } from '../../lib/clamp-lines';
+import {
+  BADGE_VARIANT_CLASSES,
+  type DirectoryFontItem,
+  type ViewMode,
+} from './types';
+
+interface Props {
+  font: DirectoryFontItem;
+  viewMode: ViewMode;
+  previewText: string;
+  fontSize: number;
+  fontLoadTick: number;
+  observeCard: (
+    node: HTMLElement,
+    item: DirectoryFontItem,
+  ) => { destroy: () => void };
+}
+
+let {
+  font,
+  viewMode,
+  previewText,
+  fontSize,
+  fontLoadTick,
+  observeCard,
+}: Props = $props();
+</script>
+
+{#if viewMode === 'grid'}
+  <a
+    href={`/fonts/${font.slug}/`}
+    use:observeCard={font}
+    class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-all hover:border-line-strong hover:shadow-md"
+  >
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2
+          class="text-lg font-semibold leading-snug text-ink group-hover:text-accent"
+        >
+          {font.title}
+        </h2>
+        {#if font.badge}
+          <span
+            class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium {BADGE_VARIANT_CLASSES[font.badge.variant ?? 'accent']}"
+          >
+            {font.badge.text}
+          </span>
+        {/if}
+      </div>
+      <p class="mt-0.5 truncate text-sm text-ink-muted">
+        {font.titleThai}
+      </p>
+    </div>
+
+    <div
+      use:clampLines={{
+        text: previewText,
+        size: fontSize,
+        tick: fontLoadTick,
+      }}
+      class="mt-3 min-h-[3.5rem] overflow-hidden break-words line-clamp-3 py-[0.35em] text-ink"
+      style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.75;"
+    >
+      {previewText}
+    </div>
+
+    <div class="mt-auto flex items-center justify-between gap-2 pt-4">
+      <p class="min-w-0 truncate text-xs text-ink-muted">
+        โดย {font.author}
+      </p>
+
+      <div class="flex shrink-0 items-center gap-1.5">
+        {#if font.isVariable}
+          <span
+            class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-ink"
+          >
+            Variable
+          </span>
+        {/if}
+        <span
+          class="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
+        >
+          {font.weightsCount} น้ำหนัก
+        </span>
+      </div>
+    </div>
+  </a>
+{:else}
+  <a
+    href={`/fonts/${font.slug}/`}
+    use:observeCard={font}
+    class="group flex flex-col gap-1.5 overflow-hidden rounded-2xl border border-line bg-surface px-5 py-4 transition-all hover:border-line-strong hover:shadow-md sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-baseline sm:gap-x-2.5 sm:gap-y-2"
+  >
+    <div class="flex min-w-0 items-center justify-between gap-2 sm:col-start-1 sm:row-start-1 sm:justify-start">
+      <div class="flex min-w-0 items-baseline gap-2 sm:gap-2.5">
+        <h2
+          class="shrink-0 text-base font-semibold leading-snug text-ink group-hover:text-accent sm:text-lg"
+        >
+          {font.title}
+        </h2>
+        <span class="min-w-0 truncate text-sm text-ink-muted">{font.titleThai}</span>
+      </div>
+      {#if font.badge}
+        <span
+          class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium sm:hidden {BADGE_VARIANT_CLASSES[font.badge.variant ?? 'accent']}"
+        >
+          {font.badge.text}
+        </span>
+      {/if}
+    </div>
+
+    <div class="hidden sm:col-start-2 sm:row-start-1 sm:flex sm:min-w-0 sm:items-baseline sm:justify-between sm:gap-2">
+      <span class="min-w-0 truncate text-xs text-ink-subtle">
+        โดย {font.author}
+      </span>
+
+      <div class="flex shrink-0 items-center gap-1.5">
+        {#if font.badge}
+          <span
+            class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium {BADGE_VARIANT_CLASSES[font.badge.variant ?? 'accent']}"
+          >
+            {font.badge.text}
+          </span>
+        {/if}
+        {#if font.isVariable}
+          <span
+            class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-ink"
+          >
+            Variable
+          </span>
+        {/if}
+        <span
+          class="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
+        >
+          {font.weightsCount} น้ำหนัก
+        </span>
+      </div>
+    </div>
+
+    <div
+      class="truncate py-[0.25em] text-ink sm:col-span-2 sm:row-start-2"
+      style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.7;"
+    >
+      {previewText}
+    </div>
+  </a>
+{/if}

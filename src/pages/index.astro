@@ -1,8 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
-import FontDirectory, {
-  type DirectoryFontItem,
-} from '../components/FontDirectory.svelte';
+import type { DirectoryFontItem } from '../components/directory/types';
+import FontDirectory from '../components/FontDirectory.svelte';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   getFontPopularityScore,
