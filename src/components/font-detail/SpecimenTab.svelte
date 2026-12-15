@@ -3,9 +3,9 @@ import { RotateCcw, Shuffle } from '@lucide/svelte';
 import { onMount } from 'svelte';
 import {
   getPreviewPresetText,
-  getRandomMotto,
+  getRandomThai,
   isPresetRandomizable,
-  PREVIEW_MOTTOES,
+  PREVIEW_THAI,
   type PreviewPresetId,
   type PreviewPresetSelection,
 } from '../../lib/preview-texts';
@@ -31,7 +31,7 @@ let {
   previewFontFamily,
 }: Props = $props();
 
-const DEFAULT_SPECIMEN = PREVIEW_MOTTOES[0];
+const DEFAULT_SPECIMEN = PREVIEW_THAI[0];
 const WATERFALL_SIZES = [48, 36, 24, 18, 14];
 
 let selectedPreset = $state<PreviewPresetSelection>('thai');
@@ -64,7 +64,7 @@ function handleShuffleSpecimen() {
 }
 
 onMount(() => {
-  specimenText = getRandomMotto();
+  specimenText = getRandomThai();
 });
 </script>
 

@@ -1,8 +1,8 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 import {
-  getRandomMotto,
-  PREVIEW_MOTTOES,
+  getRandomThai,
+  PREVIEW_THAI,
   type PreviewPresetSelection,
 } from '../lib/preview-texts';
 import DirectoryToolbar from './directory/DirectoryToolbar.svelte';
@@ -21,7 +21,7 @@ interface Props {
 
 let { fonts }: Props = $props();
 
-const DEFAULT_PREVIEW_TEXT = PREVIEW_MOTTOES[0];
+const DEFAULT_PREVIEW_TEXT = PREVIEW_THAI[0];
 const MAX_PREVIEW_LENGTH = 100;
 const validTypeSet = new Set<string>(TYPE_OPTIONS.map((opt) => opt.value));
 
@@ -194,7 +194,7 @@ onMount(() => {
 
   initializedFromUrl = true;
 
-  previewText = getRandomMotto().slice(0, MAX_PREVIEW_LENGTH);
+  previewText = getRandomThai().slice(0, MAX_PREVIEW_LENGTH);
   // Preload first 6 fonts immediately for instant above-the-fold rendering
   fonts.slice(0, 6).forEach(loadFontFace);
 

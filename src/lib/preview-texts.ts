@@ -1,4 +1,4 @@
-export const PREVIEW_MOTTOES: string[] = [
+export const PREVIEW_THAI: string[] = [
   'หมอกสามฤดู กองมูเสียดฟ้า ป่าเขียวขจี ผู้คนดี ประเพณีงาม ลือนามถิ่นบัวตอง',
   'เหนือสุดในสยาม ชายแดนสามแผ่นดิน ถิ่นวัฒนธรรมล้านนา ล้ำค่าพระธาตุดอยตุง',
   'แข่งเรือลือเลื่อง เมืองงาช้างดำ จิตรกรรมวัดภูมินทร์ แดนดินส้มสีทอง เรืองรองพระธาตุแช่แห้ง',
@@ -42,13 +42,25 @@ export const PREVIEW_MOTTOES: string[] = [
   'เมืองงามสามวัฒนธรรม ศูนย์ฮาลาลเลิศล้ำ ชนน้อมนำศรัทธา ถิ่นธรรมชาติงามตา ปัตตานีสันติสุขแดนใต้',
 ];
 
-export const PREVIEW_ENGLISH_PANGRAMS: string[] = [
-  'The quick brown fox jumps over the lazy dog',
-  'Pack my box with five dozen liquor jugs',
-  'Jackdaws love my big sphinx of quartz',
-  'The five boxing wizards jump quickly',
-  'How quickly daft jumping zebras vex!',
+export const PREVIEW_ENGLISH: string[] = [
+  'The quick brown fox jumps over the lazy dog.',
   'Sphinx of black quartz, judge my vow!',
+  'Pack my box with five dozen liquor jugs.',
+  'Good typography makes reading effortless and turns ordinary words into a quiet pleasure.',
+  'Morning mist drifted across the quiet valley as golden light touched the mountain peaks.',
+  'Every great design begins with clear structure, balanced proportions, and thoughtful spacing.',
+  'Warm croissants, fresh espresso, and a handwritten note waited on the wooden kitchen table.',
+  'Small details often shape the whole experience, from the curve of a letter to the rhythm of a page.',
+  'Rain tapped softly against the windowpane while the city lights shimmered on wet asphalt.',
+  'A well-crafted typeface carries both personality and clarity across every screen size.',
+  'Waves rolled steadily onto the pale shore beneath a vast sky streaked with amber and violet.',
+  'Clean interfaces guide attention naturally without forcing anyone to stop and think.',
+  'Old paperbacks, brass compasses, and faded postcards filled the shelves of the corner shop.',
+  'Sharp contrasts, generous margins, and calm colors create room for ideas to breathe.',
+  'High above the timberline, cold winds swept over granite ridges and patches of late snow.',
+  'Simple tools built with care tend to outlast flashy trends and serve people for years.',
+  'Lanterns glowed along the narrow canal as evening markets came alive with music and spice.',
+  'Consistent rhythm between lines helps the eye travel smoothly from one paragraph to the next.',
 ];
 
 function getRandomFromList(items: string[], exclude?: string): string {
@@ -60,12 +72,12 @@ function getRandomFromList(items: string[], exclude?: string): string {
   return next;
 }
 
-export function getRandomMotto(exclude?: string): string {
-  return getRandomFromList(PREVIEW_MOTTOES, exclude);
+export function getRandomThai(exclude?: string): string {
+  return getRandomFromList(PREVIEW_THAI, exclude);
 }
 
-export function getRandomEnglishPangram(exclude?: string): string {
-  return getRandomFromList(PREVIEW_ENGLISH_PANGRAMS, exclude);
+export function getRandomEnglish(exclude?: string): string {
+  return getRandomFromList(PREVIEW_ENGLISH, exclude);
 }
 
 export type PreviewPresetId =
@@ -90,13 +102,13 @@ export const PREVIEW_PRESETS: PreviewPreset[] = [
     id: 'thai',
     label: 'ภาษาไทย',
     randomizable: true,
-    getText: (exclude?: string) => getRandomMotto(exclude),
+    getText: (exclude?: string) => getRandomThai(exclude),
   },
   {
     id: 'english',
     label: 'ภาษาอังกฤษ',
     randomizable: true,
-    getText: (exclude?: string) => getRandomEnglishPangram(exclude),
+    getText: (exclude?: string) => getRandomEnglish(exclude),
   },
   {
     id: 'mixed',
@@ -141,5 +153,5 @@ export function getPreviewPresetText(
   exclude?: string,
 ): string {
   const preset = PREVIEW_PRESETS.find((p) => p.id === presetId);
-  return preset ? preset.getText(exclude) : getRandomMotto(exclude);
+  return preset ? preset.getText(exclude) : getRandomThai(exclude);
 }
