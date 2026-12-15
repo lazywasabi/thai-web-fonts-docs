@@ -74,7 +74,8 @@ export type PreviewPresetId =
   | 'mixed'
   | 'thai-alphabet'
   | 'english-alphabet'
-  | 'numbers';
+  | 'numbers'
+  | 'similar-chars';
 export type PreviewPresetSelection = PreviewPresetId | 'custom';
 
 export interface PreviewPreset {
@@ -112,12 +113,19 @@ export const PREVIEW_PRESETS: PreviewPreset[] = [
   {
     id: 'english-alphabet',
     label: 'A - Z',
-    getText: () => 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
+    getText: () =>
+      'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q r s t u v w x y z',
   },
   {
     id: 'numbers',
     label: 'ตัวเลข',
     getText: () => '0123456789 ๐๑๒๓๔๕๖๗๘๙ $12,345.67฿ (200-7)+(10^2)=?',
+  },
+  {
+    id: 'similar-chars',
+    label: 'อักษรคล้ายกัน',
+    getText: () =>
+      'เแiIl1 ๐oO0 มuนบปU nท รsS wพฟW dbpq กภถคดต aลสอฮ vขง ชซ ไโ าว',
   },
 ];
 
