@@ -235,7 +235,7 @@ onMount(() => {
         class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong py-16 text-center"
       >
         <p class="text-base font-medium text-ink">ไม่พบฟอนต์ที่ตรงกับเงื่อนไข</p>
-        <p class="mt-1 text-sm text-ink-muted">ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองดูนะครับ</p>
+        <p class="mt-1 text-sm text-ink-muted">ลองเปลี่ยนคำค้นหาหรือล้างตัวกรอง</p>
         <button
           type="button"
           onclick={resetFilters}
