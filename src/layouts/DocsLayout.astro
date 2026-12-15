@@ -78,7 +78,7 @@ const docsJsonLd = {
         </h1>
         <div
           id="docs-prose"
-          class="prose prose-zinc max-w-none prose-headings:scroll-mt-24 prose-a:text-accent prose-code:before:content-none prose-code:after:content-none [&_:not(pre)>code]:[overflow-wrap:anywhere] dark:prose-invert"
+          class="prose prose-zinc max-w-none prose-headings:scroll-mt-24 prose-a:text-accent prose-a:[overflow-wrap:anywhere] prose-code:before:content-none prose-code:after:content-none [&_:not(pre)>code]:[overflow-wrap:anywhere] dark:prose-invert"
         >
           <slot />
         </div>
@@ -113,23 +113,36 @@ const docsJsonLd = {
     const prose = document.getElementById('docs-prose');
     if (prose) {
       prose.querySelectorAll('pre').forEach((pre) => {
-        pre.classList.add('relative', 'group');
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative group';
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const copyIcon =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+        const checkIcon =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-success" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = 'คัดลอก';
+        btn.setAttribute('aria-label', 'คัดลอกโค้ด');
+        btn.title = 'คัดลอกโค้ด';
+        btn.innerHTML = copyIcon;
         btn.className =
-          'absolute top-2.5 right-2.5 rounded-md border border-code-border bg-code-surface px-2.5 py-1 text-xs font-medium text-code-ink opacity-90 transition hover:bg-code-surface-hover';
+          'absolute top-2.5 right-2.5 z-10 inline-flex items-center justify-center rounded-md border border-code-border bg-code-surface p-1.5 text-code-ink opacity-90 transition hover:bg-code-surface-hover';
         btn.addEventListener('click', async () => {
           const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
           try {
             await navigator.clipboard.writeText(code.trim());
-            btn.textContent = 'คัดลอกแล้ว';
+            btn.innerHTML = checkIcon;
+            btn.setAttribute('aria-label', 'คัดลอกแล้ว');
             setTimeout(() => {
-              btn.textContent = 'คัดลอก';
+              btn.innerHTML = copyIcon;
+              btn.setAttribute('aria-label', 'คัดลอกโค้ด');
             }, 1500);
           } catch {}
         });
-        pre.appendChild(btn);
+        wrapper.appendChild(btn);
       });
     }
   </script>

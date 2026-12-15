@@ -211,14 +211,16 @@ async function copyFileUrl(file: string) {
               <button
                 type="button"
                 onclick={() => copyFileUrl(file)}
-                class="inline-flex shrink-0 items-center gap-1 rounded-md border border-line px-2 py-1 text-[11px] font-medium text-ink-muted hover:bg-surface-muted"
+                aria-label={`คัดลอก URL ของ ${file}`}
+                title="คัดลอก URL"
+                class="inline-flex shrink-0 items-center gap-1 rounded-md border border-line p-1.5 text-[11px] font-medium text-ink-muted hover:bg-surface-muted sm:px-2 sm:py-1"
               >
                 {#if copiedFile === file}
-                  <Check class="h-3 w-3 text-success" />
-                  <span>คัดลอกแล้ว</span>
+                  <Check class="h-3.5 w-3.5 text-success sm:h-3 sm:w-3" />
+                  <span class="hidden sm:inline">คัดลอกแล้ว</span>
                 {:else}
-                  <Copy class="h-3 w-3" />
-                  <span>คัดลอก URL</span>
+                  <Copy class="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+                  <span class="hidden sm:inline">คัดลอก URL</span>
                 {/if}
               </button>
             </div>
