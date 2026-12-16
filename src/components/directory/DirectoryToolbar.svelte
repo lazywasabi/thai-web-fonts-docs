@@ -296,6 +296,7 @@ onMount(() => {
             value={previewText}
             oninput={handlePreviewInput}
             maxlength={maxPreviewLength}
+            spellcheck={false}
             placeholder="พิมพ์ข้อความเพื่อทดลองแสดงผล..."
             aria-label="ข้อความตัวอย่าง"
             class="min-w-0 flex-1 bg-transparent py-2 pr-2 pl-2.5 text-sm text-ink placeholder-ink-subtle focus:outline-none"

@@ -321,6 +321,7 @@ onMount(() => {
       bind:value={specimenText}
       oninput={() => (selectedPreset = 'custom')}
       rows="4"
+      spellcheck={false}
       aria-label="ทดลองพิมพ์ข้อความ"
       class="min-h-48 max-h-[40rem] w-full resize-y bg-transparent py-[0.25em] text-ink placeholder-ink-subtle focus:outline-none"
       style="font-family: {previewFontFamily}; font-size: {specimenSize}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
