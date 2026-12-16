@@ -197,6 +197,8 @@ const fontJsonLd = [
             href={downloadUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-goatcounter-click={`download-${entry.id}`}
+            data-goatcounter-title={`Download ${f.title}`}
             class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover"
           >
             <span>ดาวน์โหลดจากเว็บไซต์ผู้พัฒนา</span>
@@ -206,6 +208,8 @@ const fontJsonLd = [
           <a
             href={downloadUrl}
             download
+            data-goatcounter-click={`download-${entry.id}`}
+            data-goatcounter-title={`Download ${f.title}`}
             class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover"
           >
             <Download class="h-5 w-5" />
