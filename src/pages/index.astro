@@ -1,6 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
-import type { DirectoryFontItem } from '../components/directory/types';
+import {
+  type DirectoryFontItem,
+  sortDirectoryFonts,
+} from '../components/directory/types';
 import FontDirectory from '../components/FontDirectory.svelte';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
@@ -11,8 +14,8 @@ import {
 
 const fontEntries = await getCollection('fonts');
 
-const fonts: DirectoryFontItem[] = fontEntries
-  .map((entry) => {
+const fonts: DirectoryFontItem[] = sortDirectoryFonts(
+  fontEntries.map((entry) => {
     const f = entry.data.font;
     return {
       slug: entry.id,
@@ -30,13 +33,10 @@ const fonts: DirectoryFontItem[] = fontEntries
       popularityScore: getFontPopularityScore(f.namespace),
       badge: entry.data.badge,
     };
-  })
-  .sort((a, b) => {
-    if (b.popularityScore !== a.popularityScore) {
-      return b.popularityScore - a.popularityScore;
-    }
-    return a.title.localeCompare(b.title);
-  });
+  }),
+  'popular',
+  true,
+);
 
 const pageTitle = `Thai Web Fonts — รวมฟอนต์ภาษาไทยใช้ฟรี ${fonts.length} ฟอนต์ พร้อม CDN`;
 const pageDescription = `รวมฟอนต์ภาษาไทยใช้ฟรี ${fonts.length} ฟอนต์ ทั้งมีหัวและไม่มีหัว พร้อมลิงก์ CDN ผ่าน jsDelivr และดาวน์โหลดไฟล์ฟอนต์ ทดลองพิมพ์ได้ทันที ใช้เชิงพาณิชย์ได้ฟรี`;

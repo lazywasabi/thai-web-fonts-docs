@@ -47,3 +47,32 @@ export const LOOP_OPTIONS: { value: LoopStyle; label: string }[] = [
   { value: 'looped', label: 'มีหัว' },
   { value: 'loopless', label: 'ไม่มีหัว' },
 ];
+
+export function isNewFont(font: Pick<DirectoryFontItem, 'badge'>): boolean {
+  return font.badge?.text === 'ใหม่';
+}
+
+export function sortDirectoryFonts(
+  list: DirectoryFontItem[],
+  sortMode: SortMode,
+  pinNew: boolean,
+): DirectoryFontItem[] {
+  return [...list].sort((a, b) => {
+    if (pinNew) {
+      const aNew = isNewFont(a) ? 1 : 0;
+      const bNew = isNewFont(b) ? 1 : 0;
+      if (bNew !== aNew) {
+        return bNew - aNew;
+      }
+    }
+
+    if (sortMode === 'az') {
+      return a.title.localeCompare(b.title);
+    }
+
+    if (b.popularityScore !== a.popularityScore) {
+      return b.popularityScore - a.popularityScore;
+    }
+    return a.title.localeCompare(b.title);
+  });
+}

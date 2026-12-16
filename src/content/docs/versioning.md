@@ -24,7 +24,7 @@ order: 200
     </span>
     <div>
       <div class="text-xs font-medium text-ink-muted">เวอร์ชันปัจจุบัน</div>
-      <div class="text-base font-bold text-ink">v7.7.1</div>
+      <div class="text-base font-bold text-ink">v7.8.0</div>
     </div>
   </div>
   <a
@@ -44,7 +44,7 @@ https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/ชื่อฟอ
 หรือหากใครต้องการทำให้แน่ใจว่าจะไม่มีการส่งผลต่อการแสดงผลฟอนต์จริง ๆ เช่น มีการอัปเดตเวอร์ชันฟอนต์แล้วบางตัวอักษรมีการเปลี่ยนแปลง จะใช้หลักที่สองร่วมด้วยก็ได้
 
 ```plaintext
-https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7.7/fonts/ชื่อฟอนต์/ชื่อไฟล์.woff2
+https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7.8/fonts/ชื่อฟอนต์/ชื่อไฟล์.woff2
 ```
 
 สามารถดูวิธีกำหนดเวอร์ชันใน URL เพิ่มเติมได้ที่ [เว็บไซต์ของ jsDelivr](https://www.jsdelivr.com/features#gh) และดูข้อมูลแต่ละเวอร์ชันได้ที่ [หน้าบันทึกการเปลี่ยนแปลง](/docs/changelog/)

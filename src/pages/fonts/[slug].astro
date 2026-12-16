@@ -179,7 +179,11 @@ const fontJsonLd = [
               rel="noopener noreferrer"
               class="inline-flex items-center gap-1 text-ink-muted hover:text-ink hover:underline"
             >
-              <span>สัญญาอนุญาต: {licenseLink.label}</span>
+              <span>
+                {licenseLink.label === 'สัญญาอนุญาต'
+                  ? 'สัญญาอนุญาต'
+                  : `สัญญาอนุญาต: ${licenseLink.label}`}
+              </span>
               <ExternalLink class="h-3.5 w-3.5 shrink-0 opacity-60" />
             </a>
           )}
@@ -188,7 +192,7 @@ const fontJsonLd = [
 
       <!-- Direct Download Button -->
       <div class="shrink-0">
-        {f.external ? (
+        {f.external || f.download ? (
           <a
             href={downloadUrl}
             target="_blank"

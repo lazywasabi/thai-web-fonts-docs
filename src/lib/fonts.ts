@@ -16,6 +16,7 @@ export const WEIGHT_NAMES: Record<number, string> = {
   600: 'SemiBold',
   700: 'Bold',
   800: 'ExtraBold',
+  850: 'Heavy',
   900: 'Black',
 };
 

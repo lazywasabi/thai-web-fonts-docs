@@ -5,6 +5,17 @@ toc: true
 order: 300
 ---
 
+## v7.8.0
+
+เพิ่มฟอนต์
+- [Ekkamai Vibe](/fonts/ekkamai-vibe/)
+- [iannnnn-BAT](/fonts/iannnnn-bat/)
+- [iannnnn-DOG](/fonts/iannnnn-dog/)
+- [iannnnn-HEN](/fonts/iannnnn-hen/)
+- [iannnnn-MONKEY](/fonts/iannnnn-monkey/)
+- [iannnnn-OWL](/fonts/iannnnn-owl/)
+- [Kasalongkham](/fonts/kasalongkham/)
+
 ## v7.7.1
 
 เพิ่มฟอนต์

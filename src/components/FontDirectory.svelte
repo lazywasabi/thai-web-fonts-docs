@@ -11,8 +11,10 @@ import DirectoryToolbar from './directory/DirectoryToolbar.svelte';
 import FontCard from './directory/FontCard.svelte';
 import {
   type DirectoryFontItem,
+  isNewFont,
   type LoopStyle,
   type SortMode,
+  sortDirectoryFonts,
   TYPE_OPTIONS,
   type ViewMode,
 } from './directory/types';
@@ -34,6 +36,7 @@ let fontSize = $state(32);
 let selectedTypes = $state<string[]>([]);
 let selectedLoop = $state<LoopStyle>('all');
 let variableOnly = $state(false);
+let pinNew = $state(true);
 let sortMode = $state<SortMode>('popular');
 let viewMode = $state<ViewMode>('grid');
 let initializedFromUrl = $state(false);
@@ -105,16 +108,7 @@ const filteredFonts = $derived.by(() => {
     return true;
   });
 
-  if (sortMode === 'az') {
-    return [...list].sort((a, b) => a.title.localeCompare(b.title));
-  }
-
-  return [...list].sort((a, b) => {
-    if (b.popularityScore !== a.popularityScore) {
-      return b.popularityScore - a.popularityScore;
-    }
-    return a.title.localeCompare(b.title);
-  });
+  return sortDirectoryFonts(list, sortMode, pinNew);
 });
 
 const activeFilterCount = $derived(
@@ -126,6 +120,8 @@ const activeFilterCount = $derived(
 const hasActiveFilters = $derived(
   searchQuery.trim() !== '' || activeFilterCount > 0,
 );
+
+const hasNewFonts = $derived(fonts.some(isNewFont));
 
 const effectivePreviewText = $derived(
   !initializedStorage ? '' : previewText.trim() || DEFAULT_PREVIEW_TEXT,
@@ -148,6 +144,7 @@ $effect(() => {
   if (selectedTypes.length > 0) params.set('type', selectedTypes.join(','));
   if (selectedLoop !== 'all') params.set('style', selectedLoop);
   if (variableOnly) params.set('variable', '1');
+  if (!pinNew) params.set('pinNew', '0');
   if (sortMode !== 'popular') params.set('sort', sortMode);
   if (viewMode !== 'grid') params.set('view', viewMode);
 
@@ -213,6 +210,11 @@ onMount(() => {
     variableOnly = true;
   }
 
+  const pinNewParam = params.get('pinNew');
+  if (pinNewParam === '0' || pinNewParam === 'false') {
+    pinNew = false;
+  }
+
   const sortParam = params.get('sort');
   if (sortParam === 'az' || sortParam === 'popular') {
     sortMode = sortParam;
@@ -263,6 +265,7 @@ onMount(() => {
     bind:selectedTypes
     bind:selectedLoop
     bind:variableOnly
+    bind:pinNew
     bind:sortMode
     bind:viewMode
     totalCount={fonts.length}
@@ -270,6 +273,7 @@ onMount(() => {
     maxPreviewLength={MAX_PREVIEW_LENGTH}
     {activeFilterCount}
     {hasActiveFilters}
+    {hasNewFonts}
     onResetFilters={resetFilters}
   />
 

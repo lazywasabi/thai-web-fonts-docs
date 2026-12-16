@@ -38,8 +38,8 @@ const MISANS_VF_URL =
 const MISANS_LATIN_VF_URL =
   'https://thaiwebfonts-files.pages.dev/fonts/MiSansLatinVF.woff2';
 
-const TWF_VERSION = '7.7.1';
-const TWF_VERSION_MINOR = '7.7';
+const TWF_VERSION = '7.8.0';
+const TWF_VERSION_MINOR = '7.8';
 const TWF_VERSION_MAJOR = '7';
 
 function compareAscii(a, b) {

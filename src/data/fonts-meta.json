@@ -1,6 +1,6 @@
 {
-  "twfVersion": "7.7.1",
-  "twfVersionMinor": "7.7",
+  "twfVersion": "7.8.0",
+  "twfVersionMinor": "7.8",
   "twfVersionMajor": "7",
   "fonts": {
     "Anakotmai": {
@@ -132,6 +132,15 @@
         "DroidSansThai-Regular.woff2"
       ]
     },
+    "EkkamaiVibe": {
+      "files": [
+        "EkkamaiVibe-Bold.woff2",
+        "EkkamaiVibe-Heavy.woff2",
+        "EkkamaiVibe-Light.woff2",
+        "EkkamaiVibe-Regular.woff2",
+        "EkkamaiVibe-Thin.woff2"
+      ]
+    },
     "Fahkwang": {
       "files": [
         "Fahkwang-Bold.woff2",
@@ -237,6 +246,11 @@
         "Kanit-SemiBoldItalic.woff2",
         "Kanit-Thin.woff2",
         "Kanit-ThinItalic.woff2"
+      ]
+    },
+    "Kasalongkham": {
+      "files": [
+        "Kasalongkham-Bold.woff2"
       ]
     },
     "Kinnari": {
@@ -678,6 +692,38 @@
         "Umpush-LightOblique.woff2",
         "Umpush-Oblique.woff2",
         "Umpush-Regular.woff2"
+      ]
+    },
+    "iannnnn-BAT": {
+      "files": [
+        "iannnnn-BAT-Regular.woff2"
+      ]
+    },
+    "iannnnn-DOG": {
+      "files": [
+        "iannnnn-DOG-Bold.woff2",
+        "iannnnn-DOG-Light.woff2",
+        "iannnnn-DOG-Regular.woff2"
+      ]
+    },
+    "iannnnn-HEN": {
+      "files": [
+        "iannnnn-HEN-Bold.woff2",
+        "iannnnn-HEN-Regular.woff2",
+        "iannnnn-HEN-Thin.woff2"
+      ]
+    },
+    "iannnnn-MONKEY": {
+      "files": [
+        "iannnnn-MONKEY-Bold.woff2",
+        "iannnnn-MONKEY-Regular.woff2"
+      ]
+    },
+    "iannnnn-OWL": {
+      "files": [
+        "iannnnn-OWL-Bold.woff2",
+        "iannnnn-OWL-Regular.woff2",
+        "iannnnn-OWL-Thin.woff2"
       ]
     }
   }
