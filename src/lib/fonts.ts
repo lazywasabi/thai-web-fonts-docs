@@ -5,6 +5,16 @@ export const TWF_VERSION = fontsMeta.twfVersion;
 export const TWF_VERSION_MINOR = fontsMeta.twfVersionMinor;
 export const TWF_VERSION_MAJOR = fontsMeta.twfVersionMajor;
 
+export function replaceVersionPlaceholders(value: string): string {
+  return value
+    .replaceAll('{{TWF_VERSION}}', TWF_VERSION)
+    .replaceAll('%7B%7BTWF_VERSION%7D%7D', TWF_VERSION)
+    .replaceAll('{{TWF_VERSION_MINOR}}', TWF_VERSION_MINOR)
+    .replaceAll('%7B%7BTWF_VERSION_MINOR%7D%7D', TWF_VERSION_MINOR)
+    .replaceAll('{{TWF_VERSION_MAJOR}}', TWF_VERSION_MAJOR)
+    .replaceAll('%7B%7BTWF_VERSION_MAJOR%7D%7D', TWF_VERSION_MAJOR);
+}
+
 export const CDN_BASE = `https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@${TWF_VERSION_MAJOR}/fonts`;
 
 export const WEIGHT_NAMES: Record<number, string> = {

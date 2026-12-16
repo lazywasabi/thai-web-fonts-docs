@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import { replaceVersionPlaceholders } from '../../lib/fonts';
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs');
@@ -12,6 +13,9 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
+const renderedHtml = entry.rendered?.html
+  ? replaceVersionPlaceholders(entry.rendered.html)
+  : null;
 ---
 
 <DocsLayout
@@ -20,7 +24,7 @@ const { Content, headings } = await render(entry);
   headings={entry.data.toc ? headings : []}
   currentSlug={entry.id}
 >
-  <Content />
+  {renderedHtml ? <Fragment set:html={renderedHtml} /> : <Content />}
 </DocsLayout>
 
 {entry.id === 'changelog' && (

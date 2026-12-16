@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { replaceVersionPlaceholders } from '../../lib/fonts';
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs');
@@ -22,7 +23,7 @@ export const GET: APIRoute = async ({ props, site }) => {
   }
   lines.push(`HTML: ${origin}/docs/${entry.id}/`, '');
   if (entry.body && entry.body.trim().length > 0) {
-    lines.push(entry.body.trim(), '');
+    lines.push(replaceVersionPlaceholders(entry.body.trim()), '');
   }
 
   return new Response(lines.join('\n'), {

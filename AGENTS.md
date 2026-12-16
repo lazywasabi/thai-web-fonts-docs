@@ -32,7 +32,7 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 
 - `src/content.config.ts` — Zod schemas for `fonts` and `docs` collections
 - `src/content/fonts/*.md` — 54 font metadata entries (and optional custom notes)
-- `src/content/docs/*.md` — Documentation pages (`getting-started`, `versioning`, `changelog`)
+- `src/content/docs/*.md` — Documentation pages (`getting-started`, `versioning`, `ai-agent`, `changelog`)
 - `src/data/fonts-meta.json` — Machine-generated version numbers (`twfVersion`, `twfVersionMinor`, `twfVersionMajor`) and `.woff2` file lists per namespace
 - `src/data/fonts-popularity.json` — Machine-generated monthly jsDelivr popularity scores and ranks per namespace
 - `public/data/glyphs/<Namespace>.json` — Machine-generated Unicode codepoints per font (lazy-loaded by the Glyphs tab)
@@ -43,7 +43,7 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 - `src/components/FontDetailTabs.svelte` — Font detail tab shell, URL sync, and `@font-face` injection (tab panels in `src/components/font-detail/`)
 - `src/pages/fonts/[slug].astro` — Static routes for all 54 fonts (`/fonts/<slug>/`)
 - `src/pages/fonts/[slug].md.ts` — Static Markdown twins for all 54 fonts (`/fonts/<slug>.md`)
-- `src/pages/docs/[...slug].astro` — Documentation routes (`/docs/getting-started/`, `/docs/versioning/`, `/docs/changelog/`)
+- `src/pages/docs/[...slug].astro` — Documentation routes (`/docs/getting-started/`, `/docs/versioning/`, `/docs/ai-agent/`, `/docs/changelog/`)
 - `src/pages/docs/[...slug].md.ts` — Static Markdown twins for documentation pages (`/docs/<slug>.md`)
 - `src/pages/fonts.json.ts` — Static JSON catalog of all fonts, weights, CDN URLs, and `.woff2` file lists (`/fonts.json`)
 - `src/pages/llms.txt.ts` — Static `llms.txt` index (`/llms.txt`)
