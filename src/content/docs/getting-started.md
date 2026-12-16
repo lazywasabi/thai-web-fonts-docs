@@ -5,9 +5,11 @@ toc: true
 order: 100
 ---
 
-ใช้ [jsDelivr](https://www.jsdelivr.com/) เพื่อใช้งานฟอนต์ผ่าน CDN
+Thai Web Fonts เป็นโปรเจกต์ที่รวมฟอนต์ภาษาไทยที่สามารถใช้เชิงพาณิชย์งานได้ฟรี ในรูปแบบเว็บฟอนต์พร้อมใช้งาน เพื่อเป็นอีกหนึ่งทางเลือกในการใช้ฟอนต์ไทยบนเว็บเพิ่มเติมจาก [Google Fonts](https://fonts.google.com/) และ [Foutsource](https://fontsource.org/) ไฟล์ฟอนต์เผยแพร่อยู่บน [GitHub](https://github.com/lazywasabi/thai-web-fonts)
 
-## ไฟล์ฟอนต์
+## CDN
+
+ใช้ [jsDelivr](https://www.jsdelivr.com/) เพื่อใช้งานฟอนต์ผ่าน CDN
 
 URL สำหรับไฟล์ฟอนต์
 
@@ -51,7 +53,7 @@ https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/font
 
 ### Variable Fonts
 
-ฟอนต์หลายตัวรองรับ **Variable Fonts** (รวมถึงบางฟอนต์ที่มีเฉพาะรูปแบบ Variable เท่านั้น) ซึ่งรวมทุกน้ำหนักไว้ในไฟล์เดียว ทำให้ปรับน้ำหนักได้อย่างละเอียดและลดจำนวนไฟล์ที่ต้องโหลด โดยไฟล์จะอยู่ในโฟลเดอร์ `var/` เช่น
+ฟอนต์หลายตัวรองรับ [**Variable Fonts**](/?variable=1) (รวมถึงบางฟอนต์ที่มีเฉพาะรูปแบบ Variable เท่านั้น) ซึ่งรวมทุกน้ำหนักไว้ในไฟล์เดียว ทำให้ปรับน้ำหนักได้อย่างละเอียดและลดจำนวนไฟล์ที่ต้องโหลด โดยไฟล์จะอยู่ในโฟลเดอร์ `var/` เช่น
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/fonts/NotoSansThai/var/NotoSansThai[wght].css" rel="stylesheet" />
@@ -59,22 +61,17 @@ https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/font
 
 สามารถดูและคัดลอกโค้ดแบบ Variable ของฟอนต์ที่รองรับได้จากแท็บ **การใช้งาน** ในหน้าข้อมูลฟอนต์นั้นๆ
 
-### ย่อไฟล์ CSS
+### ย่อหรือรวมไฟล์ CSS
 
 jsDelivr สามารถย่อไฟล์ CSS ให้อัตโนมัติ โดยเติม `.min` ใน URL ไฟล์ CSS
 
-ตัวอย่างไฟล์ CSS ปกติ:
+- [ตัวอย่างไฟล์ CSS ปกติ](https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/fonts/NotoSansThai/NotoSansThai.css)
+- [ตัวอย่างไฟล์ CSS หลังย่อ](https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/fonts/NotoSansThai/NotoSansThai.min.css)
 
-```plaintext
-https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/fonts/NotoSansThai/NotoSansThai.css
-```
+นอกจากนี้ ยังสามารถรวมไฟล์ CSS หลายไฟล์เข้าด้วยกันเป็นไฟล์เดียวได้ ดูรายละเอียดเพิ่มเติมบน[เอกสารของ jsDelivr](https://www.jsdelivr.com/documentation#id-combine-multiple-files)
 
-ตัวอย่างไฟล์ CSS หลังย่อ:
-
-```plaintext
-https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/fonts/NotoSansThai/NotoSansThai.min.css
-```
+- [ตัวอย่างการรวมไฟล์ CSS ฟอนต์ Noto Sans Thai และ Noto Sans Thai Looped](https://cdn.jsdelivr.net/combine/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/fonts/NotoSansThai/NotoSansThai.css,gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/fonts/NotoSansThaiLooped/NotoSansThaiLooped.css)
 
 ## ดาวน์โหลดฟอนต์
 
-สามารถดาวน์โหลดไฟล์ฟอนต์ได้จากปุ่มดาวน์โหลดในหน้าข้อมูลฟอนต์ นอกจากไฟล์ WOFF2 แล้ว ฟอนต์เกือบทั้งหมดจะมีทั้งไฟล์รูปแบบ TTF หรือ OTF รวมไว้อยู่ด้วย สามารถนำไปติดตั้งเพื่อใช้งานได้ทุกรูปแบบ
+ดาวน์โหลดไฟล์ฟอนต์ได้จากปุ่มดาวน์โหลดในหน้าข้อมูลของแต่ละฟอนต์ นอกจากไฟล์ WOFF2 แล้ว ฟอนต์เกือบทั้งหมดจะมีไฟล์รูปแบบ TTF หรือ OTF รวมไว้อยู่ด้วย สำหรับนำไปติดตั้งหรือใช้งานรูปแบบอื่นๆ นอกจากเว็บฟอนต์
