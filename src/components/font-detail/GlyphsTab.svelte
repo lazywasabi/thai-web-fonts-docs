@@ -1,14 +1,36 @@
 <script lang="ts">
-import { Check, Copy, Search, X } from '@lucide/svelte';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Search,
+  X,
+} from '@lucide/svelte';
 
 interface Props {
   namespace: string;
+  weights: number[];
   defaultWeight: number;
+  variable?: {
+    weight?: { min: number; max: number };
+    width?: { min: number; max: number };
+    only?: boolean;
+  };
+  weightLabels: Record<number, string>;
   previewFontFamily: string;
   active: boolean;
 }
 
-let { namespace, defaultWeight, previewFontFamily, active }: Props = $props();
+let {
+  namespace,
+  weights,
+  defaultWeight,
+  variable,
+  weightLabels,
+  previewFontFamily,
+  active,
+}: Props = $props();
 
 interface GlyphGroup {
   id: string;
@@ -31,7 +53,9 @@ let glyphsError = $state<string | null>(null);
 let codepoints = $state<number[] | null>(null);
 let glyphSearch = $state('');
 let selectedGlyph = $state<number | null>(null);
-let glyphCopied = $state(false);
+let previewWeight = $state(defaultWeight);
+let copiedKey = $state<string | null>(null);
+let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
 async function loadGlyphs() {
   if (codepoints !== null || glyphsLoading) return;
@@ -108,23 +132,110 @@ const groupedGlyphs = $derived.by((): GlyphGroup[] => {
   }));
 });
 
+const visibleGlyphs = $derived(groupedGlyphs.flatMap((g) => g.items));
+const selectedIndex = $derived(
+  selectedGlyph !== null ? visibleGlyphs.indexOf(selectedGlyph) : -1,
+);
+const canGoPrev = $derived(selectedIndex > 0);
+const canGoNext = $derived(
+  selectedIndex >= 0 && selectedIndex < visibleGlyphs.length - 1,
+);
+const selectedCategoryLabel = $derived.by(() => {
+  if (selectedGlyph === null) return '';
+  const cat = getUnicodeCategory(selectedGlyph);
+  return GROUP_META.find((g) => g.id === cat)?.label ?? '';
+});
+
 function formatHex(cp: number): string {
   return `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`;
 }
 
-async function copyGlyphChar(cp: number) {
+function formatCssEscape(cp: number): string {
+  return `\\${cp.toString(16).toUpperCase().padStart(4, '0')}`;
+}
+
+async function copyValue(key: string, value: string) {
   try {
-    await navigator.clipboard.writeText(String.fromCodePoint(cp));
-    glyphCopied = true;
-    setTimeout(() => (glyphCopied = false), 1500);
+    await navigator.clipboard.writeText(value);
+    copiedKey = key;
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      copiedKey = null;
+    }, 1500);
   } catch {
     // ignored
   }
 }
+
+function openGlyph(cp: number) {
+  selectedGlyph = cp;
+  copiedKey = null;
+}
+
+function closeModal() {
+  selectedGlyph = null;
+  copiedKey = null;
+}
+
+function goPrev() {
+  if (canGoPrev) {
+    selectedGlyph = visibleGlyphs[selectedIndex - 1];
+    copiedKey = null;
+  }
+}
+
+function goNext() {
+  if (canGoNext) {
+    selectedGlyph = visibleGlyphs[selectedIndex + 1];
+    copiedKey = null;
+  }
+}
+
+const hasVarWeight = $derived(Boolean(variable?.weight));
+const sortedWeights = $derived([...weights].sort((a, b) => a - b));
+const showWeightSlider = $derived(hasVarWeight || sortedWeights.length > 1);
+const staticWeightIndex = $derived.by(() => {
+  const idx = sortedWeights.indexOf(previewWeight);
+  if (idx >= 0) return idx;
+  let closest = 0;
+  let minDiff = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < sortedWeights.length; i++) {
+    const diff = Math.abs(sortedWeights[i] - previewWeight);
+    if (diff < minDiff) {
+      minDiff = diff;
+      closest = i;
+    }
+  }
+  return closest;
+});
+
+function handleKeydown(e: KeyboardEvent) {
+  if (selectedGlyph === null) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    closeModal();
+    return;
+  }
+  if (
+    e.target instanceof HTMLInputElement ||
+    e.target instanceof HTMLTextAreaElement
+  ) {
+    return;
+  }
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    goPrev();
+  } else if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    goNext();
+  }
+}
 </script>
 
+<svelte:window onkeydown={handleKeydown} />
+
 {#if active}
-  <div class="space-y-5">
+  <div class="space-y-5 {selectedGlyph !== null ? 'pb-80 sm:pb-72' : ''}">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="relative max-w-sm flex-1">
         <Search
@@ -171,7 +282,7 @@ async function copyGlyphChar(cp: number) {
               {#each group.items as cp}
                 <button
                   type="button"
-                  onclick={() => (selectedGlyph = cp)}
+                  onclick={() => openGlyph(cp)}
                   title={formatHex(cp)}
                   class="flex aspect-square flex-col items-center justify-center rounded-xl border transition-colors {selectedGlyph ===
                   cp
@@ -179,7 +290,7 @@ async function copyGlyphChar(cp: number) {
                     : 'border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-subtle'}"
                 >
                   <span
-                    class="text-2xl leading-none"
+                    class="text-3xl leading-none"
                     style="font-family: {previewFontFamily}; font-weight: {defaultWeight};"
                   >
                     {String.fromCodePoint(cp)}
@@ -196,50 +307,235 @@ async function copyGlyphChar(cp: number) {
     {/if}
 
     {#if selectedGlyph !== null}
-      <div
-        class="sticky bottom-4 z-30 flex items-center justify-between gap-3 rounded-2xl border border-accent-line bg-accent-soft/95 p-3 shadow-lg backdrop-blur-md sm:gap-4 sm:p-4"
-      >
-        <div class="flex min-w-0 items-center gap-3 sm:gap-4">
-          <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-3xl text-ink sm:h-16 sm:w-16 sm:text-4xl"
-            style="font-family: {previewFontFamily}; font-weight: {defaultWeight};"
-          >
-            {String.fromCodePoint(selectedGlyph)}
-          </div>
-          <div class="min-w-0 space-y-0.5 text-sm">
-            <div class="font-mono font-semibold text-ink">
-              {formatHex(selectedGlyph)}
-            </div>
-            <div class="truncate font-mono text-xs text-ink-muted">
-              HTML: &amp;#{selectedGlyph}; / &amp;#x{selectedGlyph.toString(16).toUpperCase()};
-            </div>
-          </div>
-        </div>
+      {@const char = String.fromCodePoint(selectedGlyph)}
+      {@const hexCode = formatHex(selectedGlyph)}
+      {@const htmlDec = `&#${selectedGlyph};`}
+      {@const htmlHex = `&#x${selectedGlyph.toString(16).toUpperCase()};`}
+      {@const cssEscape = formatCssEscape(selectedGlyph)}
 
-        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onclick={() => selectedGlyph !== null && copyGlyphChar(selectedGlyph)}
-            aria-label={glyphCopied ? 'คัดลอกแล้ว' : 'คัดลอกตัวอักษร'}
-            title={glyphCopied ? 'คัดลอกแล้ว' : 'คัดลอกตัวอักษร'}
-            class="inline-flex items-center gap-1.5 rounded-lg bg-primary p-2 text-xs font-medium text-on-primary hover:bg-primary-hover sm:px-3 sm:py-1.5"
+      <div
+        role="region"
+        aria-label="รายละเอียดอักขระ"
+        class="pointer-events-none fixed inset-x-0 bottom-0 z-40 sm:px-6 sm:pb-4"
+      >
+        <div
+          class="pointer-events-auto mx-auto w-full max-w-2xl rounded-t-2xl border border-b-0 border-line bg-canvas/95 shadow-2xl backdrop-blur-md sm:rounded-2xl sm:border"
+        >
+          <!-- Sheet Header -->
+          <div
+            class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5"
           >
-            {#if glyphCopied}
-              <Check class="h-4 w-4 text-success sm:h-3.5 sm:w-3.5" />
-              <span class="hidden sm:inline">คัดลอกแล้ว</span>
-            {:else}
-              <Copy class="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-              <span class="hidden sm:inline">คัดลอกตัวอักษร</span>
-            {/if}
-          </button>
-          <button
-            type="button"
-            onclick={() => (selectedGlyph = null)}
-            aria-label="ปิดรายละเอียดอักขระ"
-            class="rounded-lg p-2 text-ink-muted hover:bg-surface-emphasis/70 sm:p-1.5"
-          >
-            <X class="h-4 w-4" />
-          </button>
+            <div class="flex min-w-0 items-center gap-2">
+              <span class="font-mono text-sm font-semibold text-ink sm:text-base">
+                {hexCode}
+              </span>
+              {#if selectedCategoryLabel}
+                <span
+                  class="truncate rounded-full bg-surface-muted px-2.5 py-0.5 text-xs text-ink-muted"
+                >
+                  {selectedCategoryLabel}
+                </span>
+              {/if}
+              {#if selectedIndex >= 0}
+                <span class="hidden font-mono text-xs text-ink-subtle sm:inline">
+                  · {selectedIndex + 1} / {visibleGlyphs.length}
+                </span>
+              {/if}
+            </div>
+            <button
+              type="button"
+              onclick={closeModal}
+              aria-label="ปิดรายละเอียดอักขระ"
+              class="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+            >
+              <X class="h-4 w-4" />
+            </button>
+          </div>
+
+          <!-- Sheet Content -->
+          <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-stretch sm:p-5">
+            <!-- Large Glyph Specimen Stage -->
+            <div
+              class="relative flex h-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-subtle sm:h-48 sm:w-48"
+            >
+              <div
+                class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-line"
+              ></div>
+              <div
+                class="pointer-events-none absolute inset-y-0 left-1/2 border-l border-dashed border-line"
+              ></div>
+
+              <button
+                type="button"
+                onclick={goPrev}
+                disabled={!canGoPrev}
+                aria-label="อักขระก่อนหน้า"
+                title="อักขระก่อนหน้า (←)"
+                class="absolute left-2 z-10 rounded-full border border-line bg-surface/90 p-1.5 text-ink-muted shadow-xs backdrop-blur-xs transition-colors hover:border-line-strong hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+              >
+                <ChevronLeft class="h-4 w-4" />
+              </button>
+
+              <span
+                class="relative z-0 select-all text-[5.75rem] leading-none text-ink sm:text-[7.25rem]"
+                style="font-family: {previewFontFamily}; font-weight: {previewWeight};"
+              >
+                {char}
+              </span>
+
+              <button
+                type="button"
+                onclick={goNext}
+                disabled={!canGoNext}
+                aria-label="อักขระถัดไป"
+                title="อักขระถัดไป (→)"
+                class="absolute right-2 z-10 rounded-full border border-line bg-surface/90 p-1.5 text-ink-muted shadow-xs backdrop-blur-xs transition-colors hover:border-line-strong hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+              >
+                <ChevronRight class="h-4 w-4" />
+              </button>
+
+              {#if selectedIndex >= 0}
+                <span
+                  class="pointer-events-none absolute bottom-1.5 right-2 rounded-full bg-surface/85 px-2 py-0.5 font-mono text-[10px] text-ink-subtle backdrop-blur-xs sm:hidden"
+                >
+                  {selectedIndex + 1} / {visibleGlyphs.length}
+                </span>
+              {/if}
+            </div>
+
+            <!-- Controls & Copy Details -->
+            <div class="flex min-w-0 flex-1 flex-col justify-between gap-3">
+              <div class="space-y-3">
+                {#if showWeightSlider}
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <label
+                        for="glyph-weight-slider"
+                        class="text-xs font-medium text-ink-secondary"
+                      >
+                        น้ำหนัก
+                      </label>
+                      <span
+                        class="font-mono text-xs font-medium tabular-nums text-ink"
+                      >
+                        {previewWeight}{!hasVarWeight && weightLabels[previewWeight]
+                          ? ` (${weightLabels[previewWeight]})`
+                          : ''}
+                      </span>
+                    </div>
+                    {#if hasVarWeight && variable?.weight}
+                      <input
+                        id="glyph-weight-slider"
+                        type="range"
+                        min={variable.weight.min}
+                        max={variable.weight.max}
+                        step="1"
+                        bind:value={previewWeight}
+                        class="block h-1.5 w-full cursor-pointer accent-primary"
+                      />
+                    {:else}
+                      <input
+                        id="glyph-weight-slider"
+                        type="range"
+                        min="0"
+                        max={Math.max(0, sortedWeights.length - 1)}
+                        step="1"
+                        value={staticWeightIndex}
+                        oninput={(e) => {
+                          const idx = Number(
+                            (e.currentTarget as HTMLInputElement).value,
+                          );
+                          previewWeight = sortedWeights[idx] ?? defaultWeight;
+                        }}
+                        class="block h-1.5 w-full cursor-pointer accent-primary"
+                      />
+                    {/if}
+                  </div>
+                {/if}
+
+                <div
+                  class="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface-subtle text-xs"
+                >
+                  <div class="flex items-center justify-between gap-2 px-3 py-1.5">
+                    <span class="text-ink-muted">Unicode</span>
+                    <button
+                      type="button"
+                      onclick={() => copyValue('unicode', hexCode)}
+                      class="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-mono text-ink transition-colors hover:bg-surface-muted"
+                    >
+                      <span>{hexCode}</span>
+                      {#if copiedKey === 'unicode'}
+                        <Check class="h-3.5 w-3.5 text-success" />
+                      {:else}
+                        <Copy class="h-3.5 w-3.5 text-ink-subtle" />
+                      {/if}
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 px-3 py-1.5">
+                    <span class="text-ink-muted">HTML</span>
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onclick={() => copyValue('html-dec', htmlDec)}
+                        class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-ink transition-colors hover:bg-surface-muted"
+                      >
+                        <span>{htmlDec}</span>
+                        {#if copiedKey === 'html-dec'}
+                          <Check class="h-3.5 w-3.5 text-success" />
+                        {:else}
+                          <Copy class="h-3.5 w-3.5 text-ink-subtle" />
+                        {/if}
+                      </button>
+                      <span class="text-ink-subtle">/</span>
+                      <button
+                        type="button"
+                        onclick={() => copyValue('html-hex', htmlHex)}
+                        class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-ink transition-colors hover:bg-surface-muted"
+                      >
+                        <span>{htmlHex}</span>
+                        {#if copiedKey === 'html-hex'}
+                          <Check class="h-3.5 w-3.5 text-success" />
+                        {:else}
+                          <Copy class="h-3.5 w-3.5 text-ink-subtle" />
+                        {/if}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 px-3 py-1.5">
+                    <span class="text-ink-muted">CSS</span>
+                    <button
+                      type="button"
+                      onclick={() => copyValue('css', cssEscape)}
+                      class="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-mono text-ink transition-colors hover:bg-surface-muted"
+                    >
+                      <span>{cssEscape}</span>
+                      {#if copiedKey === 'css'}
+                        <Check class="h-3.5 w-3.5 text-success" />
+                      {:else}
+                        <Copy class="h-3.5 w-3.5 text-ink-subtle" />
+                      {/if}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick={() => copyValue('char', char)}
+                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover"
+              >
+                {#if copiedKey === 'char'}
+                  <Check class="h-4 w-4 text-success" />
+                  <span>คัดลอกตัวอักษร "{char}" แล้ว</span>
+                {:else}
+                  <Copy class="h-4 w-4" />
+                  <span>คัดลอกตัวอักษร</span>
+                {/if}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     {/if}

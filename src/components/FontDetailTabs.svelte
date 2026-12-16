@@ -148,7 +148,10 @@ onMount(() => {
   <!-- Tab 2: Glyphs -->
   <GlyphsTab
     {namespace}
+    {weights}
     {defaultWeight}
+    {variable}
+    {weightLabels}
     {previewFontFamily}
     active={activeTab === 'glyphs'}
   />
