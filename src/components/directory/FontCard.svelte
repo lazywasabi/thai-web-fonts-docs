@@ -33,6 +33,7 @@ let {
     href={`/fonts/${font.slug}/`}
     use:observeCard={font}
     class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-all hover:border-line-strong hover:shadow-md"
+    style="content-visibility: auto; contain-intrinsic-size: auto 220px;"
   >
     <div class="min-w-0">
       <div class="flex flex-wrap items-center gap-2">
@@ -110,6 +111,7 @@ let {
     href={`/fonts/${font.slug}/`}
     use:observeCard={font}
     class="group flex flex-col gap-1.5 overflow-hidden rounded-2xl border border-line bg-surface px-5 py-4 transition-all hover:border-line-strong hover:shadow-md sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-baseline sm:gap-x-2.5 sm:gap-y-2"
+    style="content-visibility: auto; contain-intrinsic-size: auto 110px;"
   >
     <div class="flex min-w-0 items-center justify-between gap-2 sm:col-start-1 sm:row-start-1 sm:justify-start">
       <div class="flex min-w-0 items-baseline gap-2 sm:gap-2.5">

@@ -159,7 +159,10 @@ async function copyGlyphChar(cp: number) {
     {:else}
       <div class="space-y-8">
         {#each groupedGlyphs as group}
-          <div class="space-y-3">
+          <div
+            class="space-y-3"
+            style="content-visibility: auto; contain-intrinsic-size: auto 300px;"
+          >
             <h3 class="text-sm font-semibold text-ink-secondary">
               {group.label}
               <span class="ml-1.5 font-normal text-ink-subtle">({group.items.length})</span>

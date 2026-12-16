@@ -48,7 +48,7 @@ let initialUnmodifiedState: {
 } | null = null;
 
 const injectedStyles = new Set<string>();
-let fontLoadTick = $state(0);
+let fontLoadTicks = $state<Record<string, number>>({});
 
 function loadFontFace(item: DirectoryFontItem) {
   if (injectedStyles.has(item.namespace)) return;
@@ -242,11 +242,23 @@ onMount(() => {
     previewText = initialText;
   }
   initializedStorage = true;
-  // Preload first 6 fonts immediately for instant above-the-fold rendering
-  fonts.slice(0, 6).forEach(loadFontFace);
+  // Preload first 6 visible fonts immediately for instant above-the-fold rendering
+  filteredFonts.slice(0, 6).forEach(loadFontFace);
 
-  const handleFontLoad = () => {
-    fontLoadTick += 1;
+  const handleFontLoad = (event: FontFaceSetLoadEvent) => {
+    const next = { ...fontLoadTicks };
+    let changed = false;
+    for (const face of event.fontfaces) {
+      const family = face.family.replace(/^['"]|['"]$/g, '');
+      if (family.startsWith('TWF-Preview-')) {
+        const ns = family.slice('TWF-Preview-'.length);
+        next[ns] = (next[ns] ?? 0) + 1;
+        changed = true;
+      }
+    }
+    if (changed) {
+      fontLoadTicks = next;
+    }
   };
 
   document.fonts?.addEventListener('loadingdone', handleFontLoad);
@@ -301,7 +313,7 @@ onMount(() => {
             viewMode="grid"
             previewText={effectivePreviewText}
             {fontSize}
-            {fontLoadTick}
+            fontLoadTick={fontLoadTicks[font.namespace] ?? 0}
             {observeCard}
           />
         {/each}
@@ -314,7 +326,7 @@ onMount(() => {
             viewMode="list"
             previewText={effectivePreviewText}
             {fontSize}
-            {fontLoadTick}
+            fontLoadTick={fontLoadTicks[font.namespace] ?? 0}
             {observeCard}
           />
         {/each}

@@ -40,8 +40,83 @@ let selectedPreset = $state<PreviewPresetSelection>('thai');
 let specimenText = $state('');
 let specimenSize = $state(42);
 let specimenWeight = $state(defaultWeight);
+let renderedWeight = $state(defaultWeight);
 let specimenWidth = $state(100);
 let initializedStorage = $state(false);
+let visibleWeights = $state<Record<number, boolean>>({});
+const loadedStaticWeights = new Set<number>([defaultWeight]);
+let prefetchedStaticWeights = false;
+let weightRequestId = 0;
+
+function prefetchStaticWeights() {
+  if (
+    prefetchedStaticWeights ||
+    hasVarWeight ||
+    typeof document === 'undefined'
+  ) {
+    return;
+  }
+  prefetchedStaticWeights = true;
+  for (const w of sortedWeights) {
+    if (loadedStaticWeights.has(w)) continue;
+    document.fonts
+      ?.load(`${w} 16px ${previewFontFamily}`)
+      .then(() => {
+        loadedStaticWeights.add(w);
+      })
+      .catch(() => {});
+  }
+}
+
+$effect(() => {
+  const targetWeight = specimenWeight;
+  if (hasVarWeight || loadedStaticWeights.has(targetWeight)) {
+    renderedWeight = targetWeight;
+    return;
+  }
+  if (typeof document === 'undefined' || !document.fonts?.load) {
+    renderedWeight = targetWeight;
+    return;
+  }
+  const reqId = ++weightRequestId;
+  document.fonts
+    .load(`${targetWeight} 16px ${previewFontFamily}`)
+    .then(() => {
+      loadedStaticWeights.add(targetWeight);
+      if (reqId === weightRequestId) {
+        renderedWeight = targetWeight;
+      }
+    })
+    .catch(() => {
+      if (reqId === weightRequestId) {
+        renderedWeight = targetWeight;
+      }
+    });
+});
+
+function observeWeightRow(node: HTMLElement, weight: number) {
+  if (hasVarWeight || weight === defaultWeight || visibleWeights[weight]) {
+    return {};
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          visibleWeights = { ...visibleWeights, [weight]: true };
+          observer.disconnect();
+          break;
+        }
+      }
+    },
+    { rootMargin: '200px 0px' },
+  );
+  observer.observe(node);
+  return {
+    destroy() {
+      observer.disconnect();
+    },
+  };
+}
 let initialUnmodifiedState: {
   preset: PreviewPresetSelection;
   text: string;
@@ -170,6 +245,8 @@ onMount(() => {
             step="1"
             disabled={sortedWeights.length <= 1}
             value={staticWeightIndex}
+            onpointerdown={prefetchStaticWeights}
+            onfocus={prefetchStaticWeights}
             oninput={(e) => {
               const idx = Number((e.currentTarget as HTMLInputElement).value);
               specimenWeight = sortedWeights[idx] ?? defaultWeight;
@@ -246,7 +323,7 @@ onMount(() => {
       rows="4"
       aria-label="ทดลองพิมพ์ข้อความ"
       class="min-h-48 max-h-[40rem] w-full resize-y bg-transparent py-[0.25em] text-ink placeholder-ink-subtle focus:outline-none"
-      style="font-family: {previewFontFamily}; font-size: {specimenSize}px; font-weight: {specimenWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
+      style="font-family: {previewFontFamily}; font-size: {specimenSize}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
     ></textarea>
   </div>
 
@@ -261,7 +338,7 @@ onMount(() => {
           <span class="w-14 shrink-0 font-mono text-xs text-ink-subtle">{sz}px</span>
           <p
             class="min-w-0 flex-1 truncate py-[0.25em] text-ink"
-            style="font-family: {previewFontFamily}; font-size: {sz}px; font-weight: {specimenWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
+            style="font-family: {previewFontFamily}; font-size: {sz}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
           >
             {singleLineSpecimen || '\u00A0'}
           </p>
@@ -277,13 +354,18 @@ onMount(() => {
       </h3>
       <div class="divide-y divide-line rounded-2xl border border-line bg-surface">
         {#each weights as w}
-          <div class="flex flex-col gap-1 p-4 sm:flex-row sm:items-baseline sm:gap-6">
+          {@const shouldLoadWeight =
+            hasVarWeight || w === defaultWeight || Boolean(visibleWeights[w])}
+          <div
+            use:observeWeightRow={w}
+            class="flex flex-col gap-1 p-4 sm:flex-row sm:items-baseline sm:gap-6"
+          >
             <span class="w-32 shrink-0 text-xs font-medium text-ink-muted">
               {weightLabels[w] ?? w} ({w})
             </span>
             <p
               class="min-w-0 flex-1 truncate py-[0.25em] text-2xl text-ink"
-              style="font-family: {previewFontFamily}; font-weight: {w}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
+              style="{shouldLoadWeight ? `font-family: ${previewFontFamily}; ` : ''}font-weight: {w}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
             >
               {singleLineSpecimen || '\u00A0'}
             </p>

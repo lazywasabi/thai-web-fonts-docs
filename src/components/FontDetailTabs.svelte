@@ -76,7 +76,7 @@ const previewFontFamily = $derived(
     : `'TWF-Detail-${namespace}', sans-serif`,
 );
 
-// Inject @font-face for live specimen, waterfall, and glyphs
+// Sync active tab with URL (?tab=...)
 onMount(() => {
   const initialTab = getTabFromUrl();
   if (initialTab !== activeTab) {
@@ -88,57 +88,7 @@ onMount(() => {
   };
   window.addEventListener('popstate', handlePopState);
 
-  const style = document.createElement('style');
-  if (external && namespace === 'MiSansThai') {
-    style.textContent = `
-@font-face {
-  font-family: 'TWF-Detail-MiSansThai';
-  src: url('https://thaiwebfonts-files.pages.dev/fonts/MiSansThaiVF.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 150 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'TWF-Detail-MiSansLatin';
-  src: url('https://thaiwebfonts-files.pages.dev/fonts/MiSansLatinVF.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 150 700;
-  font-display: swap;
-}`;
-  } else if (variable?.weight) {
-    const axes = variable.width ? 'wdth,wght' : 'wght';
-    const stretch = variable.width
-      ? `font-stretch: ${variable.width.min}% ${variable.width.max}%;`
-      : '';
-    style.textContent = `@font-face {
-  font-family: 'TWF-Detail-${namespace}';
-  src: url('${cdnBase}/${namespace}/var/${namespace}[${axes}].woff2') format('woff2');
-  font-style: normal;
-  ${stretch}
-  font-weight: ${variable.weight.min} ${variable.weight.max};
-  font-display: swap;
-}`;
-  } else {
-    style.textContent = weights
-      .map((w) => {
-        const wName = weightLabels[w] ?? String(w);
-        const candidate = `${namespace}-${wName}.woff2`;
-        const file = files.includes(candidate)
-          ? candidate
-          : (files[0] ?? candidate);
-        return `@font-face {
-  font-family: 'TWF-Detail-${namespace}';
-  src: url('${cdnBase}/${namespace}/${file}') format('woff2');
-  font-style: normal;
-  font-weight: ${w};
-  font-display: swap;
-}`;
-      })
-      .join('\n');
-  }
-  document.head.appendChild(style);
   return () => {
-    style.remove();
     window.removeEventListener('popstate', handlePopState);
   };
 });

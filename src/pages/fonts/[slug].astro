@@ -52,6 +52,61 @@ const variableFontFaceCss = f.variable
   : '';
 const weightLabels =
   f.namespace === 'MiSansThai' ? MISANS_WEIGHT_NAMES : WEIGHT_NAMES;
+const defaultWeight = f.weight.default ?? 400;
+
+let detailFontFaceCss = '';
+let preloadFontUrl = '';
+
+if (f.external && f.namespace === 'MiSansThai') {
+  preloadFontUrl =
+    'https://thaiwebfonts-files.pages.dev/fonts/MiSansThaiVF.woff2';
+  detailFontFaceCss = `@font-face {
+  font-family: 'TWF-Detail-MiSansThai';
+  src: url('https://thaiwebfonts-files.pages.dev/fonts/MiSansThaiVF.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 150 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TWF-Detail-MiSansLatin';
+  src: url('https://thaiwebfonts-files.pages.dev/fonts/MiSansLatinVF.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 150 700;
+  font-display: swap;
+}`;
+} else if (f.variable?.weight) {
+  const axes = f.variable.width ? 'wdth,wght' : 'wght';
+  const stretch = f.variable.width
+    ? `font-stretch: ${f.variable.width.min}% ${f.variable.width.max}%;`
+    : '';
+  preloadFontUrl = `${CDN_BASE}/${f.namespace}/var/${f.namespace}[${axes}].woff2`;
+  detailFontFaceCss = `@font-face {
+  font-family: 'TWF-Detail-${f.namespace}';
+  src: url('${preloadFontUrl}') format('woff2');
+  font-style: normal;
+  ${stretch}
+  font-weight: ${f.variable.weight.min} ${f.variable.weight.max};
+  font-display: swap;
+}`;
+} else {
+  const resolveWeightFile = (w: number) => {
+    const wName = weightLabels[w] ?? String(w);
+    const candidate = `${f.namespace}-${wName}.woff2`;
+    return files.includes(candidate) ? candidate : (files[0] ?? candidate);
+  };
+  preloadFontUrl = `${CDN_BASE}/${f.namespace}/${resolveWeightFile(defaultWeight)}`;
+  detailFontFaceCss = f.weight.weight
+    .map(
+      (w) => `@font-face {
+  font-family: 'TWF-Detail-${f.namespace}';
+  src: url('${CDN_BASE}/${f.namespace}/${resolveWeightFile(w)}') format('woff2');
+  font-style: normal;
+  font-weight: ${w};
+  font-display: swap;
+}`,
+    )
+    .join('\n');
+}
 const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
 const typeLabel = TYPE_LABELS[f.type] ?? f.type;
 const pageTitle = f.external
@@ -104,6 +159,10 @@ const fontJsonLd = [
   markdownAlternate={`/fonts/${entry.id}.md`}
   jsonLd={fontJsonLd}
 >
+  <Fragment slot="head">
+    <link rel="preload" as="font" type="font/woff2" href={preloadFontUrl} crossorigin />
+    <style set:html={detailFontFaceCss} />
+  </Fragment>
   <article class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
     <!-- Font Header -->
     <header class="mb-4 flex flex-col justify-between gap-6 md:flex-row md:items-start">
