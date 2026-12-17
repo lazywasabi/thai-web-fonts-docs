@@ -258,18 +258,21 @@ const docsJsonLd = {
         {(prevDoc || nextDoc) && (
           <nav
             aria-label="เปลี่ยนหน้าเอกสาร"
-            class="mt-12 grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-2"
+            class="mt-12 grid grid-cols-2 gap-4 border-t border-line pt-6"
           >
             {prevDoc && (
               <a
                 href={`/docs/${prevDoc.slug}/`}
-                class="group flex flex-col gap-1 py-1"
+                class="group flex min-w-0 flex-col items-start gap-1 py-1 text-left"
               >
                 <span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                  <ArrowLeft class="h-3.5 w-3.5" />
+                  <ArrowLeft class="h-3.5 w-3.5 shrink-0" />
                   ก่อนหน้า
                 </span>
-                <span class="text-sm font-semibold text-ink transition-colors group-hover:text-accent">
+                <span
+                  class="w-full truncate text-sm font-semibold text-ink transition-colors group-hover:text-accent"
+                  title={prevDoc.title}
+                >
                   {prevDoc.title}
                 </span>
               </a>
@@ -278,15 +281,18 @@ const docsJsonLd = {
               <a
                 href={`/docs/${nextDoc.slug}/`}
                 class:list={[
-                  'group flex flex-col items-end gap-1 py-1 text-right',
-                  !prevDoc && 'sm:col-start-2',
+                  'group flex min-w-0 flex-col items-end gap-1 py-1 text-right',
+                  !prevDoc && 'col-start-2',
                 ]}
               >
                 <span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                   ถัดไป
-                  <ArrowRight class="h-3.5 w-3.5" />
+                  <ArrowRight class="h-3.5 w-3.5 shrink-0" />
                 </span>
-                <span class="text-sm font-semibold text-ink transition-colors group-hover:text-accent">
+                <span
+                  class="w-full truncate text-sm font-semibold text-ink transition-colors group-hover:text-accent"
+                  title={nextDoc.title}
+                >
                   {nextDoc.title}
                 </span>
               </a>
@@ -410,11 +416,21 @@ const docsJsonLd = {
     const prose = document.getElementById('docs-prose');
     const tocLinks = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
     if (prose && tocLinks.length > 0) {
+      const tocIds = new Set(
+        Array.from(tocLinks, (link) => link.dataset.tocLink).filter(
+          (id): id is string => Boolean(id),
+        ),
+      );
       const headings = Array.from(
         prose.querySelectorAll<HTMLElement>('h2[id], h3[id]'),
-      );
+      ).filter((h) => tocIds.has(h.id));
+
       if (headings.length > 0) {
+        let currentActiveId = '';
+
         const setActiveToc = (id: string) => {
+          if (id === currentActiveId) return;
+          currentActiveId = id;
           tocLinks.forEach((link) => {
             if (link.dataset.tocLink === id) {
               link.setAttribute('data-active', 'true');
@@ -424,22 +440,41 @@ const docsJsonLd = {
           });
         };
 
-        const observer = new IntersectionObserver(
-          (entries) => {
-            const visible = entries
-              .filter((entry) => entry.isIntersecting)
-              .sort(
-                (a, b) =>
-                  a.boundingClientRect.top - b.boundingClientRect.top,
-              );
-            if (visible.length > 0) {
-              setActiveToc(visible[0].target.id);
-            }
-          },
-          { rootMargin: '-96px 0px -65% 0px', threshold: 0 },
-        );
+        const updateActiveToc = () => {
+          const offset = window.innerWidth >= 1024 ? 112 : 128;
+          let activeId = headings[0].id;
 
-        headings.forEach((h) => observer.observe(h));
+          if (
+            window.innerHeight + window.scrollY >=
+            document.documentElement.scrollHeight - 4
+          ) {
+            activeId = headings[headings.length - 1].id;
+          } else {
+            for (const heading of headings) {
+              if (heading.getBoundingClientRect().top <= offset) {
+                activeId = heading.id;
+              } else {
+                break;
+              }
+            }
+          }
+
+          setActiveToc(activeId);
+        };
+
+        let rafId = 0;
+        const scheduleUpdate = () => {
+          if (rafId) return;
+          rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            updateActiveToc();
+          });
+        };
+
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate, { passive: true });
+        window.addEventListener('hashchange', scheduleUpdate);
+        updateActiveToc();
       }
     }
 

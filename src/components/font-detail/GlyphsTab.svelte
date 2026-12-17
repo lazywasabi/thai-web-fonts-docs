@@ -431,19 +431,12 @@ function handleKeydown(e: KeyboardEvent) {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onclick={() => copyValue('char', char)}
-                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover"
-              >
-                {#if copiedKey === 'char'}
-                  <Check class="h-4 w-4 text-success" />
-                  <span>คัดลอกตัวอักษร "{char}" แล้ว</span>
-                {:else}
-                  <Copy class="h-4 w-4" />
-                  <span>คัดลอกตัวอักษร</span>
-                {/if}
-              </button>
+              <CopyButton
+                value={char}
+                label="คัดลอกตัวอักษร"
+                copiedLabel={`คัดลอกตัวอักษร "${char}" แล้ว`}
+                variant="primary"
+              />
             </div>
           </div>
         </div>

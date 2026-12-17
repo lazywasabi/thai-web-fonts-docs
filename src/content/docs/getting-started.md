@@ -5,7 +5,7 @@ toc: true
 order: 100
 ---
 
-Thai Web Fonts เป็นโปรเจกต์ที่รวมฟอนต์ภาษาไทยที่สามารถใช้เชิงพาณิชย์งานได้ฟรี ในรูปแบบเว็บฟอนต์พร้อมใช้งาน เพื่อเป็นอีกหนึ่งทางเลือกในการใช้ฟอนต์ไทยบนเว็บเพิ่มเติมจาก [Google Fonts](https://fonts.google.com/) และ [Foutsource](https://fontsource.org/) ไฟล์ฟอนต์เผยแพร่อยู่บน [GitHub](https://github.com/lazywasabi/thai-web-fonts)
+Thai Web Fonts เป็นโปรเจกต์ที่รวมฟอนต์ภาษาไทยที่สามารถใช้เชิงพาณิชย์งานได้ฟรี ในรูปแบบเว็บฟอนต์พร้อมใช้งาน เพื่อเป็นอีกหนึ่งทางเลือกในการใช้ฟอนต์ไทยบนเว็บเพิ่มเติมจาก [Google Fonts](https://fonts.google.com/) และ [Fontsource](https://fontsource.org/) ไฟล์ฟอนต์เผยแพร่อยู่บน [GitHub](https://github.com/lazywasabi/thai-web-fonts)
 
 ## CDN
 
@@ -17,7 +17,7 @@ URL สำหรับไฟล์ฟอนต์
 https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/fonts/ชื่อฟอนต์/ชื่อไฟล์.woff2
 ```
 
-ทุกฟอนต์รองรับเฉพาะไฟล์ชนิด WOFF2 ดูรายชื่อไฟล์ที่ใช้งานได้ในหน้าข้อมูลของแต่ละฟอนต์ หรือดูรายชื่อไฟล์ทั้งหมดพร้อมลิงก์ CDN ได้บน [jsDelivr](https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/fonts/) (สามารถปรับเลขเวอร์ชัน `@{{TWF_VERSION_MAJOR}}` เป็นเวอร์ชันย่อยได้ ดูรายละเอียดที่ [การกำหนดเลขเวอร์ชัน](/docs/versioning/))
+ทุกฟอนต์รองรับเฉพาะไฟล์ชนิด WOFF2 ดูรายชื่อไฟล์ที่ใช้งานได้ในหน้าข้อมูลของแต่ละฟอนต์ หรือบน [jsDelivr](https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@{{TWF_VERSION_MAJOR}}/fonts/) (สามารถปรับเลขเวอร์ชัน `@{{TWF_VERSION_MAJOR}}` เป็นเวอร์ชันย่อยได้ ดูรายละเอียดที่ [การกำหนดเลขเวอร์ชัน](/docs/versioning/))
 
 ตัวอย่างการใช้งาน:
 

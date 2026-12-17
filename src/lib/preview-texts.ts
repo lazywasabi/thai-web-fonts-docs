@@ -76,7 +76,7 @@ export const PREVIEW_MIXED: string[] = [
   'เปิดจองตั๋วคอนเสิร์ต World Tour 2027 รอบ Early Bird วันที่ 5 พ.ค. เฉพาะสมาชิก Platinum เท่านั้น',
   'จัดส่งพัสดุหมายเลข TH2468013579 เรียบร้อยแล้ว ถึงปลายทางภายใน 1–2 วันทำการ แอดไลน์ @superexpress รับการแจ้งเตือนฟรี!',
   'รีวิวกล้อง Mirrorless รุ่นใหม่: เซนเซอร์ 24MP ถ่ายวิดีโอ 4K 60fps น้ำหนักเบาเพียง 480g',
-  'บันทึกการเดินทาง Day 4: นั่งรถไฟ Shinkansen จาก Tokyo ไป Osaka เวลา 07:30 น. ใช้เวลา 2 ชม. 30 นาที'
+  'บันทึกการเดินทาง Day 4: นั่งรถไฟ Shinkansen จาก Tokyo ไป Osaka เวลา 07:30 น. ใช้เวลา 2 ชม. 30 นาที',
 ];
 
 function getRandomFromList(items: string[], exclude?: string): string {
