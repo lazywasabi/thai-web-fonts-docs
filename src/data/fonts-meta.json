@@ -201,6 +201,13 @@
         "IBMPlexSansThaiLooped-Thin.woff2"
       ]
     },
+    "Iannnnn-COW": {
+      "files": [
+        "iannnnn-cow-full-400-normal.woff2",
+        "iannnnn-cow-full-700-normal.woff2",
+        "iannnnn-cow-full-900-normal.woff2"
+      ]
+    },
     "Itim": {
       "files": [
         "Itim-Regular.woff2"
@@ -249,9 +256,7 @@
       ]
     },
     "Kasalongkham": {
-      "files": [
-        "Kasalongkham-Bold.woff2"
-      ]
+      "files": []
     },
     "Kinnari": {
       "files": [
@@ -706,6 +711,19 @@
         "iannnnn-DOG-Regular.woff2"
       ]
     },
+    "iannnnn-DUCK": {
+      "files": [
+        "iannnnn-duck-full-300-normal.woff2",
+        "iannnnn-duck-full-400-normal.woff2",
+        "iannnnn-duck-full-700-normal.woff2"
+      ]
+    },
+    "iannnnn-GOOSE": {
+      "files": [
+        "iannnnn-goose-full-400-normal.woff2",
+        "iannnnn-goose-full-700-normal.woff2"
+      ]
+    },
     "iannnnn-HEN": {
       "files": [
         "iannnnn-HEN-Bold.woff2",
@@ -724,6 +742,22 @@
         "iannnnn-OWL-Bold.woff2",
         "iannnnn-OWL-Regular.woff2",
         "iannnnn-OWL-Thin.woff2"
+      ]
+    },
+    "iannnnn-RABBIT": {
+      "files": [
+        "iannnnn-rabbit-full-100-normal.woff2",
+        "iannnnn-rabbit-full-400-normal.woff2",
+        "iannnnn-rabbit-full-700-normal.woff2",
+        "iannnnn-rabbit-full-800-normal.woff2"
+      ]
+    },
+    "iannnnn-TIGER": {
+      "files": [
+        "iannnnn-tiger-full-100-normal.woff2",
+        "iannnnn-tiger-full-400-normal.woff2",
+        "iannnnn-tiger-full-700-normal.woff2",
+        "iannnnn-tiger-full-900-normal.woff2"
       ]
     }
   }

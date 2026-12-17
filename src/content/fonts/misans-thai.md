@@ -12,6 +12,9 @@ font:
   license: '[MiSans Font Intellectual Property License Agreement (PDF)](https://hyperos.mi.com/font-download/MiSans%E5%AD%97%E4%BD%93%E7%9F%A5%E8%AF%86%E4%BA%A7%E6%9D%83%E8%AE%B8%E5%8F%AF%E5%8D%8F%E8%AE%AE.pdf)'
   download: https://hyperos.mi.com/font/en/details/thai/
   external: true
+  previewUrl:
+    - https://thaiwebfonts-files.wayla.app/fonts/MiSansThaiVF.woff2
+    - https://thaiwebfonts-files.wayla.app/fonts/MiSansLatinVF.woff2
   weight:
     weight: [150, 200, 250, 305, 330, 380, 450, 520, 630, 700]
     default: 330

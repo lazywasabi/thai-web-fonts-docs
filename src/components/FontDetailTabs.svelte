@@ -80,11 +80,7 @@ function switchTab(tab: MainTab, options: { scrollToTop?: boolean } = {}) {
   }
 }
 
-const previewFontFamily = $derived(
-  external && namespace === 'MiSansThai'
-    ? `'TWF-Detail-${namespace}', 'TWF-Detail-MiSansLatin', sans-serif`
-    : `'TWF-Detail-${namespace}', sans-serif`,
-);
+const previewFontFamily = $derived(`'TWF-Detail-${namespace}', sans-serif`);
 
 // Sync active tab with URL (?tab=...)
 onMount(() => {

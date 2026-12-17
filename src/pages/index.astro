@@ -8,7 +8,7 @@ import FontDirectory from '../components/FontDirectory.svelte';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   getFontPopularityScore,
-  getPreviewWoff2Url,
+  getPreviewWoff2Urls,
   TWF_VERSION,
 } from '../lib/fonts';
 
@@ -29,7 +29,7 @@ const fonts: DirectoryFontItem[] = sortDirectoryFonts(
       defaultWeight: f.weight.default ?? 400,
       isVariable: Boolean(f.variable),
       external: Boolean(f.external),
-      previewUrl: getPreviewWoff2Url(f.namespace, f.external),
+      previewUrls: getPreviewWoff2Urls(f.namespace, f.external, f.previewUrl),
       popularityScore: getFontPopularityScore(f.namespace),
       badge: entry.data.badge,
     };

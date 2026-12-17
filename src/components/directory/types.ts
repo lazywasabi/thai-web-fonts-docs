@@ -15,7 +15,7 @@ export interface DirectoryFontItem {
   defaultWeight: number;
   isVariable: boolean;
   external: boolean;
-  previewUrl: string;
+  previewUrls: string[];
   popularityScore: number;
   badge?: FontBadge;
 }

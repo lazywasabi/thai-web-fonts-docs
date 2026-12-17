@@ -52,23 +52,30 @@ const defaultWeight = f.weight.default ?? 400;
 let detailFontFaceCss = '';
 let preloadFontUrl = '';
 
-if (f.external && f.namespace === 'MiSansThai') {
-  preloadFontUrl =
-    'https://thaiwebfonts-files.wayla.app/fonts/MiSansThaiVF.woff2';
-  detailFontFaceCss = `@font-face {
-  font-family: 'TWF-Detail-MiSansThai';
-  src: url('https://thaiwebfonts-files.wayla.app/fonts/MiSansThaiVF.woff2') format('woff2');
+if (f.external) {
+  if (f.previewUrl) {
+    const previewUrls = Array.isArray(f.previewUrl)
+      ? f.previewUrl
+      : [f.previewUrl];
+    const weightRange = f.variable?.weight
+      ? `${f.variable.weight.min} ${f.variable.weight.max}`
+      : String(defaultWeight);
+    preloadFontUrl = previewUrls[0];
+    // CSS searches @font-face rules in reverse order, so reverse the list
+    // to try previewUrls[0] first and fall back to subsequent URLs.
+    detailFontFaceCss = [...previewUrls]
+      .reverse()
+      .map(
+        (url) => `@font-face {
+  font-family: 'TWF-Detail-${f.namespace}';
+  src: url('${url}') format('woff2');
   font-style: normal;
-  font-weight: 150 700;
+  font-weight: ${weightRange};
   font-display: swap;
-}
-@font-face {
-  font-family: 'TWF-Detail-MiSansLatin';
-  src: url('https://thaiwebfonts-files.wayla.app/fonts/MiSansLatinVF.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 150 700;
-  font-display: swap;
-}`;
+}`,
+      )
+      .join('\n');
+  }
 } else if (f.variable?.weight) {
   const axes = f.variable.width ? 'wdth,wght' : 'wght';
   preloadFontUrl = `${CDN_BASE}/${f.namespace}/var/${f.namespace}[${axes}].woff2`;

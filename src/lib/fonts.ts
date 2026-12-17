@@ -67,12 +67,16 @@ export function getFontPopularityScore(namespace: string): number {
   return entry?.score ?? 0;
 }
 
-export function getPreviewWoff2Url(
+export function getPreviewWoff2Urls(
   namespace: string,
   external?: boolean,
-): string {
-  if (external && namespace === 'MiSansThai') {
-    return 'https://thaiwebfonts-files.wayla.app/fonts/MiSansThaiVF.woff2';
+  previewUrl?: string | string[],
+): string[] {
+  if (previewUrl) {
+    return Array.isArray(previewUrl) ? previewUrl : [previewUrl];
+  }
+  if (external) {
+    return [];
   }
   const files = getFontFiles(namespace);
   const preferred = [
@@ -83,13 +87,13 @@ export function getPreviewWoff2Url(
   ];
   for (const p of preferred) {
     if (files.includes(p)) {
-      return `${CDN_BASE}/${namespace}/${p}`;
+      return [`${CDN_BASE}/${namespace}/${p}`];
     }
   }
   if (files.length > 0) {
-    return `${CDN_BASE}/${namespace}/${files[0]}`;
+    return [`${CDN_BASE}/${namespace}/${files[0]}`];
   }
-  return `${CDN_BASE}/${namespace}/${namespace}-Regular.woff2`;
+  return [`${CDN_BASE}/${namespace}/${namespace}-Regular.woff2`];
 }
 
 export function getDownloadUrl(

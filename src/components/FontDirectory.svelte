@@ -51,20 +51,28 @@ const injectedStyles = new Set<string>();
 let fontLoadTicks = $state<Record<string, number>>({});
 
 function loadFontFace(item: DirectoryFontItem) {
-  if (injectedStyles.has(item.namespace)) return;
+  if (injectedStyles.has(item.namespace) || item.previewUrls.length === 0)
+    return;
   injectedStyles.add(item.namespace);
 
   const style = document.createElement('style');
   const weightDecl = item.isVariable
     ? '100 900'
     : String(item.defaultWeight || 400);
-  style.textContent = `@font-face {
+  // CSS searches @font-face rules in reverse order, so reverse the list
+  // to try previewUrls[0] first and fall back to subsequent URLs.
+  style.textContent = [...item.previewUrls]
+    .reverse()
+    .map(
+      (url) => `@font-face {
   font-family: 'TWF-Preview-${item.namespace}';
-  src: url('${item.previewUrl}') format('woff2');
+  src: url('${url}') format('woff2');
   font-style: normal;
   font-weight: ${weightDecl};
   font-display: swap;
-}`;
+}`,
+    )
+    .join('\n');
   document.head.appendChild(style);
 }
 

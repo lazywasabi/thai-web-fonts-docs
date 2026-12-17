@@ -19,6 +19,7 @@ const fonts = defineCollection({
       license: z.string().optional(),
       download: z.string().optional(),
       external: z.boolean().optional(),
+      previewUrl: z.union([z.string(), z.array(z.string()).min(1)]).optional(),
       weight: z.object({
         weight: z.array(z.number()),
         default: z.number().optional(),

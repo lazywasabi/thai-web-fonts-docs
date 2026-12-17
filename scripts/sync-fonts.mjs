@@ -32,11 +32,54 @@ const DEFAULT_REPO_URL = 'https://github.com/lazywasabi/thai-web-fonts.git';
 
 const META_OUT = path.join(DOCS_ROOT, 'src', 'data', 'fonts-meta.json');
 const GLYPHS_OUT_DIR = path.join(DOCS_ROOT, 'public', 'data', 'glyphs');
+const FONTS_CONTENT_DIR = path.join(DOCS_ROOT, 'src', 'content', 'fonts');
 
-const MISANS_VF_URL =
-  'https://thaiwebfonts-files.wayla.app/fonts/MiSansThaiVF.woff2';
-const MISANS_LATIN_VF_URL =
-  'https://thaiwebfonts-files.wayla.app/fonts/MiSansLatinVF.woff2';
+function stripQuotes(value) {
+  return value.trim().replace(/^['"]|['"]$/g, '');
+}
+
+/** Read external fonts with `previewUrl` (string or YAML list) from src/content/fonts/*.md frontmatter. */
+async function readExternalFonts() {
+  const entries = await fs.readdir(FONTS_CONTENT_DIR, { withFileTypes: true });
+  const results = [];
+
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+    const raw = await fs.readFile(
+      path.join(FONTS_CONTENT_DIR, entry.name),
+      'utf8',
+    );
+    const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!fmMatch) continue;
+    const fm = fmMatch[1];
+    if (!/^\s*external:\s*true\s*$/m.test(fm)) continue;
+
+    const nsMatch = fm.match(/^\s*namespace:\s*(.+?)\s*$/m);
+    if (!nsMatch) continue;
+    const namespace = stripQuotes(nsMatch[1]);
+
+    const previewUrls = [];
+    const singleMatch = fm.match(/^[ \t]*previewUrl:[ \t]*(\S.+?)[ \t]*$/m);
+    if (singleMatch) {
+      previewUrls.push(stripQuotes(singleMatch[1]));
+    } else {
+      const listMatch = fm.match(
+        /^([ \t]*)previewUrl:\s*\r?\n((?:\1[ \t]+-\s+.+\r?\n?)+)/m,
+      );
+      if (listMatch) {
+        for (const line of listMatch[2].split(/\r?\n/)) {
+          const itemMatch = line.match(/^\s*-\s+(.+?)\s*$/);
+          if (itemMatch) previewUrls.push(stripQuotes(itemMatch[1]));
+        }
+      }
+    }
+
+    if (previewUrls.length === 0) continue;
+    results.push({ namespace, previewUrls });
+  }
+
+  return results.sort((a, b) => compareAscii(a.namespace, b.namespace));
+}
 
 const TWF_VERSION = '7.8.0';
 const TWF_VERSION_MINOR = '7.8';
@@ -271,24 +314,38 @@ async function main() {
     }
   });
 
-  // External font: MiSansThai (+ MiSansLatinVF pair)
-  console.log(`Fetching MiSansThai from ${MISANS_VF_URL} ...`);
-  const misansThaiBuf = await fetchBuffer(MISANS_VF_URL);
-  const misansThaiCps = extractCodepoints(misansThaiBuf);
+  // External fonts (configured via `external: true` and `previewUrl` in frontmatter)
+  const externalFonts = await readExternalFonts();
+  for (const { namespace, previewUrls } of externalFonts) {
+    try {
+      const mergedSet = new Set();
+      for (const url of previewUrls) {
+        console.log(`Fetching ${namespace} from ${url} ...`);
+        const buf = await fetchBuffer(url);
+        for (const cp of extractCodepoints(buf)) {
+          mergedSet.add(cp);
+        }
+      }
+      const mergedCps = Array.from(mergedSet).sort((a, b) => a - b);
+      await writeGlyphJson(namespace, mergedCps);
+      console.log(
+        `  ${namespace} (external, ${previewUrls.length} file${previewUrls.length > 1 ? 's' : ''}): ${mergedCps.length} unique glyphs`,
+      );
+    } catch (err) {
+      const existingGlyphPath = path.join(GLYPHS_OUT_DIR, `${namespace}.json`);
+      try {
+        await fs.access(existingGlyphPath);
+        console.warn(
+          `[WARN] Could not fetch previewUrl for ${namespace} (${err instanceof Error ? err.message : err}); keeping existing ${namespace}.json`,
+        );
+      } catch {
+        throw err;
+      }
+    }
 
-  console.log(`Fetching MiSansLatin from ${MISANS_LATIN_VF_URL} ...`);
-  const misansLatinBuf = await fetchBuffer(MISANS_LATIN_VF_URL);
-  const misansLatinCps = extractCodepoints(misansLatinBuf);
-
-  const misansCps = Array.from(
-    new Set([...misansThaiCps, ...misansLatinCps]),
-  ).sort((a, b) => a - b);
-  await writeGlyphJson('MiSansThai', misansCps);
-  fontsMeta.MiSansThai = { files: [] };
-  count += 1;
-  console.log(
-    `  MiSansThai (external): ${misansThaiCps.length} Thai + ${misansLatinCps.length} Latin = ${misansCps.length} unique glyphs`,
-  );
+    fontsMeta[namespace] = { files: [] };
+    count += 1;
+  }
 
   const sortedFonts = {};
   for (const namespace of Object.keys(fontsMeta).sort(compareAscii)) {
