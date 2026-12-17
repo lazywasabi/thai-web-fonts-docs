@@ -112,17 +112,34 @@ export function getVariableCssUrl(
   return `${CDN_BASE}/${namespace}/var/${namespace}[${axes}].css`;
 }
 
+export function parseMarkdownLink(
+  md?: string,
+): { label: string; url: string } | null {
+  if (!md) return null;
+  const match = md.match(/^\[(.+?)\]\((.+?)\)$/);
+  if (match) return { label: match[1], url: match[2] };
+  return { label: md, url: md };
+}
+
 export function getStaticFontFaceCss(
   title: string,
   namespace: string,
   weights: number[],
+  options?: {
+    fontFamily?: string;
+    resolveFile?: (weight: number) => string;
+  },
 ): string {
+  const fontFamily = options?.fontFamily ?? title;
   return weights
     .map((w) => {
       const weightName = WEIGHT_NAMES[w] ?? String(w);
+      const fileName = options?.resolveFile
+        ? options.resolveFile(w)
+        : `${namespace}-${weightName}.woff2`;
       return `@font-face {
-  font-family: '${title}';
-  src: url('${CDN_BASE}/${namespace}/${namespace}-${weightName}.woff2') format('woff2');
+  font-family: '${fontFamily}';
+  src: url('${CDN_BASE}/${namespace}/${fileName}') format('woff2');
   font-style: normal;
   font-weight: ${w};
   font-display: swap;
@@ -138,7 +155,11 @@ export function getVariableFontFaceCss(
     weight?: { min: number; max: number };
     width?: { min: number; max: number };
   },
+  options?: {
+    fontFamily?: string;
+  },
 ): string {
+  const fontFamily = options?.fontFamily ?? title;
   const hasWidth = Boolean(variable.width);
   const axes = hasWidth ? 'wdth,wght' : 'wght';
   const stretchLine =
@@ -150,7 +171,7 @@ export function getVariableFontFaceCss(
     : '';
 
   return `@font-face {
-  font-family: '${title}';
+  font-family: '${fontFamily}';
   src: url('${CDN_BASE}/${namespace}/var/${namespace}[${axes}].woff2') format('woff2');
   font-style: normal;${stretchLine}${weightLine}
   font-display: swap;

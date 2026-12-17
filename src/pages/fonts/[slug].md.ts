@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content';
+import { type CollectionEntry, getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 import {
   getDownloadUrl,
@@ -8,6 +8,7 @@ import {
   getStaticFontFaceCss,
   getVariableCssUrl,
   getVariableFontFaceCss,
+  parseMarkdownLink,
   TYPE_LABELS,
 } from '../../lib/fonts';
 
@@ -19,17 +20,8 @@ export async function getStaticPaths() {
   }));
 }
 
-function parseMarkdownLink(md?: string): { label: string; url: string } | null {
-  if (!md) return null;
-  const match = md.match(/^\[(.+?)\]\((.+?)\)$/);
-  if (match) return { label: match[1], url: match[2] };
-  return { label: md, url: md };
-}
-
 export const GET: APIRoute = async ({ props, site }) => {
-  const { entry } = props as {
-    entry: Awaited<ReturnType<typeof getCollection<'fonts'>>>[number];
-  };
+  const { entry } = props as { entry: CollectionEntry<'fonts'> };
   const origin =
     site?.toString().replace(/\/$/, '') ?? 'https://fonts.wayla.app';
   const f = entry.data.font;

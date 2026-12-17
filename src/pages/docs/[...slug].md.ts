@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content';
+import { type CollectionEntry, getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 import { replaceVersionPlaceholders } from '../../lib/fonts';
 
@@ -11,9 +11,7 @@ export async function getStaticPaths() {
 }
 
 export const GET: APIRoute = async ({ props, site }) => {
-  const { entry } = props as {
-    entry: Awaited<ReturnType<typeof getCollection<'docs'>>>[number];
-  };
+  const { entry } = props as { entry: CollectionEntry<'docs'> };
   const origin =
     site?.toString().replace(/\/$/, '') ?? 'https://fonts.wayla.app';
 

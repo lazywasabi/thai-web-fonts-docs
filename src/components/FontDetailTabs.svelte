@@ -187,7 +187,7 @@ onMount(() => {
   />
 
     <!-- Tab 3: Usage -->
-    <div class:hidden={activeTab !== 'usage'}>
+    {#if activeTab === 'usage'}
       <UsageTab
         {title}
         {namespace}
@@ -201,6 +201,6 @@ onMount(() => {
         {variableFontFaceCss}
         {usageExtra}
       />
-    </div>
+    {/if}
   </div>
 </div>

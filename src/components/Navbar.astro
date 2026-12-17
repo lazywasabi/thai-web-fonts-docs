@@ -1,6 +1,6 @@
 ---
 import { BookOpen, BookType, ExternalLink, Menu, X } from '@lucide/astro';
-import ThemeToggle from './ThemeToggle.svelte';
+import ThemeToggle from './ThemeToggle.astro';
 
 const pathname = Astro.url.pathname;
 const isFonts = pathname === '/' || pathname.startsWith('/fonts');
@@ -69,7 +69,7 @@ const isDocs = pathname.startsWith('/docs');
       </div>
 
       <div class="hidden md:block">
-        <ThemeToggle client:load />
+        <ThemeToggle />
       </div>
 
       <button
@@ -141,7 +141,7 @@ const isDocs = pathname.startsWith('/docs');
       <div class="my-1 border-t border-line"></div>
       <div class="flex items-center justify-between px-3 py-1.5">
         <span class="text-sm font-medium text-ink-secondary">ธีมสี</span>
-        <ThemeToggle client:load />
+        <ThemeToggle />
       </div>
     </nav>
   </div>

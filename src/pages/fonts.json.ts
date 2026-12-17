@@ -7,19 +7,11 @@ import {
   getFontPopularityScore,
   getStaticCssUrl,
   getVariableCssUrl,
+  parseMarkdownLink,
   TWF_VERSION,
   TWF_VERSION_MAJOR,
   TWF_VERSION_MINOR,
 } from '../lib/fonts';
-
-function parseMarkdownLink(
-  md?: string,
-): { label: string; url: string } | string | null {
-  if (!md) return null;
-  const match = md.match(/^\[(.+?)\]\((.+?)\)$/);
-  if (match) return { label: match[1], url: match[2] };
-  return md;
-}
 
 export const GET: APIRoute = async ({ site }) => {
   const origin =

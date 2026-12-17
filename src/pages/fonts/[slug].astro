@@ -12,6 +12,7 @@ import {
   getVariableCssUrl,
   getVariableFontFaceCss,
   MISANS_WEIGHT_NAMES,
+  parseMarkdownLink,
   TYPE_LABELS,
   WEIGHT_NAMES,
 } from '../../lib/fonts';
@@ -31,13 +32,6 @@ const donate = entry.data.donate;
 const loopLabel = f.loop === 'looped' ? 'มีหัว' : 'ไม่มีหัว';
 const files = getFontFiles(f.namespace);
 const downloadUrl = getDownloadUrl(f.namespace, f.download);
-
-function parseMarkdownLink(md?: string): { label: string; url: string } | null {
-  if (!md) return null;
-  const match = md.match(/^\[(.+?)\]\((.+?)\)$/);
-  if (match) return { label: match[1], url: match[2] };
-  return { label: md, url: md };
-}
 
 const licenseLink = parseMarkdownLink(f.license);
 const hasVarWidth = Boolean(f.variable?.width);
@@ -77,18 +71,10 @@ if (f.external && f.namespace === 'MiSansThai') {
 }`;
 } else if (f.variable?.weight) {
   const axes = f.variable.width ? 'wdth,wght' : 'wght';
-  const stretch = f.variable.width
-    ? `font-stretch: ${f.variable.width.min}% ${f.variable.width.max}%;`
-    : '';
   preloadFontUrl = `${CDN_BASE}/${f.namespace}/var/${f.namespace}[${axes}].woff2`;
-  detailFontFaceCss = `@font-face {
-  font-family: 'TWF-Detail-${f.namespace}';
-  src: url('${preloadFontUrl}') format('woff2');
-  font-style: normal;
-  ${stretch}
-  font-weight: ${f.variable.weight.min} ${f.variable.weight.max};
-  font-display: swap;
-}`;
+  detailFontFaceCss = getVariableFontFaceCss(f.title, f.namespace, f.variable, {
+    fontFamily: `TWF-Detail-${f.namespace}`,
+  });
 } else {
   const resolveWeightFile = (w: number) => {
     const wName = weightLabels[w] ?? String(w);
@@ -96,17 +82,15 @@ if (f.external && f.namespace === 'MiSansThai') {
     return files.includes(candidate) ? candidate : (files[0] ?? candidate);
   };
   preloadFontUrl = `${CDN_BASE}/${f.namespace}/${resolveWeightFile(defaultWeight)}`;
-  detailFontFaceCss = f.weight.weight
-    .map(
-      (w) => `@font-face {
-  font-family: 'TWF-Detail-${f.namespace}';
-  src: url('${CDN_BASE}/${f.namespace}/${resolveWeightFile(w)}') format('woff2');
-  font-style: normal;
-  font-weight: ${w};
-  font-display: swap;
-}`,
-    )
-    .join('\n');
+  detailFontFaceCss = getStaticFontFaceCss(
+    f.title,
+    f.namespace,
+    f.weight.weight,
+    {
+      fontFamily: `TWF-Detail-${f.namespace}`,
+      resolveFile: resolveWeightFile,
+    },
+  );
 }
 const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
 const typeLabel = TYPE_LABELS[f.type] ?? f.type;

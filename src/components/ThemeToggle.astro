@@ -1,0 +1,142 @@
+---
+import { Monitor, Moon, Sun } from '@lucide/astro';
+
+const THEME_OPTIONS = [
+  {
+    value: 'light',
+    Icon: Sun,
+    title: 'โหมดสว่าง (Light)',
+    ariaLabel: 'โหมดสว่าง',
+  },
+  {
+    value: 'system',
+    Icon: Monitor,
+    title: 'ตามระบบ (System)',
+    ariaLabel: 'ตามระบบ',
+  },
+  {
+    value: 'dark',
+    Icon: Moon,
+    title: 'โหมดมืด (Dark)',
+    ariaLabel: 'โหมดมืด',
+  },
+] as const;
+---
+
+<div
+  data-theme-toggle
+  class="relative inline-flex items-center rounded-lg border border-line bg-surface-muted p-0.5"
+  role="group"
+  aria-label="ธีมสี"
+>
+  <div
+    data-theme-indicator
+    aria-hidden="true"
+    class="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-md bg-canvas opacity-0 shadow-xs motion-reduce:transition-none"
+  ></div>
+
+  {THEME_OPTIONS.map(({ value, Icon, title, ariaLabel }) => (
+    <button
+      type="button"
+      data-theme-option={value}
+      aria-pressed="false"
+      aria-label={ariaLabel}
+      title={title}
+      class="relative z-10 inline-flex items-center rounded-md p-1.5 font-medium text-ink-muted transition-colors hover:text-ink"
+    >
+      <Icon class="h-4 w-4" />
+    </button>
+  ))}
+</div>
+
+<script>
+  type Theme = 'light' | 'dark' | 'system';
+
+  function getSavedTheme(): Theme {
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'light' || saved === 'dark' || saved === 'system') {
+        return saved;
+      }
+    } catch {}
+    return 'system';
+  }
+
+  function applyTheme(theme: Theme) {
+    const isDark =
+      theme === 'dark' ||
+      (theme === 'system' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', isDark);
+  }
+
+  function syncThemeToggles(theme: Theme, animate = true) {
+    document
+      .querySelectorAll<HTMLElement>('[data-theme-toggle]')
+      .forEach((toggle) => {
+        const indicator = toggle.querySelector<HTMLElement>(
+          '[data-theme-indicator]',
+        );
+        let activeBtn: HTMLButtonElement | null = null;
+
+        toggle
+          .querySelectorAll<HTMLButtonElement>('[data-theme-option]')
+          .forEach((btn) => {
+            const isActive = btn.dataset.themeOption === theme;
+            btn.setAttribute('aria-pressed', String(isActive));
+            btn.classList.toggle('text-ink', isActive);
+            btn.classList.toggle('text-ink-muted', !isActive);
+            btn.classList.toggle('hover:text-ink', !isActive);
+            if (isActive) activeBtn = btn;
+          });
+
+        if (indicator && activeBtn && (activeBtn as HTMLButtonElement).offsetWidth > 0) {
+          const btnEl = activeBtn as HTMLButtonElement;
+          if (animate) {
+            indicator.classList.add(
+              'transition-[transform,width]',
+              'duration-200',
+              'ease-out',
+            );
+          }
+          indicator.style.width = `${btnEl.offsetWidth}px`;
+          indicator.style.transform = `translateX(${btnEl.offsetLeft}px)`;
+          indicator.classList.remove('opacity-0');
+        }
+      });
+  }
+
+  let currentTheme = getSavedTheme();
+  applyTheme(currentTheme);
+  syncThemeToggles(currentTheme, false);
+
+  document
+    .querySelectorAll<HTMLElement>('[data-theme-toggle]')
+    .forEach((toggle) => {
+      const resizeObserver = new ResizeObserver(() => {
+        syncThemeToggles(currentTheme, false);
+      });
+      resizeObserver.observe(toggle);
+
+      toggle
+        .querySelectorAll<HTMLButtonElement>('[data-theme-option]')
+        .forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const next = btn.dataset.themeOption as Theme | undefined;
+            if (!next) return;
+            currentTheme = next;
+            try {
+              localStorage.setItem('theme', next);
+            } catch {}
+            applyTheme(next);
+            syncThemeToggles(next, true);
+          });
+        });
+    });
+
+  window
+    .matchMedia('(prefers-color-scheme: dark)')
+    .addEventListener('change', () => {
+      if (currentTheme === 'system') applyTheme('system');
+    });
+</script>
