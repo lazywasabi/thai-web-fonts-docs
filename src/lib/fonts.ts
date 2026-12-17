@@ -72,7 +72,7 @@ export function getPreviewWoff2Url(
   external?: boolean,
 ): string {
   if (external && namespace === 'MiSansThai') {
-    return 'https://thaiwebfonts-files.pages.dev/fonts/MiSansThaiVF.woff2';
+    return 'https://thaiwebfonts-files.wayla.app/fonts/MiSansThaiVF.woff2';
   }
   const files = getFontFiles(namespace);
   const preferred = [
@@ -97,7 +97,7 @@ export function getDownloadUrl(
   customDownload?: string,
 ): string {
   if (customDownload) return customDownload;
-  return `https://thaiwebfonts-files.pages.dev/archives/${namespace}.zip`;
+  return `https://thaiwebfonts-files.wayla.app/archives/${namespace}.zip`;
 }
 
 export function getStaticCssUrl(namespace: string): string {

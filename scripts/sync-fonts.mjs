@@ -6,7 +6,7 @@
  *   - Local `thai-web-fonts` repo (via --repo, TWF_REPO env var, or ~/Projects/thai-web-fonts)
  *   - Or shallow-clones https://github.com/lazywasabi/thai-web-fonts.git into a
  *     temporary directory (automatically deleted when finished) if no local repo is found
- *   - https://thaiwebfonts-files.pages.dev/fonts/MiSansThaiVF.woff2 (for MiSansThai)
+ *   - https://thaiwebfonts-files.wayla.app/fonts/MiSansThaiVF.woff2 (for MiSansThai)
  *
  * Outputs:
  *   - src/data/fonts-meta.json
@@ -34,9 +34,9 @@ const META_OUT = path.join(DOCS_ROOT, 'src', 'data', 'fonts-meta.json');
 const GLYPHS_OUT_DIR = path.join(DOCS_ROOT, 'public', 'data', 'glyphs');
 
 const MISANS_VF_URL =
-  'https://thaiwebfonts-files.pages.dev/fonts/MiSansThaiVF.woff2';
+  'https://thaiwebfonts-files.wayla.app/fonts/MiSansThaiVF.woff2';
 const MISANS_LATIN_VF_URL =
-  'https://thaiwebfonts-files.pages.dev/fonts/MiSansLatinVF.woff2';
+  'https://thaiwebfonts-files.wayla.app/fonts/MiSansLatinVF.woff2';
 
 const TWF_VERSION = '7.8.0';
 const TWF_VERSION_MINOR = '7.8';

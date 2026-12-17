@@ -34,7 +34,10 @@ function tokenizeHtml(input: string): Token[] {
       ) {
         const tagMatch = between.match(/^([a-zA-Z][\w:-]*)([\s\S]*)$/);
         if (tagMatch) {
-          tokens.push({ text: tagMatch[1], cls: 'text-rose-400' });
+          tokens.push({
+            text: tagMatch[1],
+            cls: 'text-rose-600 dark:text-rose-400',
+          });
           if (tagMatch[2]) tokens.push({ text: tagMatch[2] });
         } else {
           tokens.push({ text: between });
@@ -45,13 +48,16 @@ function tokenizeHtml(input: string): Token[] {
     }
 
     if (match[1]) {
-      tokens.push({ text: match[1], cls: 'text-zinc-400' });
+      tokens.push({ text: match[1], cls: 'text-zinc-500 dark:text-zinc-400' });
     } else if (match[2]) {
-      tokens.push({ text: match[2], cls: 'text-emerald-300' });
+      tokens.push({
+        text: match[2],
+        cls: 'text-emerald-700 dark:text-emerald-300',
+      });
     } else if (match[3]) {
-      tokens.push({ text: match[3], cls: 'text-sky-300' });
+      tokens.push({ text: match[3], cls: 'text-sky-700 dark:text-sky-300' });
     } else if (match[4]) {
-      tokens.push({ text: match[4], cls: 'text-zinc-400' });
+      tokens.push({ text: match[4], cls: 'text-zinc-500 dark:text-zinc-400' });
     }
     lastIndex = idx + match[0].length;
   }
@@ -77,17 +83,26 @@ function tokenizeCss(input: string): Token[] {
     if (match[1]) {
       tokens.push({ text: match[1], cls: 'text-zinc-500 italic' });
     } else if (match[2]) {
-      tokens.push({ text: match[2], cls: 'text-emerald-300' });
+      tokens.push({
+        text: match[2],
+        cls: 'text-emerald-700 dark:text-emerald-300',
+      });
     } else if (match[3]) {
-      tokens.push({ text: match[3], cls: 'text-purple-400' });
+      tokens.push({
+        text: match[3],
+        cls: 'text-purple-600 dark:text-purple-400',
+      });
     } else if (match[4]) {
-      tokens.push({ text: match[4], cls: 'text-sky-300' });
+      tokens.push({ text: match[4], cls: 'text-sky-700 dark:text-sky-300' });
     } else if (match[5]) {
-      tokens.push({ text: match[5], cls: 'text-sky-300' });
+      tokens.push({ text: match[5], cls: 'text-sky-700 dark:text-sky-300' });
     } else if (match[6]) {
-      tokens.push({ text: match[6], cls: 'text-zinc-400' });
+      tokens.push({ text: match[6], cls: 'text-zinc-500 dark:text-zinc-400' });
     } else if (match[7]) {
-      tokens.push({ text: match[7], cls: 'text-amber-300' });
+      tokens.push({
+        text: match[7],
+        cls: 'text-amber-700 dark:text-amber-300',
+      });
     }
     lastIndex = idx + match[0].length;
   }
@@ -98,15 +113,13 @@ function tokenizeCss(input: string): Token[] {
   return tokens;
 }
 
-const tokens = $derived.by(() => {
-  const resolved =
-    lang === 'auto'
-      ? code.trimStart().startsWith('<')
-        ? 'html'
-        : 'css'
-      : lang;
-  return resolved === 'html' ? tokenizeHtml(code) : tokenizeCss(code);
-});
+const resolvedLang = $derived(
+  lang === 'auto' ? (code.trimStart().startsWith('<') ? 'html' : 'css') : lang,
+);
+
+const tokens = $derived(
+  resolvedLang === 'html' ? tokenizeHtml(code) : tokenizeCss(code),
+);
 
 async function copyCode() {
   try {
@@ -121,13 +134,14 @@ async function copyCode() {
 }
 </script>
 
-<div class="overflow-hidden rounded-xl border border-line bg-code-bg text-code-ink">
-  <div class="flex items-center justify-end border-b border-code-surface/80 bg-code-header/60 px-3 py-1.5">
+<div class="overflow-hidden rounded-xl border border-line bg-surface text-[#24292e] dark:bg-[#24292e] dark:text-[#e1e4e8]">
+  <div class="flex items-center justify-between border-b border-line bg-surface-subtle px-3 py-1.5 dark:border-white/10 dark:bg-black/20">
+    <span class="font-mono text-xs text-ink-muted dark:text-zinc-400">{resolvedLang}</span>
     <button
       type="button"
       onclick={copyCode}
       aria-label={label}
-      class="inline-flex items-center gap-1.5 rounded-md border border-code-border/80 bg-code-surface/90 px-2.5 py-1 text-xs font-medium text-code-ink transition-colors hover:bg-code-surface-hover"
+      class="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-white/15 dark:bg-white/10 dark:text-zinc-100 dark:hover:bg-white/20"
     >
       {#if copied}
         <Check class="h-3.5 w-3.5 text-success" />

@@ -80,8 +80,8 @@ const isDocs = pathname.startsWith('/docs');
         aria-controls="mobile-menu"
         class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink md:hidden"
       >
-        <Menu class="h-5 w-5 transition-[opacity,transform] duration-200 ease-out" data-menu-open />
-        <X class="pointer-events-none absolute h-5 w-5 -rotate-90 scale-75 opacity-0 transition-[opacity,transform] duration-200 ease-out" data-menu-close />
+        <Menu class="h-5 w-5 transition-[opacity,scale,rotate] duration-200 ease-out" data-menu-open />
+        <X class="pointer-events-none absolute h-5 w-5 -rotate-90 scale-75 opacity-0 transition-[opacity,scale,rotate] duration-200 ease-out" data-menu-close />
       </button>
     </div>
   </div>
@@ -92,7 +92,7 @@ const isDocs = pathname.startsWith('/docs');
     id="mobile-menu"
     inert
     aria-hidden="true"
-    class="pointer-events-none invisible absolute inset-x-0 top-full z-0 -translate-y-1.5 border-b border-line/80 bg-canvas px-4 py-3 opacity-0 shadow-lg transition-[opacity,transform,visibility] duration-150 ease-out md:hidden"
+    class="pointer-events-none invisible absolute inset-x-0 top-full z-0 -translate-y-1.5 border-b border-line/80 bg-canvas/85 px-4 py-3 opacity-0 shadow-lg backdrop-blur-md transition-[opacity,translate,visibility] duration-150 ease-out md:hidden"
   >
     <nav class="flex flex-col gap-1" aria-label="เมนูมือถือ">
       <a

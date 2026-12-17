@@ -124,3 +124,22 @@ html.dark {
     cursor: pointer;
   }
 }
+
+/* Shiki dual-theme support (light default, dark via html.dark) */
+.astro-code {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+
+.astro-code span {
+  color: var(--shiki-light);
+}
+
+html.dark .astro-code {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+
+html.dark .astro-code span {
+  color: var(--shiki-dark);
+}

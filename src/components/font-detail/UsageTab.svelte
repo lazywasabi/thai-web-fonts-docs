@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Check, Copy, ExternalLink, Sparkles } from '@lucide/svelte';
+import { Check, Copy, ExternalLink } from '@lucide/svelte';
 import type { Snippet } from 'svelte';
 import CodeBlock from '../CodeBlock.svelte';
 
@@ -36,7 +36,6 @@ let {
 }: Props = $props();
 
 const hasVariable = $derived(Boolean(variable?.weight));
-const hasVarWidth = $derived(Boolean(variable?.width));
 const isVariableOnly = $derived(Boolean(variable?.only));
 
 let usageMode = $state<'variable' | 'static'>(
@@ -83,23 +82,48 @@ async function copyFileUrl(file: string) {
   </div>
 {:else}
   <div class="space-y-6">
-    <!-- Variable / Static Switcher -->
-    {#if hasVariable}
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-sm text-ink-muted">
-          <Sparkles class="h-4 w-4 text-accent" />
-          <span>
-            ฟอนต์นี้รองรับ <strong class="font-semibold text-ink">Variable Fonts</strong>
-            ({hasVarWidth ? 'ปรับน้ำหนักและความกว้างได้' : 'ปรับน้ำหนักได้'})
-          </span>
+    <!-- Code Snippet Tabs -->
+    <div id="usage-code" class="scroll-mt-32 space-y-3">
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex w-fit items-center gap-1 rounded-xl bg-surface-muted p-1">
+          <button
+            type="button"
+            onclick={() => (snippetTab = 'link')}
+            class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {snippetTab ===
+            'link'
+              ? 'bg-canvas text-ink shadow-xs'
+              : 'text-ink-muted hover:text-ink'}"
+          >
+            &lt;link&gt;
+          </button>
+          <button
+            type="button"
+            onclick={() => (snippetTab = 'font-face')}
+            class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {snippetTab ===
+            'font-face'
+              ? 'bg-canvas text-ink shadow-xs'
+              : 'text-ink-muted hover:text-ink'}"
+          >
+            @font-face
+          </button>
+          <button
+            type="button"
+            onclick={() => (snippetTab = 'import')}
+            class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {snippetTab ===
+            'import'
+              ? 'bg-canvas text-ink shadow-xs'
+              : 'text-ink-muted hover:text-ink'}"
+          >
+            @import
+          </button>
         </div>
 
-        {#if !isVariableOnly}
-          <div class="inline-flex rounded-lg bg-surface-muted p-1">
+        {#if hasVariable && !isVariableOnly}
+          <div class="flex w-fit items-center gap-1 rounded-xl bg-surface-muted p-1">
             <button
               type="button"
               onclick={() => (usageMode = 'variable')}
-              class="rounded-md px-3 py-1 text-xs font-medium transition-colors {usageMode ===
+              class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {usageMode ===
               'variable'
                 ? 'bg-canvas text-ink shadow-xs'
                 : 'text-ink-muted hover:text-ink'}"
@@ -109,7 +133,7 @@ async function copyFileUrl(file: string) {
             <button
               type="button"
               onclick={() => (usageMode = 'static')}
-              class="rounded-md px-3 py-1 text-xs font-medium transition-colors {usageMode ===
+              class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {usageMode ===
               'static'
                 ? 'bg-canvas text-ink shadow-xs'
                 : 'text-ink-muted hover:text-ink'}"
@@ -118,42 +142,6 @@ async function copyFileUrl(file: string) {
             </button>
           </div>
         {/if}
-      </div>
-    {/if}
-
-    <!-- Code Snippet Tabs -->
-    <div id="usage-code" class="scroll-mt-32 space-y-3">
-      <div class="flex w-fit items-center gap-1 rounded-xl bg-surface-muted p-1">
-        <button
-          type="button"
-          onclick={() => (snippetTab = 'link')}
-          class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {snippetTab ===
-          'link'
-            ? 'bg-canvas text-ink shadow-xs'
-            : 'text-ink-muted hover:text-ink'}"
-        >
-          &lt;link&gt;
-        </button>
-        <button
-          type="button"
-          onclick={() => (snippetTab = 'font-face')}
-          class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {snippetTab ===
-          'font-face'
-            ? 'bg-canvas text-ink shadow-xs'
-            : 'text-ink-muted hover:text-ink'}"
-        >
-          @font-face
-        </button>
-        <button
-          type="button"
-          onclick={() => (snippetTab = 'import')}
-          class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {snippetTab ===
-          'import'
-            ? 'bg-canvas text-ink shadow-xs'
-            : 'text-ink-muted hover:text-ink'}"
-        >
-          @import
-        </button>
       </div>
 
       <CodeBlock code={activeSnippetCode} />

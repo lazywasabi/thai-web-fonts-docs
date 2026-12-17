@@ -179,7 +179,7 @@ onMount(() => {
 <div class="space-y-8">
   <!-- Controls -->
   <div
-    class="flex flex-col gap-5 rounded-2xl border border-line bg-surface-subtle/70 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8"
+    class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8"
   >
     <div
       class="grid flex-1 gap-5 sm:grid-cols-2 {hasVarWidth
