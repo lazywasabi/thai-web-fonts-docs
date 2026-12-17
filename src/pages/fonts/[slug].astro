@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { Download, ExternalLink, Heart } from '@lucide/astro';
+import { Code2, Download, ExternalLink, Heart } from '@lucide/astro';
 import FontDetailTabs from '../../components/FontDetailTabs.svelte';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
@@ -263,8 +263,17 @@ const fontJsonLd = [
         </div>
       </div>
 
-      <!-- Direct Download Button -->
-      <div class="shrink-0">
+      <!-- Action Buttons -->
+      <div class="grid shrink-0 grid-cols-2 gap-3 md:flex md:flex-col md:gap-2.5">
+        <button
+          type="button"
+          data-open-usage
+          class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-center text-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover sm:px-5 sm:text-base"
+        >
+          <Code2 class="h-5 w-5 shrink-0" />
+          <span>รับโค้ดสำหรับเว็บ</span>
+        </button>
+
         {f.external || f.download ? (
           <a
             href={downloadUrl}
@@ -272,10 +281,10 @@ const fontJsonLd = [
             rel="noopener noreferrer"
             data-goatcounter-click={`download-${entry.id}`}
             data-goatcounter-title={`Download ${f.title}`}
-            class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-center text-sm text-on-primary shadow-xs transition-colors hover:bg-primary-hover sm:px-5 sm:text-base"
           >
-            <span>ดาวน์โหลดจากเว็บไซต์ผู้พัฒนา</span>
-            <ExternalLink class="h-5 w-5" />
+            <ExternalLink class="h-5 w-5 shrink-0" />
+            <span>ดาวน์โหลดฟอนต์</span>
           </a>
         ) : (
           <a
@@ -283,9 +292,9 @@ const fontJsonLd = [
             download
             data-goatcounter-click={`download-${entry.id}`}
             data-goatcounter-title={`Download ${f.title}`}
-            class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-center text-sm text-on-primary shadow-xs transition-colors hover:bg-primary-hover sm:px-5 sm:text-base"
           >
-            <Download class="h-5 w-5" />
+            <Download class="h-5 w-5 shrink-0" />
             <span>ดาวน์โหลดฟอนต์</span>
           </a>
         )}
@@ -326,4 +335,9 @@ const fontJsonLd = [
       )}
     </FontDetailTabs>
   </article>
+  <script>
+    document.querySelector('[data-open-usage]')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('twf:open-usage'));
+    });
+  </script>
 </BaseLayout>

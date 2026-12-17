@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Code2, Eye, Grid3x3 } from '@lucide/svelte';
-import { onMount, type Snippet } from 'svelte';
+import { onMount, type Snippet, tick } from 'svelte';
 import GlyphsTab from './font-detail/GlyphsTab.svelte';
 import SpecimenTab from './font-detail/SpecimenTab.svelte';
 import UsageTab from './font-detail/UsageTab.svelte';
@@ -86,10 +86,19 @@ onMount(() => {
   const handlePopState = () => {
     activeTab = getTabFromUrl();
   };
+  const handleOpenUsage = async () => {
+    switchTab('usage');
+    await tick();
+    document
+      .getElementById('usage-code')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   window.addEventListener('popstate', handlePopState);
+  window.addEventListener('twf:open-usage', handleOpenUsage);
 
   return () => {
     window.removeEventListener('popstate', handlePopState);
+    window.removeEventListener('twf:open-usage', handleOpenUsage);
   };
 });
 </script>
