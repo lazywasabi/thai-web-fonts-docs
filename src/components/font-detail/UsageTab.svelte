@@ -73,7 +73,7 @@ async function copyFileUrl(file: string) {
 </script>
 
 {#if external}
-  <div id="usage-code" class="scroll-mt-20 space-y-6">
+  <div id="usage-code" class="scroll-mt-32 space-y-6">
     <div
       class="rounded-2xl border border-warning-line bg-warning-soft/70 p-5 text-sm text-warning-ink"
     >
@@ -122,7 +122,7 @@ async function copyFileUrl(file: string) {
     {/if}
 
     <!-- Code Snippet Tabs -->
-    <div id="usage-code" class="scroll-mt-20 space-y-3">
+    <div id="usage-code" class="scroll-mt-32 space-y-3">
       <div class="flex w-fit items-center gap-1 rounded-xl bg-surface-muted p-1">
         <button
           type="button"

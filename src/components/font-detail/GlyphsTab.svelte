@@ -256,7 +256,7 @@ function handleKeydown(e: KeyboardEvent) {
     </div>
 
     {#if glyphsLoading}
-      <div class="py-12 text-center text-sm text-ink-muted">
+      <div class="min-h-screen py-12 text-center text-sm text-ink-muted">
         กำลังโหลดตารางอักขระ...
       </div>
     {:else if glyphsError}
