@@ -1,8 +1,30 @@
 <script lang="ts">
 import { Monitor, Moon, Sun } from '@lucide/svelte';
 import { onMount } from 'svelte';
+import SegmentedToggle, { type ToggleOption } from './SegmentedToggle.svelte';
 
 type Theme = 'light' | 'dark' | 'system';
+
+const THEME_OPTIONS: ToggleOption<Theme>[] = [
+  {
+    value: 'light',
+    icon: Sun,
+    title: 'โหมดสว่าง (Light)',
+    ariaLabel: 'โหมดสว่าง',
+  },
+  {
+    value: 'system',
+    icon: Monitor,
+    title: 'ตามระบบ (System)',
+    ariaLabel: 'ตามระบบ',
+  },
+  {
+    value: 'dark',
+    icon: Moon,
+    title: 'โหมดมืด (Dark)',
+    ariaLabel: 'โหมดมืด',
+  },
+];
 
 let theme = $state<Theme>('system');
 
@@ -49,45 +71,11 @@ onMount(() => {
 });
 </script>
 
-<div
-  class="inline-flex items-center rounded-lg border border-line bg-surface-muted p-0.5"
-  role="group"
-  aria-label="ธีมสี"
->
-  <button
-    type="button"
-    onclick={() => setTheme('light')}
-    title="โหมดสว่าง (Light)"
-    aria-label="โหมดสว่าง"
-    aria-pressed={theme === 'light'}
-    class="rounded-md p-1.5 transition-colors {theme === 'light'
-      ? 'bg-canvas text-ink shadow-xs'
-      : 'text-ink-muted hover:text-ink'}"
-  >
-    <Sun class="h-4 w-4" />
-  </button>
-  <button
-    type="button"
-    onclick={() => setTheme('system')}
-    title="ตามระบบ (System)"
-    aria-label="ตามระบบ"
-    aria-pressed={theme === 'system'}
-    class="rounded-md p-1.5 transition-colors {theme === 'system'
-      ? 'bg-canvas text-ink shadow-xs'
-      : 'text-ink-muted hover:text-ink'}"
-  >
-    <Monitor class="h-4 w-4" />
-  </button>
-  <button
-    type="button"
-    onclick={() => setTheme('dark')}
-    title="โหมดมืด (Dark)"
-    aria-label="โหมดมืด"
-    aria-pressed={theme === 'dark'}
-    class="rounded-md p-1.5 transition-colors {theme === 'dark'
-      ? 'bg-canvas text-ink shadow-xs'
-      : 'text-ink-muted hover:text-ink'}"
-  >
-    <Moon class="h-4 w-4" />
-  </button>
-</div>
+<SegmentedToggle
+  options={THEME_OPTIONS}
+  value={theme}
+  onchange={setTheme}
+  size="icon"
+  bordered
+  ariaLabel="ธีมสี"
+/>

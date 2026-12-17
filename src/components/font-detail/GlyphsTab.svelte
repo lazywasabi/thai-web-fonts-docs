@@ -1,14 +1,9 @@
 <script lang="ts">
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  Search,
-  X,
-} from '@lucide/svelte';
+import { ChevronLeft, ChevronRight, Search, X } from '@lucide/svelte';
 import { cubicOut } from 'svelte/easing';
 import { fly } from 'svelte/transition';
+import CopyButton from '../CopyButton.svelte';
+import WeightSlider from '../WeightSlider.svelte';
 
 interface Props {
   namespace: string;
@@ -56,8 +51,6 @@ let codepoints = $state<number[] | null>(null);
 let glyphSearch = $state('');
 let selectedGlyph = $state<number | null>(null);
 let previewWeight = $state(defaultWeight);
-let copiedKey = $state<string | null>(null);
-let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
 async function loadGlyphs() {
   if (codepoints !== null || glyphsLoading) return;
@@ -156,60 +149,29 @@ function formatCssEscape(cp: number): string {
   return `\\${cp.toString(16).toUpperCase().padStart(4, '0')}`;
 }
 
-async function copyValue(key: string, value: string) {
-  try {
-    await navigator.clipboard.writeText(value);
-    copiedKey = key;
-    if (copyTimer) clearTimeout(copyTimer);
-    copyTimer = setTimeout(() => {
-      copiedKey = null;
-    }, 1500);
-  } catch {
-    // ignored
-  }
-}
-
 function openGlyph(cp: number) {
   selectedGlyph = cp;
-  copiedKey = null;
 }
 
 function closeModal() {
   selectedGlyph = null;
-  copiedKey = null;
 }
 
 function goPrev() {
   if (canGoPrev) {
     selectedGlyph = visibleGlyphs[selectedIndex - 1];
-    copiedKey = null;
   }
 }
 
 function goNext() {
   if (canGoNext) {
     selectedGlyph = visibleGlyphs[selectedIndex + 1];
-    copiedKey = null;
   }
 }
 
 const hasVarWeight = $derived(Boolean(variable?.weight));
 const sortedWeights = $derived([...weights].sort((a, b) => a - b));
 const showWeightSlider = $derived(hasVarWeight || sortedWeights.length > 1);
-const staticWeightIndex = $derived.by(() => {
-  const idx = sortedWeights.indexOf(previewWeight);
-  if (idx >= 0) return idx;
-  let closest = 0;
-  let minDiff = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < sortedWeights.length; i++) {
-    const diff = Math.abs(sortedWeights[i] - previewWeight);
-    if (diff < minDiff) {
-      minDiff = diff;
-      closest = i;
-    }
-  }
-  return closest;
-});
 
 function handleKeydown(e: KeyboardEvent) {
   if (selectedGlyph === null) return;
@@ -411,50 +373,16 @@ function handleKeydown(e: KeyboardEvent) {
             <div class="flex min-w-0 flex-1 flex-col justify-between gap-3">
               <div class="space-y-3">
                 {#if showWeightSlider}
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <label
-                        for="glyph-weight-slider"
-                        class="text-xs font-medium text-ink-secondary"
-                      >
-                        น้ำหนัก
-                      </label>
-                      <span
-                        class="font-mono text-xs font-medium tabular-nums text-ink"
-                      >
-                        {previewWeight}{!hasVarWeight && weightLabels[previewWeight]
-                          ? ` (${weightLabels[previewWeight]})`
-                          : ''}
-                      </span>
-                    </div>
-                    {#if hasVarWeight && variable?.weight}
-                      <input
-                        id="glyph-weight-slider"
-                        type="range"
-                        min={variable.weight.min}
-                        max={variable.weight.max}
-                        step="1"
-                        bind:value={previewWeight}
-                        class="block h-1.5 w-full cursor-pointer accent-primary"
-                      />
-                    {:else}
-                      <input
-                        id="glyph-weight-slider"
-                        type="range"
-                        min="0"
-                        max={Math.max(0, sortedWeights.length - 1)}
-                        step="1"
-                        value={staticWeightIndex}
-                        oninput={(e) => {
-                          const idx = Number(
-                            (e.currentTarget as HTMLInputElement).value,
-                          );
-                          previewWeight = sortedWeights[idx] ?? defaultWeight;
-                        }}
-                        class="block h-1.5 w-full cursor-pointer accent-primary"
-                      />
-                    {/if}
-                  </div>
+                  <WeightSlider
+                    id="glyph-weight-slider"
+                    bind:value={previewWeight}
+                    {weights}
+                    {defaultWeight}
+                    variableWeight={variable?.weight}
+                    {weightLabels}
+                    showLabelInValue
+                    size="sm"
+                  />
                 {/if}
 
                 <div
@@ -462,65 +390,43 @@ function handleKeydown(e: KeyboardEvent) {
                 >
                   <div class="flex items-center justify-between gap-2 px-3 py-1.5">
                     <span class="text-ink-muted">Unicode</span>
-                    <button
-                      type="button"
-                      onclick={() => copyValue('unicode', hexCode)}
-                      class="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-mono text-ink transition-colors hover:bg-surface-muted"
-                    >
-                      <span>{hexCode}</span>
-                      {#if copiedKey === 'unicode'}
-                        <Check class="h-3.5 w-3.5 text-success" />
-                      {:else}
-                        <Copy class="h-3.5 w-3.5 text-ink-subtle" />
-                      {/if}
-                    </button>
+                    <CopyButton
+                      value={hexCode}
+                      label={hexCode}
+                      iconFirst={false}
+                      variant="inline"
+                    />
                   </div>
 
                   <div class="flex items-center justify-between gap-2 px-3 py-1.5">
                     <span class="text-ink-muted">HTML</span>
                     <div class="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onclick={() => copyValue('html-dec', htmlDec)}
-                        class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-ink transition-colors hover:bg-surface-muted"
-                      >
-                        <span>{htmlDec}</span>
-                        {#if copiedKey === 'html-dec'}
-                          <Check class="h-3.5 w-3.5 text-success" />
-                        {:else}
-                          <Copy class="h-3.5 w-3.5 text-ink-subtle" />
-                        {/if}
-                      </button>
+                      <CopyButton
+                        value={htmlDec}
+                        label={htmlDec}
+                        iconFirst={false}
+                        variant="inline"
+                        class="gap-1"
+                      />
                       <span class="text-ink-subtle">/</span>
-                      <button
-                        type="button"
-                        onclick={() => copyValue('html-hex', htmlHex)}
-                        class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-ink transition-colors hover:bg-surface-muted"
-                      >
-                        <span>{htmlHex}</span>
-                        {#if copiedKey === 'html-hex'}
-                          <Check class="h-3.5 w-3.5 text-success" />
-                        {:else}
-                          <Copy class="h-3.5 w-3.5 text-ink-subtle" />
-                        {/if}
-                      </button>
+                      <CopyButton
+                        value={htmlHex}
+                        label={htmlHex}
+                        iconFirst={false}
+                        variant="inline"
+                        class="gap-1"
+                      />
                     </div>
                   </div>
 
                   <div class="flex items-center justify-between gap-2 px-3 py-1.5">
                     <span class="text-ink-muted">CSS</span>
-                    <button
-                      type="button"
-                      onclick={() => copyValue('css', cssEscape)}
-                      class="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-mono text-ink transition-colors hover:bg-surface-muted"
-                    >
-                      <span>{cssEscape}</span>
-                      {#if copiedKey === 'css'}
-                        <Check class="h-3.5 w-3.5 text-success" />
-                      {:else}
-                        <Copy class="h-3.5 w-3.5 text-ink-subtle" />
-                      {/if}
-                    </button>
+                    <CopyButton
+                      value={cssEscape}
+                      label={cssEscape}
+                      iconFirst={false}
+                      variant="inline"
+                    />
                   </div>
                 </div>
               </div>

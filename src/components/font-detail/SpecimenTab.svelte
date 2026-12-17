@@ -12,6 +12,8 @@ import {
   saveStoredPreview,
 } from '../../lib/preview-texts';
 import PreviewPresetDropdown from '../PreviewPresetDropdown.svelte';
+import RangeSlider from '../RangeSlider.svelte';
+import WeightSlider from '../WeightSlider.svelte';
 
 interface Props {
   weights: number[];
@@ -187,99 +189,38 @@ onMount(() => {
         : 'lg:grid-cols-2'}"
     >
       <!-- Font Size -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <label
-            for="spec-size"
-            class="text-sm font-medium text-ink-secondary"
-          >
-            ขนาด
-          </label>
-          <span class="font-mono text-sm font-medium tabular-nums text-ink">
-            {specimenSize}px
-          </span>
-        </div>
-        <input
-          id="spec-size"
-          type="range"
-          min="12"
-          max="120"
-          step="1"
-          bind:value={specimenSize}
-          class="block h-1.5 w-full cursor-pointer accent-primary"
-        />
-      </div>
+      <RangeSlider
+        id="spec-size"
+        label="ขนาด"
+        bind:value={specimenSize}
+        displayValue={`${specimenSize}px`}
+        min={12}
+        max={120}
+      />
 
       <!-- Weight -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <label
-            for="spec-weight"
-            class="text-sm font-medium text-ink-secondary"
-          >
-            น้ำหนัก
-          </label>
-          <span
-            title={!hasVarWeight ? (weightLabels[specimenWeight] ?? String(specimenWeight)) : undefined}
-            class="font-mono text-sm font-medium tabular-nums text-ink"
-          >
-            {specimenWeight}
-          </span>
-        </div>
-        {#if hasVarWeight && variable?.weight}
-          <input
-            id="spec-weight"
-            type="range"
-            min={variable.weight.min}
-            max={variable.weight.max}
-            step="1"
-            bind:value={specimenWeight}
-            class="block h-1.5 w-full cursor-pointer accent-primary"
-          />
-        {:else}
-          <input
-            id="spec-weight"
-            type="range"
-            min="0"
-            max={Math.max(0, sortedWeights.length - 1)}
-            step="1"
-            disabled={sortedWeights.length <= 1}
-            value={staticWeightIndex}
-            onpointerdown={prefetchStaticWeights}
-            onfocus={prefetchStaticWeights}
-            oninput={(e) => {
-              const idx = Number((e.currentTarget as HTMLInputElement).value);
-              specimenWeight = sortedWeights[idx] ?? defaultWeight;
-            }}
-            class="block h-1.5 w-full cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-50"
-          />
-        {/if}
-      </div>
+      <WeightSlider
+        id="spec-weight"
+        bind:value={specimenWeight}
+        {weights}
+        {defaultWeight}
+        variableWeight={variable?.weight}
+        {weightLabels}
+        onPrefetchStatic={prefetchStaticWeights}
+      />
 
       <!-- Variable Width (if supported) -->
       {#if hasVarWidth && variable?.width}
-        <div class="space-y-2 sm:col-span-2 lg:col-span-1">
-          <div class="flex items-center justify-between gap-2">
-            <label
-              for="spec-width"
-              class="text-sm font-medium text-ink-secondary"
-            >
-              ความกว้าง
-            </label>
-            <span class="font-mono text-sm font-medium tabular-nums text-ink">
-              {specimenWidth}%
-            </span>
-          </div>
-          <input
-            id="spec-width"
-            type="range"
-            min={variable.width.min}
-            max={variable.width.max}
-            step="0.5"
-            bind:value={specimenWidth}
-            class="block h-1.5 w-full cursor-pointer accent-primary"
-          />
-        </div>
+        <RangeSlider
+          id="spec-width"
+          label="ความกว้าง"
+          bind:value={specimenWidth}
+          displayValue={`${specimenWidth}%`}
+          min={variable.width.min}
+          max={variable.width.max}
+          step={0.5}
+          class="sm:col-span-2 lg:col-span-1"
+        />
       {/if}
     </div>
 

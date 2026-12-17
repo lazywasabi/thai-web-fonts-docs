@@ -1,7 +1,9 @@
 <script lang="ts">
-import { Check, Copy, ExternalLink } from '@lucide/svelte';
+import { ExternalLink } from '@lucide/svelte';
 import type { Snippet } from 'svelte';
 import CodeBlock from '../CodeBlock.svelte';
+import CopyButton from '../CopyButton.svelte';
+import SegmentedToggle, { type ToggleOption } from '../SegmentedToggle.svelte';
 
 interface Props {
   title: string;
@@ -38,11 +40,22 @@ let {
 const hasVariable = $derived(Boolean(variable?.weight));
 const isVariableOnly = $derived(Boolean(variable?.only));
 
-let usageMode = $state<'variable' | 'static'>(
-  variable?.weight ? 'variable' : 'static',
-);
-let snippetTab = $state<'link' | 'font-face' | 'import'>('link');
-let copiedFile = $state<string | null>(null);
+type UsageMode = 'variable' | 'static';
+type SnippetTab = 'link' | 'font-face' | 'import';
+
+const SNIPPET_OPTIONS: ToggleOption<SnippetTab>[] = [
+  { value: 'link', label: '<link>' },
+  { value: 'font-face', label: '@font-face' },
+  { value: 'import', label: '@import' },
+];
+
+const USAGE_MODE_OPTIONS: ToggleOption<UsageMode>[] = [
+  { value: 'variable', label: 'Variable' },
+  { value: 'static', label: 'Static' },
+];
+
+let usageMode = $state<UsageMode>(variable?.weight ? 'variable' : 'static');
+let snippetTab = $state<SnippetTab>('link');
 
 const activeSnippetCode = $derived.by(() => {
   const cssUrl = usageMode === 'variable' ? variableCssUrl : staticCssUrl;
@@ -56,19 +69,6 @@ const activeSnippetCode = $derived.by(() => {
 });
 
 const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
-
-async function copyFileUrl(file: string) {
-  const url = `${cdnBase}/${namespace}/${file}`;
-  try {
-    await navigator.clipboard.writeText(url);
-    copiedFile = file;
-    setTimeout(() => {
-      if (copiedFile === file) copiedFile = null;
-    }, 1500);
-  } catch {
-    // ignored
-  }
-}
 </script>
 
 {#if external}
@@ -85,62 +85,20 @@ async function copyFileUrl(file: string) {
     <!-- Code Snippet Tabs -->
     <div id="usage-code" class="scroll-mt-32 space-y-3">
       <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex w-fit items-center gap-1 rounded-xl bg-surface-muted p-1">
-          <button
-            type="button"
-            onclick={() => (snippetTab = 'link')}
-            class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {snippetTab ===
-            'link'
-              ? 'bg-canvas text-ink shadow-xs'
-              : 'text-ink-muted hover:text-ink'}"
-          >
-            &lt;link&gt;
-          </button>
-          <button
-            type="button"
-            onclick={() => (snippetTab = 'font-face')}
-            class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {snippetTab ===
-            'font-face'
-              ? 'bg-canvas text-ink shadow-xs'
-              : 'text-ink-muted hover:text-ink'}"
-          >
-            @font-face
-          </button>
-          <button
-            type="button"
-            onclick={() => (snippetTab = 'import')}
-            class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {snippetTab ===
-            'import'
-              ? 'bg-canvas text-ink shadow-xs'
-              : 'text-ink-muted hover:text-ink'}"
-          >
-            @import
-          </button>
-        </div>
+        <SegmentedToggle
+          options={SNIPPET_OPTIONS}
+          bind:value={snippetTab}
+          size="xs"
+          ariaLabel="รูปแบบโค้ด"
+        />
 
         {#if hasVariable && !isVariableOnly}
-          <div class="flex w-fit items-center gap-1 rounded-xl bg-surface-muted p-1">
-            <button
-              type="button"
-              onclick={() => (usageMode = 'variable')}
-              class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {usageMode ===
-              'variable'
-                ? 'bg-canvas text-ink shadow-xs'
-                : 'text-ink-muted hover:text-ink'}"
-            >
-              Variable
-            </button>
-            <button
-              type="button"
-              onclick={() => (usageMode = 'static')}
-              class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {usageMode ===
-              'static'
-                ? 'bg-canvas text-ink shadow-xs'
-                : 'text-ink-muted hover:text-ink'}"
-            >
-              Static
-            </button>
-          </div>
+          <SegmentedToggle
+            options={USAGE_MODE_OPTIONS}
+            bind:value={usageMode}
+            size="xs"
+            ariaLabel="ประเภทฟอนต์"
+          />
         {/if}
       </div>
 
@@ -196,21 +154,15 @@ async function copyFileUrl(file: string) {
               >
                 {file}
               </a>
-              <button
-                type="button"
-                onclick={() => copyFileUrl(file)}
-                aria-label={`คัดลอก URL ของ ${file}`}
+              <CopyButton
+                value={`${cdnBase}/${namespace}/${file}`}
+                label="คัดลอก URL"
+                copiedLabel="คัดลอกแล้ว"
+                hideLabelOnMobile
+                variant="compact"
+                ariaLabel={`คัดลอก URL ของ ${file}`}
                 title="คัดลอก URL"
-                class="inline-flex shrink-0 items-center gap-1 rounded-md border border-line p-1.5 text-[11px] font-medium text-ink-muted hover:bg-surface-muted sm:px-2 sm:py-1"
-              >
-                {#if copiedFile === file}
-                  <Check class="h-3.5 w-3.5 text-success sm:h-3 sm:w-3" />
-                  <span class="hidden sm:inline">คัดลอกแล้ว</span>
-                {:else}
-                  <Copy class="h-3.5 w-3.5 sm:h-3 sm:w-3" />
-                  <span class="hidden sm:inline">คัดลอก URL</span>
-                {/if}
-              </button>
+              />
             </div>
           {/each}
         </div>

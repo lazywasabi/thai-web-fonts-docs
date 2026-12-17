@@ -12,15 +12,16 @@ import {
   X,
 } from '@lucide/svelte';
 import { onMount } from 'svelte';
-import { cubicOut } from 'svelte/easing';
-import { fly } from 'svelte/transition';
 import {
   getPreviewPresetText,
   isPresetRandomizable,
   type PreviewPresetId,
   type PreviewPresetSelection,
 } from '../../lib/preview-texts';
+import Dropdown from '../Dropdown.svelte';
 import PreviewPresetDropdown from '../PreviewPresetDropdown.svelte';
+import RangeSlider from '../RangeSlider.svelte';
+import SegmentedToggle, { type ToggleOption } from '../SegmentedToggle.svelte';
 import {
   LOOP_OPTIONS,
   type LoopStyle,
@@ -84,9 +85,6 @@ function toggleMobilePanel(target: 'filters' | 'display') {
   }
 }
 
-let typeDropdownEl = $state<HTMLDivElement | null>(null);
-let loopDropdownEl = $state<HTMLDivElement | null>(null);
-
 function toggleType(typeValue: string) {
   if (selectedTypes.includes(typeValue)) {
     selectedTypes = selectedTypes.filter((t) => t !== typeValue);
@@ -147,6 +145,36 @@ const loopButtonLabel = $derived.by(() => {
   return `รูปแบบอักษรไทย: ${foundLoop?.label ?? 'ทั้งหมด'}`;
 });
 
+const SORT_OPTIONS: ToggleOption<SortMode>[] = [
+  {
+    value: 'popular',
+    label: 'ยอดนิยม',
+    title: 'เรียงตามความนิยม (ยอดใช้งานผ่าน CDN)',
+  },
+  {
+    value: 'az',
+    label: 'A–Z',
+    title: 'เรียงตามตัวอักษร A–Z',
+  },
+];
+
+const VIEW_OPTIONS: ToggleOption<ViewMode>[] = [
+  {
+    value: 'grid',
+    label: 'ตาราง',
+    icon: LayoutGrid,
+    title: 'มุมมองแบบตาราง',
+    ariaLabel: 'มุมมองแบบตาราง',
+  },
+  {
+    value: 'list',
+    label: 'รายการ',
+    icon: List,
+    title: 'มุมมองแบบรายการ',
+    ariaLabel: 'มุมมองแบบรายการ',
+  },
+];
+
 function handleResetClick() {
   typeDropdownOpen = false;
   loopDropdownOpen = false;
@@ -154,38 +182,15 @@ function handleResetClick() {
 }
 
 onMount(() => {
-  const handlePointerDown = (e: PointerEvent) => {
-    const target = e.target as Node | null;
-    if (!target) return;
-    if (
-      typeDropdownOpen &&
-      typeDropdownEl &&
-      !typeDropdownEl.contains(target)
-    ) {
-      typeDropdownOpen = false;
-    }
-    if (
-      loopDropdownOpen &&
-      loopDropdownEl &&
-      !loopDropdownEl.contains(target)
-    ) {
-      loopDropdownOpen = false;
-    }
-  };
-
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
-      typeDropdownOpen = false;
-      loopDropdownOpen = false;
       mobilePanel = 'none';
       isSwitchingPanel = false;
     }
   };
 
-  window.addEventListener('pointerdown', handlePointerDown);
   window.addEventListener('keydown', handleKeyDown);
   return () => {
-    window.removeEventListener('pointerdown', handlePointerDown);
     window.removeEventListener('keydown', handleKeyDown);
   };
 });
@@ -343,28 +348,15 @@ onMount(() => {
         </div>
 
         <!-- Font Size Slider -->
-        <div class="space-y-1.5 pb-2 lg:col-span-3 lg:pb-0">
-          <div class="flex items-center justify-between gap-2">
-            <label
-              for="global-font-size"
-              class="text-sm font-medium text-ink-secondary"
-            >
-              ขนาด
-            </label>
-            <span class="font-mono text-sm font-medium tabular-nums text-ink">
-              {fontSize}px
-            </span>
-          </div>
-          <input
-            id="global-font-size"
-            type="range"
-            min="16"
-            max="72"
-            step="1"
-            bind:value={fontSize}
-            class="block h-1.5 w-full cursor-pointer accent-primary"
-          />
-        </div>
+        <RangeSlider
+          id="global-font-size"
+          label="ขนาด"
+          bind:value={fontSize}
+          displayValue={`${fontSize}px`}
+          min={16}
+          max={72}
+          class="pb-2 lg:col-span-3 lg:pb-0"
+        />
 
         <!-- Pin New Fonts Toggle (Mobile Display Panel) -->
         {#if hasNewFonts}
@@ -392,71 +384,25 @@ onMount(() => {
         <!-- Sort Mode Toggle (Mobile Display Panel) -->
         <div class="flex items-center justify-between gap-3 pt-1 lg:hidden">
           <span class="text-sm font-medium text-ink-secondary">เรียงลำดับ</span>
-          <div
-            class="inline-flex items-center rounded-xl border border-line bg-surface-muted p-0.5"
-            role="group"
-            aria-label="การเรียงลำดับฟอนต์"
-          >
-            <button
-              type="button"
-              onclick={() => (sortMode = 'popular')}
-              aria-pressed={sortMode === 'popular'}
-              class="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {sortMode ===
-              'popular'
-                ? 'bg-canvas text-ink shadow-xs'
-                : 'text-ink-muted hover:text-ink'}"
-            >
-              ยอดนิยม
-            </button>
-            <button
-              type="button"
-              onclick={() => (sortMode = 'az')}
-              aria-pressed={sortMode === 'az'}
-              class="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {sortMode ===
-              'az'
-                ? 'bg-canvas text-ink shadow-xs'
-                : 'text-ink-muted hover:text-ink'}"
-            >
-              A–Z
-            </button>
-          </div>
+          <SegmentedToggle
+            options={SORT_OPTIONS}
+            bind:value={sortMode}
+            size="xs"
+            bordered
+            ariaLabel="การเรียงลำดับฟอนต์"
+          />
         </div>
 
         <!-- View Mode Toggle (Mobile Display Panel) -->
         <div class="flex items-center justify-between gap-3 pt-1 lg:hidden">
           <span class="text-sm font-medium text-ink-secondary">มุมมอง</span>
-          <div
-            class="inline-flex items-center rounded-xl border border-line bg-surface-muted p-0.5"
-            role="group"
-            aria-label="รูปแบบการแสดงผล"
-          >
-            <button
-              type="button"
-              onclick={() => (viewMode = 'grid')}
-              aria-pressed={viewMode === 'grid'}
-              aria-label="มุมมองแบบตาราง"
-              class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {viewMode ===
-              'grid'
-                ? 'bg-canvas text-ink shadow-xs'
-                : 'text-ink-muted hover:text-ink'}"
-            >
-              <LayoutGrid class="h-3.5 w-3.5" />
-              <span>ตาราง</span>
-            </button>
-            <button
-              type="button"
-              onclick={() => (viewMode = 'list')}
-              aria-pressed={viewMode === 'list'}
-              aria-label="มุมมองแบบรายการ"
-              class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {viewMode ===
-              'list'
-                ? 'bg-canvas text-ink shadow-xs'
-                : 'text-ink-muted hover:text-ink'}"
-            >
-              <List class="h-3.5 w-3.5" />
-              <span>รายการ</span>
-            </button>
-          </div>
+          <SegmentedToggle
+            options={VIEW_OPTIONS}
+            bind:value={viewMode}
+            size="xs"
+            bordered
+            ariaLabel="รูปแบบการแสดงผล"
+          />
         </div>
       </div>
       </div>
@@ -486,126 +432,122 @@ onMount(() => {
       >
         <div class="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
           <!-- Dropdown 1: Font Type ("ประเภท") -->
-          <div class="relative w-full lg:w-auto" bind:this={typeDropdownEl}>
-            <button
-              type="button"
-              onclick={() => {
-                typeDropdownOpen = !typeDropdownOpen;
-                if (typeDropdownOpen) loopDropdownOpen = false;
-              }}
-              aria-haspopup="true"
-              aria-expanded={typeDropdownOpen}
-              class="flex w-full items-center justify-between gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5 {selectedTypes.length >
-              0
-                ? 'border-accent bg-accent-soft text-accent-ink'
-                : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
-            >
-              <span>{typeButtonLabel}</span>
-              <ChevronDown
-                class="h-3.5 w-3.5 shrink-0 transition-transform {typeDropdownOpen ? 'rotate-180' : ''}"
-              />
-            </button>
-
-            {#if typeDropdownOpen}
-              <div
-                role="dialog"
-                aria-label="เลือกประเภทฟอนต์"
-                in:fly={{ y: -6, duration: 150, easing: cubicOut }}
-                out:fly={{ y: -4, duration: 120, easing: cubicOut }}
-                class="absolute left-0 z-40 mt-1.5 w-full rounded-xl border border-line bg-canvas p-2 shadow-lg lg:w-56"
+          <Dropdown
+            bind:open={typeDropdownOpen}
+            onOpenChange={(next) => {
+              if (next) loopDropdownOpen = false;
+            }}
+            panelRole="dialog"
+            panelLabel="เลือกประเภทฟอนต์"
+            panelClass="w-full p-2 lg:w-56"
+            class="w-full lg:w-auto"
+          >
+            {#snippet trigger({ open, toggle })}
+              <button
+                type="button"
+                onclick={toggle}
+                aria-haspopup="true"
+                aria-expanded={open}
+                class="flex w-full items-center justify-between gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5 {selectedTypes.length >
+                0
+                  ? 'border-accent bg-accent-soft text-accent-ink'
+                  : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
               >
-                <div class="space-y-0.5">
-                  {#each TYPE_OPTIONS as opt}
-                    {@const checked = selectedTypes.includes(opt.value)}
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={checked}
-                      onclick={() => toggleType(opt.value)}
-                      class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm font-medium transition-colors {checked
-                        ? 'bg-accent-soft text-accent-ink'
-                        : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'}"
-                    >
-                      <span>{opt.label}</span>
-                      <span
-                        class="flex h-4 w-4 items-center justify-center rounded border {checked
-                          ? 'border-accent bg-accent text-white'
-                          : 'border-line-strong bg-canvas'}"
-                      >
-                        {#if checked}
-                          <Check class="h-3 w-3" />
-                        {/if}
-                      </span>
-                    </button>
-                  {/each}
-                </div>
+                <span>{typeButtonLabel}</span>
+                <ChevronDown
+                  class="h-3.5 w-3.5 shrink-0 transition-transform {open ? 'rotate-180' : ''}"
+                />
+              </button>
+            {/snippet}
 
-                {#if selectedTypes.length > 0}
-                  <div class="mt-1.5 border-t border-line-subtle pt-1.5">
-                    <button
-                      type="button"
-                      onclick={() => (selectedTypes = [])}
-                      class="w-full rounded-lg px-2.5 py-1.5 text-center text-sm font-medium text-ink-muted hover:bg-surface-muted hover:text-ink"
-                    >
-                      ล้างตัวกรองประเภท
-                    </button>
-                  </div>
-                {/if}
+            <div class="space-y-0.5">
+              {#each TYPE_OPTIONS as opt}
+                {@const checked = selectedTypes.includes(opt.value)}
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  onclick={() => toggleType(opt.value)}
+                  class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm font-medium transition-colors {checked
+                    ? 'bg-accent-soft text-accent-ink'
+                    : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'}"
+                >
+                  <span>{opt.label}</span>
+                  <span
+                    class="flex h-4 w-4 items-center justify-center rounded border {checked
+                      ? 'border-accent bg-accent text-white'
+                      : 'border-line-strong bg-canvas'}"
+                  >
+                    {#if checked}
+                      <Check class="h-3 w-3" />
+                    {/if}
+                  </span>
+                </button>
+              {/each}
+            </div>
+
+            {#if selectedTypes.length > 0}
+              <div class="mt-1.5 border-t border-line-subtle pt-1.5">
+                <button
+                  type="button"
+                  onclick={() => (selectedTypes = [])}
+                  class="w-full rounded-lg px-2.5 py-1.5 text-center text-sm font-medium text-ink-muted hover:bg-surface-muted hover:text-ink"
+                >
+                  ล้างตัวกรองประเภท
+                </button>
               </div>
             {/if}
-          </div>
+          </Dropdown>
 
           <!-- Dropdown 2: Thai Loop Style ("รูปแบบอักษรไทย") -->
-          <div class="relative w-full lg:w-auto" bind:this={loopDropdownEl}>
-            <button
-              type="button"
-              onclick={() => {
-                loopDropdownOpen = !loopDropdownOpen;
-                if (loopDropdownOpen) typeDropdownOpen = false;
-              }}
-              aria-haspopup="true"
-              aria-expanded={loopDropdownOpen}
-              class="flex w-full items-center justify-between gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5 {selectedLoop !==
-              'all'
-                ? 'border-accent bg-accent-soft text-accent-ink'
-                : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
-            >
-              <span>{loopButtonLabel}</span>
-              <ChevronDown
-                class="h-3.5 w-3.5 shrink-0 transition-transform {loopDropdownOpen ? 'rotate-180' : ''}"
-              />
-            </button>
-
-            {#if loopDropdownOpen}
-              <div
-                role="dialog"
-                aria-label="เลือกรูปแบบอักษรไทย"
-                in:fly={{ y: -6, duration: 150, easing: cubicOut }}
-                out:fly={{ y: -4, duration: 120, easing: cubicOut }}
-                class="absolute left-0 z-40 mt-1.5 w-full rounded-xl border border-line bg-canvas p-2 shadow-lg lg:w-52"
+          <Dropdown
+            bind:open={loopDropdownOpen}
+            onOpenChange={(next) => {
+              if (next) typeDropdownOpen = false;
+            }}
+            panelRole="dialog"
+            panelLabel="เลือกรูปแบบอักษรไทย"
+            panelClass="w-full p-2 lg:w-52"
+            class="w-full lg:w-auto"
+          >
+            {#snippet trigger({ open, toggle })}
+              <button
+                type="button"
+                onclick={toggle}
+                aria-haspopup="true"
+                aria-expanded={open}
+                class="flex w-full items-center justify-between gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5 {selectedLoop !==
+                'all'
+                  ? 'border-accent bg-accent-soft text-accent-ink'
+                  : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
               >
-                <div class="space-y-0.5">
-                  {#each LOOP_OPTIONS as opt}
-                    {@const active = selectedLoop === opt.value}
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onclick={() => selectLoop(opt.value)}
-                      class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm font-medium transition-colors {active
-                        ? 'bg-accent-soft text-accent-ink'
-                        : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'}"
-                    >
-                      <span>{opt.label}</span>
-                      {#if active}
-                        <Check class="h-3.5 w-3.5" />
-                      {/if}
-                    </button>
-                  {/each}
-                </div>
-              </div>
-            {/if}
-          </div>
+                <span>{loopButtonLabel}</span>
+                <ChevronDown
+                  class="h-3.5 w-3.5 shrink-0 transition-transform {open ? 'rotate-180' : ''}"
+                />
+              </button>
+            {/snippet}
+
+            <div class="space-y-0.5">
+              {#each LOOP_OPTIONS as opt}
+                {@const active = selectedLoop === opt.value}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onclick={() => selectLoop(opt.value)}
+                  class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm font-medium transition-colors {active
+                    ? 'bg-accent-soft text-accent-ink'
+                    : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'}"
+                >
+                  <span>{opt.label}</span>
+                  {#if active}
+                    <Check class="h-3.5 w-3.5" />
+                  {/if}
+                </button>
+              {/each}
+            </div>
+          </Dropdown>
 
           <!-- Variable Fonts Toggle -->
           <button
@@ -663,71 +605,25 @@ onMount(() => {
           {/if}
 
           <!-- Desktop Sort Mode Toggle -->
-          <div
-            class="hidden items-center rounded-xl border border-line bg-surface-muted p-0.5 lg:inline-flex"
-            role="group"
-            aria-label="การเรียงลำดับฟอนต์"
-          >
-            <button
-              type="button"
-              onclick={() => (sortMode = 'popular')}
-              aria-pressed={sortMode === 'popular'}
-              title="เรียงตามความนิยม (ยอดใช้งานผ่าน CDN)"
-              class="inline-flex items-center rounded-lg px-2.5 py-1 text-sm font-medium transition-colors {sortMode ===
-              'popular'
-                ? 'bg-canvas text-ink shadow-xs'
-                : 'text-ink-muted hover:text-ink'}"
-            >
-              ยอดนิยม
-            </button>
-            <button
-              type="button"
-              onclick={() => (sortMode = 'az')}
-              aria-pressed={sortMode === 'az'}
-              title="เรียงตามตัวอักษร A–Z"
-              class="inline-flex items-center rounded-lg px-2.5 py-1 text-sm font-medium transition-colors {sortMode ===
-              'az'
-                ? 'bg-canvas text-ink shadow-xs'
-                : 'text-ink-muted hover:text-ink'}"
-            >
-              A–Z
-            </button>
+          <div class="hidden lg:inline-flex">
+            <SegmentedToggle
+              options={SORT_OPTIONS}
+              bind:value={sortMode}
+              size="sm"
+              bordered
+              ariaLabel="การเรียงลำดับฟอนต์"
+            />
           </div>
 
           <!-- Desktop View Mode Toggle -->
-          <div
-            class="hidden items-center rounded-xl border border-line bg-surface-muted p-0.5 lg:inline-flex"
-            role="group"
-            aria-label="รูปแบบการแสดงผล"
-          >
-            <button
-              type="button"
-              onclick={() => (viewMode = 'grid')}
-              aria-pressed={viewMode === 'grid'}
-              title="มุมมองแบบตาราง"
-              aria-label="มุมมองแบบตาราง"
-              class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-medium transition-colors {viewMode ===
-              'grid'
-                ? 'bg-canvas text-ink shadow-xs'
-                : 'text-ink-muted hover:text-ink'}"
-            >
-              <LayoutGrid class="h-3.5 w-3.5" />
-              <span>ตาราง</span>
-            </button>
-            <button
-              type="button"
-              onclick={() => (viewMode = 'list')}
-              aria-pressed={viewMode === 'list'}
-              title="มุมมองแบบรายการ"
-              aria-label="มุมมองแบบรายการ"
-              class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-medium transition-colors {viewMode ===
-              'list'
-                ? 'bg-canvas text-ink shadow-xs'
-                : 'text-ink-muted hover:text-ink'}"
-            >
-              <List class="h-3.5 w-3.5" />
-              <span>รายการ</span>
-            </button>
+          <div class="hidden lg:inline-flex">
+            <SegmentedToggle
+              options={VIEW_OPTIONS}
+              bind:value={viewMode}
+              size="sm"
+              bordered
+              ariaLabel="รูปแบบการแสดงผล"
+            />
           </div>
         </div>
       </div>

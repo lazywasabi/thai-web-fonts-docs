@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Check, Copy } from '@lucide/svelte';
+import CopyButton from './CopyButton.svelte';
 
 interface Props {
   code: string;
@@ -13,7 +13,6 @@ interface Token {
 }
 
 let { code, label = 'คัดลอกโค้ด', lang = 'auto' }: Props = $props();
-let copied = $state(false);
 
 function tokenizeHtml(input: string): Token[] {
   const tokens: Token[] = [];
@@ -120,37 +119,18 @@ const resolvedLang = $derived(
 const tokens = $derived(
   resolvedLang === 'html' ? tokenizeHtml(code) : tokenizeCss(code),
 );
-
-async function copyCode() {
-  try {
-    await navigator.clipboard.writeText(code);
-    copied = true;
-    setTimeout(() => {
-      copied = false;
-    }, 1800);
-  } catch {
-    // Fallback ignored
-  }
-}
 </script>
 
 <div class="overflow-hidden rounded-xl border border-line bg-surface text-[#24292e] dark:bg-[#24292e] dark:text-[#e1e4e8]">
   <div class="flex items-center justify-between border-b border-line bg-surface-subtle px-3 py-1.5 dark:border-white/10 dark:bg-black/20">
     <span class="font-mono text-xs text-ink-muted dark:text-zinc-400">{resolvedLang}</span>
-    <button
-      type="button"
-      onclick={copyCode}
-      aria-label={label}
-      class="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-white/15 dark:bg-white/10 dark:text-zinc-100 dark:hover:bg-white/20"
-    >
-      {#if copied}
-        <Check class="h-3.5 w-3.5 text-success" />
-        <span class="text-success">คัดลอกแล้ว</span>
-      {:else}
-        <Copy class="h-3.5 w-3.5" />
-        <span>คัดลอก</span>
-      {/if}
-    </button>
+    <CopyButton
+      value={code}
+      label="คัดลอก"
+      copiedLabel="คัดลอกแล้ว"
+      ariaLabel={label}
+      duration={1800}
+    />
   </div>
   <pre class="overflow-x-auto p-4 text-sm leading-relaxed"><code>{#each tokens as token}{#if token.cls}<span class={token.cls}>{token.text}</span>{:else}{token.text}{/if}{/each}</code></pre>
 </div>
