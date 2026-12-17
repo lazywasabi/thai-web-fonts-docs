@@ -1,6 +1,8 @@
 <script lang="ts">
 import { Check, ChevronDown, Type } from '@lucide/svelte';
 import { onMount } from 'svelte';
+import { cubicOut } from 'svelte/easing';
+import { fly } from 'svelte/transition';
 import {
   PREVIEW_PRESETS,
   type PreviewPresetId,
@@ -83,7 +85,11 @@ onMount(() => {
     <div
       role="listbox"
       aria-label="ชุดข้อความตัวอย่าง"
-      class="absolute {align === 'right' ? 'right-0' : 'left-0'} z-40 mt-1.5 w-48 rounded-xl border border-line bg-canvas p-1.5 shadow-lg"
+      in:fly={{ y: -6, duration: 150, easing: cubicOut }}
+      out:fly={{ y: -4, duration: 120, easing: cubicOut }}
+      class="absolute {align === 'right'
+        ? 'left-0 sm:left-auto sm:right-0'
+        : 'left-0'} z-40 mt-1.5 w-48 rounded-xl border border-line bg-canvas p-1.5 shadow-lg"
     >
       <div class="space-y-0.5">
         {#each PREVIEW_PRESETS as preset}

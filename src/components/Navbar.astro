@@ -8,7 +8,7 @@ const isDocs = pathname.startsWith('/docs');
 ---
 
 <header class="sticky top-0 z-40">
-  <div class="border-b border-line/80 bg-canvas/85 backdrop-blur-md">
+  <div class="relative z-10 border-b border-line/80 bg-canvas/85 backdrop-blur-md">
     <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 md:h-16 lg:px-8">
     <div class="flex items-center gap-6">
       <a
@@ -78,10 +78,10 @@ const isDocs = pathname.startsWith('/docs');
         aria-label="เปิดเมนู"
         aria-expanded="false"
         aria-controls="mobile-menu"
-        class="inline-flex items-center justify-center rounded-lg p-2 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink md:hidden"
+        class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink md:hidden"
       >
-        <Menu class="h-5 w-5" data-menu-open />
-        <X class="hidden h-5 w-5" data-menu-close />
+        <Menu class="h-5 w-5 transition-[opacity,transform] duration-200 ease-out" data-menu-open />
+        <X class="pointer-events-none absolute h-5 w-5 -rotate-90 scale-75 opacity-0 transition-[opacity,transform] duration-200 ease-out" data-menu-close />
       </button>
     </div>
   </div>
@@ -90,7 +90,9 @@ const isDocs = pathname.startsWith('/docs');
   <!-- Mobile Drawer -->
   <div
     id="mobile-menu"
-    class="absolute inset-x-0 top-full z-50 hidden border-b border-line/80 bg-canvas/85 px-4 py-3 shadow-lg backdrop-blur-md md:hidden"
+    inert
+    aria-hidden="true"
+    class="pointer-events-none invisible absolute inset-x-0 top-full z-0 -translate-y-1.5 border-b border-line/80 bg-canvas px-4 py-3 opacity-0 shadow-lg transition-[opacity,transform,visibility] duration-150 ease-out md:hidden"
   >
     <nav class="flex flex-col gap-1" aria-label="เมนูมือถือ">
       <a
@@ -153,9 +155,34 @@ const isDocs = pathname.startsWith('/docs');
 
   function setMenuOpen(open: boolean) {
     btn?.setAttribute('aria-expanded', String(open));
-    menu?.classList.toggle('hidden', !open);
-    openIcon?.classList.toggle('hidden', open);
-    closeIcon?.classList.toggle('hidden', !open);
+    btn?.setAttribute('aria-label', open ? 'ปิดเมนู' : 'เปิดเมนู');
+
+    if (menu) {
+      menu.inert = !open;
+      menu.setAttribute('aria-hidden', String(!open));
+      menu.classList.toggle('pointer-events-none', !open);
+      menu.classList.toggle('pointer-events-auto', open);
+      menu.classList.toggle('invisible', !open);
+      menu.classList.toggle('visible', open);
+      menu.classList.toggle('-translate-y-1.5', !open);
+      menu.classList.toggle('translate-y-0', open);
+      menu.classList.toggle('opacity-0', !open);
+      menu.classList.toggle('opacity-100', open);
+    }
+
+    if (openIcon) {
+      openIcon.classList.toggle('opacity-0', open);
+      openIcon.classList.toggle('scale-75', open);
+      openIcon.classList.toggle('rotate-90', open);
+      openIcon.classList.toggle('pointer-events-none', open);
+    }
+
+    if (closeIcon) {
+      closeIcon.classList.toggle('opacity-0', !open);
+      closeIcon.classList.toggle('scale-75', !open);
+      closeIcon.classList.toggle('-rotate-90', !open);
+      closeIcon.classList.toggle('pointer-events-none', !open);
+    }
   }
 
   btn?.addEventListener('click', (e) => {

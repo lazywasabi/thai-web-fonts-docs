@@ -7,6 +7,8 @@ import {
   Search,
   X,
 } from '@lucide/svelte';
+import { cubicOut } from 'svelte/easing';
+import { fly } from 'svelte/transition';
 
 interface Props {
   namespace: string;
@@ -316,6 +318,8 @@ function handleKeydown(e: KeyboardEvent) {
       <div
         role="region"
         aria-label="รายละเอียดอักขระ"
+        in:fly={{ y: 24, duration: 200, easing: cubicOut }}
+        out:fly={{ y: 16, duration: 150, easing: cubicOut }}
         class="pointer-events-none fixed inset-x-0 bottom-0 z-40 sm:px-6 sm:pb-4"
       >
         <div

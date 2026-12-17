@@ -12,6 +12,8 @@ import {
   X,
 } from '@lucide/svelte';
 import { onMount } from 'svelte';
+import { cubicOut } from 'svelte/easing';
+import { fly } from 'svelte/transition';
 import {
   getPreviewPresetText,
   isPresetRandomizable,
@@ -70,6 +72,17 @@ let {
 let typeDropdownOpen = $state(false);
 let loopDropdownOpen = $state(false);
 let mobilePanel = $state<'none' | 'filters' | 'display'>('none');
+let isSwitchingPanel = $state(false);
+
+function toggleMobilePanel(target: 'filters' | 'display') {
+  if (mobilePanel === target) {
+    isSwitchingPanel = false;
+    mobilePanel = 'none';
+  } else {
+    isSwitchingPanel = mobilePanel !== 'none';
+    mobilePanel = target;
+  }
+}
 
 let typeDropdownEl = $state<HTMLDivElement | null>(null);
 let loopDropdownEl = $state<HTMLDivElement | null>(null);
@@ -165,6 +178,7 @@ onMount(() => {
       typeDropdownOpen = false;
       loopDropdownOpen = false;
       mobilePanel = 'none';
+      isSwitchingPanel = false;
     }
   };
 
@@ -211,8 +225,7 @@ onMount(() => {
 
       <button
         type="button"
-        onclick={() =>
-          (mobilePanel = mobilePanel === 'filters' ? 'none' : 'filters')}
+        onclick={() => toggleMobilePanel('filters')}
         aria-expanded={mobilePanel === 'filters'}
         class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors {mobilePanel ===
           'filters' || activeFilterCount > 0
@@ -232,8 +245,7 @@ onMount(() => {
 
       <button
         type="button"
-        onclick={() =>
-          (mobilePanel = mobilePanel === 'display' ? 'none' : 'display')}
+        onclick={() => toggleMobilePanel('display')}
         aria-expanded={mobilePanel === 'display'}
         aria-label="การแสดงผล"
         title="การแสดงผล"
@@ -248,10 +260,17 @@ onMount(() => {
 
     <!-- Display Panel on Mobile, Row 1 on Desktop (lg+) -->
     <div
-      class="{mobilePanel === 'display'
-        ? 'mt-3 block border-t border-line-subtle pt-3'
-        : 'hidden'} lg:mt-0 lg:block lg:border-t-0 lg:pt-0"
+      class="grid ease-out {isSwitchingPanel
+        ? mobilePanel === 'display'
+          ? 'transition-opacity duration-150'
+          : 'transition-none'
+        : 'transition-[grid-template-rows,opacity] duration-150'} {mobilePanel ===
+      'display'
+        ? 'grid-rows-[1fr] opacity-100'
+        : 'pointer-events-none grid-rows-[0fr] opacity-0'} lg:pointer-events-auto lg:block lg:opacity-100"
     >
+      <div class="min-h-0 overflow-hidden lg:overflow-visible">
+        <div class="mt-3 border-t border-line-subtle pt-3 lg:mt-0 lg:border-t-0 lg:pt-0">
       <!-- Row 1: Search (desktop), Preview Text, Font Size, View Mode (mobile) -->
       <div class="grid gap-3 lg:grid-cols-12 lg:items-center">
         <!-- Search (Desktop) -->
@@ -440,14 +459,27 @@ onMount(() => {
           </div>
         </div>
       </div>
+      </div>
+      </div>
     </div>
 
     <!-- Filter Panel on Mobile, Row 2 on Desktop (lg+) -->
     <div
-      class="{mobilePanel === 'filters'
-        ? 'mt-3 block border-t border-line-subtle pt-3'
-        : 'hidden'} lg:mt-3 lg:block lg:border-t-0 lg:pt-0"
+      class="grid ease-out {isSwitchingPanel
+        ? mobilePanel === 'filters'
+          ? 'transition-opacity duration-150'
+          : 'transition-none'
+        : 'transition-[grid-template-rows,opacity] duration-150'} {mobilePanel ===
+      'filters'
+        ? 'grid-rows-[1fr] opacity-100'
+        : 'pointer-events-none grid-rows-[0fr] opacity-0'} lg:pointer-events-auto lg:mt-3 lg:block lg:opacity-100"
     >
+      <div
+        class="min-h-0 {typeDropdownOpen || loopDropdownOpen
+          ? 'overflow-visible'
+          : 'overflow-hidden lg:overflow-visible'}"
+      >
+        <div class="mt-3 border-t border-line-subtle pt-3 lg:mt-0 lg:border-t-0 lg:pt-0">
       <!-- Row 2: Type Dropdown, Thai Loop Style Dropdown, Variable Toggle, Count, View Toggle -->
       <div
         class="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between"
@@ -478,6 +510,8 @@ onMount(() => {
               <div
                 role="dialog"
                 aria-label="เลือกประเภทฟอนต์"
+                in:fly={{ y: -6, duration: 150, easing: cubicOut }}
+                out:fly={{ y: -4, duration: 120, easing: cubicOut }}
                 class="absolute left-0 z-40 mt-1.5 w-full rounded-xl border border-line bg-canvas p-2 shadow-lg lg:w-56"
               >
                 <div class="space-y-0.5">
@@ -546,6 +580,8 @@ onMount(() => {
               <div
                 role="dialog"
                 aria-label="เลือกรูปแบบอักษรไทย"
+                in:fly={{ y: -6, duration: 150, easing: cubicOut }}
+                out:fly={{ y: -4, duration: 120, easing: cubicOut }}
                 class="absolute left-0 z-40 mt-1.5 w-full rounded-xl border border-line bg-canvas p-2 shadow-lg lg:w-52"
               >
                 <div class="space-y-0.5">
@@ -694,6 +730,8 @@ onMount(() => {
             </button>
           </div>
         </div>
+      </div>
+      </div>
       </div>
     </div>
   </div>
