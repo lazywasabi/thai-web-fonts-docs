@@ -256,15 +256,19 @@ const fontJsonLd = [
       </div>
 
       <!-- Action Buttons -->
-      <div class="grid shrink-0 grid-cols-2 gap-3 md:flex md:flex-col md:gap-2.5">
-        <button
-          type="button"
-          data-open-usage
-          class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-center text-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover sm:px-5 sm:text-base"
-        >
-          <Code2 class="h-5 w-5 shrink-0" />
-          <span>รับโค้ดสำหรับเว็บ</span>
-        </button>
+      <div
+        class={`grid shrink-0 gap-3 md:flex md:flex-col md:gap-2.5 ${f.external ? 'grid-cols-1' : 'grid-cols-2'}`}
+      >
+        {!f.external && (
+          <button
+            type="button"
+            data-open-usage
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-center text-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover sm:px-5 sm:text-base"
+          >
+            <Code2 class="h-5 w-5 shrink-0" />
+            <span>รับโค้ดสำหรับเว็บ</span>
+          </button>
+        )}
 
         {f.external || f.download ? (
           <a

@@ -74,9 +74,9 @@ const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
 {#if external}
   <div id="usage-code" class="scroll-mt-32 space-y-6">
     <div
-      class="rounded-2xl border border-warning-line bg-warning-soft/70 p-5 text-sm text-warning-ink"
+      class="rounded-2xl border border-warning-line bg-warning-soft/70 p-5 text-base text-warning-ink"
     >
-      ฟอนต์นี้ไม่มีลิงก์ CDN เนื่องจากข้อจำกัดของสัญญาอนุญาต กรุณาดาวน์โหลดไฟล์ฟอนต์โดยตรงจากปุ่มดาวน์โหลดด้านบน
+      ฟอนต์นี้ไม่มีลิงก์ CDN เนื่องจากข้อจำกัดของสัญญาอนุญาต หากต้องการใช้งาน กรุณาดาวน์โหลดไฟล์ฟอนต์จากผู้พัฒนาโดยตรงจากปุ่มดาวน์โหลดด้านบน
     </div>
     {@render usageExtra?.()}
   </div>
