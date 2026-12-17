@@ -1,4 +1,13 @@
 ---
+import { getCollection } from 'astro:content';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  List,
+  PanelLeft,
+  X,
+} from '@lucide/astro';
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 
@@ -11,12 +20,20 @@ interface Props {
 
 const { title, description, headings = [], currentSlug } = Astro.props;
 
-const docNav = [
-  { slug: 'getting-started', title: 'เริ่มต้นใช้งาน' },
-  { slug: 'versioning', title: 'การกำหนดเลขเวอร์ชัน' },
-  { slug: 'ai-agent', title: 'การใช้งานร่วมกับ AI Agent' },
-  { slug: 'changelog', title: 'บันทึกการเปลี่ยนแปลง' },
-];
+const allDocs = await getCollection('docs');
+const docNav = allDocs
+  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999))
+  .map((entry) => ({
+    slug: entry.id,
+    title: entry.data.title,
+  }));
+
+const currentIndex = docNav.findIndex((item) => item.slug === currentSlug);
+const prevDoc = currentIndex > 0 ? docNav[currentIndex - 1] : null;
+const nextDoc =
+  currentIndex >= 0 && currentIndex < docNav.length - 1
+    ? docNav[currentIndex + 1]
+    : null;
 
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const docsJsonLd = {
@@ -45,10 +62,129 @@ const docsJsonLd = {
   markdownAlternate={`/docs/${currentSlug}.md`}
   jsonLd={docsJsonLd}
 >
-  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+  <!-- Mobile / Tablet Sticky Docs Sub-bar (< lg) -->
+  <div class="sticky top-14 z-30 md:top-16 lg:hidden">
+    <div class="relative z-10 border-b border-line/80 bg-canvas/85 backdrop-blur-md">
+      <div class="mx-auto flex h-11 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
+        <button
+          id="docs-nav-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="docs-mobile-drawer"
+          aria-label="เปิดเมนูเอกสาร"
+          class="inline-flex min-w-0 items-center gap-2 rounded-lg py-1 pr-2 text-sm font-medium text-ink transition-colors hover:text-accent"
+        >
+          <PanelLeft class="h-4 w-4 shrink-0 text-ink-muted" />
+          <span class="translate-y-px truncate">{title}</span>
+        </button>
+
+        {tocHeadings.length > 0 && (
+          <button
+            id="docs-toc-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="docs-mobile-toc"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+          >
+            <List class="h-3.5 w-3.5 text-ink-muted" />
+            <span class="translate-y-px">สารบัญ</span>
+            <ChevronDown
+              class="h-3.5 w-3.5 text-ink-muted transition-transform duration-150"
+              data-toc-chevron
+            />
+          </button>
+        )}
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet TOC Dropdown -->
+    {tocHeadings.length > 0 && (
+      <div
+        id="docs-mobile-toc"
+        inert
+        aria-hidden="true"
+        class="pointer-events-none invisible absolute inset-x-0 top-full z-0 max-h-[60vh] -translate-y-1.5 overflow-y-auto border-b border-line/80 bg-canvas/85 px-4 py-3 opacity-0 shadow-lg backdrop-blur-md transition-[opacity,translate,visibility] duration-150 ease-out sm:px-6"
+      >
+        <div class="mx-auto max-w-7xl">
+          <div class="mb-2 text-xs font-semibold tracking-wider text-ink-muted uppercase">
+            เนื้อหาในหน้านี้
+          </div>
+          <ul class="space-y-1 text-sm">
+            {tocHeadings.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  data-toc-link={h.slug}
+                  class:list={[
+                    'block rounded-lg py-1.5 pr-3 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink data-[active=true]:font-semibold data-[active=true]:text-accent',
+                    h.depth === 3 ? 'pl-6 text-[13px]' : 'pl-3 font-medium',
+                  ]}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    )}
+  </div>
+
+  <!-- Mobile / Tablet Docs Navigation Drawer (< lg) -->
+  <div
+    id="docs-mobile-drawer"
+    inert
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="เมนูเอกสาร"
+    class="pointer-events-none invisible fixed inset-0 z-50 lg:hidden"
+  >
+    <div
+      id="docs-drawer-backdrop"
+      class="absolute inset-0 bg-black/40 opacity-0 backdrop-blur-[2px] transition-opacity duration-200 ease-out"
+    ></div>
+    <div
+      id="docs-drawer-panel"
+      class="relative flex h-full w-72 max-w-[85vw] -translate-x-full flex-col border-r border-line bg-canvas shadow-2xl transition-transform duration-200 ease-out"
+    >
+      <div class="flex h-14 items-center justify-between border-b border-line px-4">
+        <span class="text-sm font-semibold text-ink">คู่มือการใช้งาน</span>
+        <button
+          id="docs-drawer-close"
+          type="button"
+          aria-label="ปิดเมนูเอกสาร"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+        >
+          <X class="h-4 w-4" />
+        </button>
+      </div>
+      <nav aria-label="เอกสารประกอบ" class="flex-1 space-y-1 overflow-y-auto p-3">
+        {docNav.map((item) => {
+          const active = currentSlug === item.slug;
+          return (
+            <a
+              href={`/docs/${item.slug}/`}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                active
+                  ? 'bg-primary text-on-primary'
+                  : 'text-ink-secondary hover:bg-surface-emphasis/60',
+              ]}
+            >
+              {item.title}
+            </a>
+          );
+        })}
+      </nav>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-      <!-- Left Sidebar -->
-      <aside class="lg:col-span-3">
+      <!-- Left Sidebar (Desktop >= lg) -->
+      <aside class="hidden lg:col-span-3 lg:block">
         <nav
           aria-label="เอกสารประกอบ"
           class="sticky top-24 space-y-1 rounded-2xl border border-line bg-surface-subtle/70 p-3"
@@ -58,6 +194,7 @@ const docsJsonLd = {
             return (
               <a
                 href={`/docs/${item.slug}/`}
+                aria-current={active ? 'page' : undefined}
                 class:list={[
                   'block rounded-xl px-3 py-2 text-sm font-medium transition-colors',
                   active
@@ -77,15 +214,81 @@ const docsJsonLd = {
         <h1 class="mb-6 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {title}
         </h1>
+
+        <!-- Tablet / Small Laptop Inline TOC (lg..xl) -->
+        {tocHeadings.length > 0 && (
+          <details class="group mb-6 hidden rounded-xl border border-line bg-surface-subtle/70 lg:block xl:hidden">
+            <summary class="flex items-center justify-between px-4 py-2.5 text-sm font-medium text-ink select-none">
+              <span class="inline-flex items-center gap-2">
+                <List class="h-4 w-4 text-ink-muted" />
+                สารบัญในหน้านี้
+              </span>
+              <ChevronDown class="h-4 w-4 text-ink-muted transition-transform duration-150 group-open:rotate-180" />
+            </summary>
+            <ul class="space-y-1 border-t border-line px-4 py-3 text-sm">
+              {tocHeadings.map((h) => (
+                <li class={h.depth === 3 ? 'pl-4' : ''}>
+                  <a
+                    href={`#${h.slug}`}
+                    data-toc-link={h.slug}
+                    class="block py-1 text-ink-muted transition-colors hover:text-ink data-[active=true]:font-semibold data-[active=true]:text-accent"
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
         <div
           id="docs-prose"
-          class="prose prose-zinc max-w-none prose-headings:scroll-mt-24 prose-a:text-accent prose-a:[overflow-wrap:anywhere] prose-code:before:content-none prose-code:after:content-none [&_:not(pre)>code]:[overflow-wrap:anywhere] dark:prose-invert"
+          class="prose prose-zinc max-w-none prose-headings:scroll-mt-28 lg:prose-headings:scroll-mt-24 prose-a:text-accent prose-a:[overflow-wrap:anywhere] prose-code:before:content-none prose-code:after:content-none [&_:not(pre)>code]:[overflow-wrap:anywhere] dark:prose-invert"
         >
           <slot />
         </div>
+
+        {(prevDoc || nextDoc) && (
+          <nav
+            aria-label="เปลี่ยนหน้าเอกสาร"
+            class="mt-12 grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-2"
+          >
+            {prevDoc && (
+              <a
+                href={`/docs/${prevDoc.slug}/`}
+                class="group flex flex-col gap-1 py-1"
+              >
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+                  <ArrowLeft class="h-3.5 w-3.5" />
+                  ก่อนหน้า
+                </span>
+                <span class="text-sm font-semibold text-ink transition-colors group-hover:text-accent">
+                  {prevDoc.title}
+                </span>
+              </a>
+            )}
+            {nextDoc && (
+              <a
+                href={`/docs/${nextDoc.slug}/`}
+                class:list={[
+                  'group flex flex-col items-end gap-1 py-1 text-right',
+                  !prevDoc && 'sm:col-start-2',
+                ]}
+              >
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+                  ถัดไป
+                  <ArrowRight class="h-3.5 w-3.5" />
+                </span>
+                <span class="text-sm font-semibold text-ink transition-colors group-hover:text-accent">
+                  {nextDoc.title}
+                </span>
+              </a>
+            )}
+          </nav>
+        )}
       </article>
 
-      <!-- Desktop TOC -->
+      <!-- Desktop TOC (xl+) -->
       {tocHeadings.length > 0 && (
         <aside class="hidden xl:col-span-2 xl:block">
           <div class="sticky top-24 space-y-2.5 border-l border-line pl-4">
@@ -97,7 +300,8 @@ const docsJsonLd = {
                 <li class={h.depth === 3 ? 'pl-3' : ''}>
                   <a
                     href={`#${h.slug}`}
-                    class="block text-ink-muted transition-colors hover:text-ink"
+                    data-toc-link={h.slug}
+                    class="block text-ink-muted transition-colors hover:text-ink data-[active=true]:font-semibold data-[active=true]:text-accent"
                   >
                     {h.text}
                   </a>
@@ -111,7 +315,151 @@ const docsJsonLd = {
   </div>
 
   <script>
+    // Mobile Docs Navigation Drawer
+    const navBtn = document.getElementById('docs-nav-btn');
+    const drawer = document.getElementById('docs-mobile-drawer');
+    const drawerBackdrop = document.getElementById('docs-drawer-backdrop');
+    const drawerPanel = document.getElementById('docs-drawer-panel');
+    const drawerCloseBtn = document.getElementById('docs-drawer-close');
+
+    // Mobile Docs TOC Dropdown
+    const tocBtn = document.getElementById('docs-toc-btn');
+    const tocMenu = document.getElementById('docs-mobile-toc');
+    const tocChevron = tocBtn?.querySelector('[data-toc-chevron]');
+
+    function setTocOpen(open: boolean) {
+      if (!tocBtn || !tocMenu) return;
+      tocBtn.setAttribute('aria-expanded', String(open));
+      tocMenu.inert = !open;
+      tocMenu.setAttribute('aria-hidden', String(!open));
+      tocMenu.classList.toggle('pointer-events-none', !open);
+      tocMenu.classList.toggle('pointer-events-auto', open);
+      tocMenu.classList.toggle('invisible', !open);
+      tocMenu.classList.toggle('visible', open);
+      tocMenu.classList.toggle('-translate-y-1.5', !open);
+      tocMenu.classList.toggle('translate-y-0', open);
+      tocMenu.classList.toggle('opacity-0', !open);
+      tocMenu.classList.toggle('opacity-100', open);
+      tocChevron?.classList.toggle('rotate-180', open);
+    }
+
+    let drawerCloseTimer: number | undefined;
+
+    function setDrawerOpen(open: boolean) {
+      if (!navBtn || !drawer) return;
+      window.clearTimeout(drawerCloseTimer);
+      if (open) setTocOpen(false);
+      navBtn.setAttribute('aria-expanded', String(open));
+      drawer.inert = !open;
+      drawer.setAttribute('aria-hidden', String(!open));
+      drawer.classList.toggle('pointer-events-none', !open);
+      drawer.classList.toggle('pointer-events-auto', open);
+
+      if (open) {
+        drawer.classList.remove('invisible');
+        drawer.classList.add('visible');
+        document.body.style.overflow = 'hidden';
+        requestAnimationFrame(() => {
+          drawerBackdrop?.classList.remove('opacity-0');
+          drawerBackdrop?.classList.add('opacity-100');
+          drawerPanel?.classList.remove('-translate-x-full');
+          drawerPanel?.classList.add('translate-x-0');
+        });
+      } else {
+        drawerBackdrop?.classList.remove('opacity-100');
+        drawerBackdrop?.classList.add('opacity-0');
+        drawerPanel?.classList.remove('translate-x-0');
+        drawerPanel?.classList.add('-translate-x-full');
+        document.body.style.overflow = '';
+        drawerCloseTimer = window.setTimeout(() => {
+          drawer.classList.remove('visible');
+          drawer.classList.add('invisible');
+        }, 200);
+      }
+    }
+
+    navBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const expanded = navBtn.getAttribute('aria-expanded') === 'true';
+      setDrawerOpen(!expanded);
+    });
+
+    drawerCloseBtn?.addEventListener('click', () => setDrawerOpen(false));
+    drawerBackdrop?.addEventListener('click', () => setDrawerOpen(false));
+
+    tocBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const expanded = tocBtn.getAttribute('aria-expanded') === 'true';
+      if (!expanded) setDrawerOpen(false);
+      setTocOpen(!expanded);
+    });
+
+    tocMenu?.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        setTocOpen(false);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (
+        tocBtn?.getAttribute('aria-expanded') === 'true' &&
+        tocMenu &&
+        !tocMenu.contains(e.target as Node)
+      ) {
+        setTocOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (navBtn?.getAttribute('aria-expanded') === 'true') {
+          setDrawerOpen(false);
+          navBtn.focus();
+        }
+        if (tocBtn?.getAttribute('aria-expanded') === 'true') {
+          setTocOpen(false);
+          tocBtn.focus();
+        }
+      }
+    });
+
+    // Active TOC Highlighting
     const prose = document.getElementById('docs-prose');
+    const tocLinks = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+    if (prose && tocLinks.length > 0) {
+      const headings = Array.from(
+        prose.querySelectorAll<HTMLElement>('h2[id], h3[id]'),
+      );
+      if (headings.length > 0) {
+        const setActiveToc = (id: string) => {
+          tocLinks.forEach((link) => {
+            if (link.dataset.tocLink === id) {
+              link.setAttribute('data-active', 'true');
+            } else {
+              link.removeAttribute('data-active');
+            }
+          });
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((entry) => entry.isIntersecting)
+              .sort(
+                (a, b) =>
+                  a.boundingClientRect.top - b.boundingClientRect.top,
+              );
+            if (visible.length > 0) {
+              setActiveToc(visible[0].target.id);
+            }
+          },
+          { rootMargin: '-96px 0px -65% 0px', threshold: 0 },
+        );
+
+        headings.forEach((h) => observer.observe(h));
+      }
+    }
+
     if (prose) {
       prose.querySelectorAll('pre').forEach((pre) => {
         const wrapper = document.createElement('div');
