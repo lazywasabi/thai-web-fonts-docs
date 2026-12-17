@@ -36,7 +36,7 @@ let fontSize = $state(32);
 let selectedTypes = $state<string[]>([]);
 let selectedLoop = $state<LoopStyle>('all');
 let variableOnly = $state(false);
-let pinNew = $state(true);
+let pinNew = $state(false);
 let sortMode = $state<SortMode>('popular');
 let viewMode = $state<ViewMode>('grid');
 let initializedFromUrl = $state(false);
@@ -152,7 +152,7 @@ $effect(() => {
   if (selectedTypes.length > 0) params.set('type', selectedTypes.join(','));
   if (selectedLoop !== 'all') params.set('style', selectedLoop);
   if (variableOnly) params.set('variable', '1');
-  if (!pinNew) params.set('pinNew', '0');
+  if (pinNew) params.set('pinNew', '1');
   if (sortMode !== 'popular') params.set('sort', sortMode);
   if (viewMode !== 'grid') params.set('view', viewMode);
 
@@ -219,8 +219,8 @@ onMount(() => {
   }
 
   const pinNewParam = params.get('pinNew');
-  if (pinNewParam === '0' || pinNewParam === 'false') {
-    pinNew = false;
+  if (pinNewParam === '1' || pinNewParam === 'true') {
+    pinNew = true;
   }
 
   const sortParam = params.get('sort');

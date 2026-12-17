@@ -15,8 +15,4 @@ font:
   weight:
     weight: [700]
     default: 700
-contentPlacement: usage
-badge:
-  text: ใหม่
-  variant: danger
 ---
