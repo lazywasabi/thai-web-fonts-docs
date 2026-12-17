@@ -179,7 +179,7 @@ onMount(() => {
 
 <!-- Full-Bleed Sticky Search, Preview & Filter Toolbar (docks seamlessly under Navbar) -->
 <div
-  class="sticky top-16 z-30 border-y border-line/80 bg-canvas/85 backdrop-blur-md"
+  class="sticky top-14 z-30 border-y border-line/80 bg-canvas/85 backdrop-blur-md md:top-16"
 >
   <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
     <!-- Mobile Compact Action Bar + Search -->
