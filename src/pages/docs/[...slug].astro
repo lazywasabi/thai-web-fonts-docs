@@ -13,9 +13,16 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
-const renderedHtml = entry.rendered?.html
+const baseHtml = entry.rendered?.html
   ? replaceVersionPlaceholders(entry.rendered.html)
   : null;
+const renderedHtml =
+  baseHtml && entry.id === 'changelog'
+    ? baseHtml.replace(
+        /(<h2\b[^>]*>)(v\d+\.\d+\.\d+)\s+\((\d{4}-\d{2}-\d{2})\)(<\/h2>)/g,
+        '$1$2 <time datetime="$3" class="ml-1 text-sm font-normal text-ink-muted">$3</time>$4',
+      )
+    : baseHtml;
 ---
 
 <DocsLayout

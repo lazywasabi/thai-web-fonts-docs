@@ -35,7 +35,15 @@ const nextDoc =
     ? docNav[currentIndex + 1]
     : null;
 
-const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const tocHeadings = headings
+  .filter((h) => h.depth >= 2 && h.depth <= 3)
+  .map((h) => ({
+    ...h,
+    text:
+      currentSlug === 'changelog'
+        ? h.text.replace(/\s+\(\d{4}-\d{2}-\d{2}\)$/, '')
+        : h.text,
+  }));
 const docsJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',

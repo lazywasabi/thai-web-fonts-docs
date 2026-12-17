@@ -5,7 +5,7 @@ toc: true
 order: 300
 ---
 
-## v7.8.0
+## v7.8.0 (2026-12-16)
 
 เพิ่มฟอนต์
 - [Ekkamai Vibe](/fonts/ekkamai-vibe/)
@@ -16,21 +16,21 @@ order: 300
 - [iannnnn-OWL](/fonts/iannnnn-owl/)
 - [Kasalongkham](/fonts/kasalongkham/)
 
-## v7.7.1
+## v7.7.1 (2026-12-14)
 
 เพิ่มฟอนต์
 - [Google Sans Thai](/fonts/google-sans-thai/) ([v14.000](https://github.com/googlefonts/googlesans/releases/tag/v14.000))
 - [Google Sans Thai Loopless](/fonts/google-sans-thai-loopless/) ([v2.000](https://github.com/google/fonts/pull/11697))
 
-## v7.6.0
+## v7.6.0 (2025-11-19)
 
 - เพิ่มฟอนต์ [Playpen Sans Thai](/fonts/playpen-sans-thai/)
 
-## v7.5.0
+## v7.5.0 (2025-02-20)
 
 - อัปเดตฟอนต์ [Noto Sans Thai Looped](/fonts/noto-sans-thai-looped/) เป็น [v2.000](https://github.com/notofonts/thai/releases/tag/NotoSansThaiLooped-v2.000)
 
-## v7.4.0
+## v7.4.0 (2024-09-06)
 
 - อัปเดตฟอนต์ [Anuphan](/fonts/anuphan/) เป็นเวอร์ชันใหม่จาก [commit ล่าสุด](https://github.com/cadsondemak/Anuphan/commit/a8ee8448324cc13fb69d585c4f6da4994f7652b0)
 - อัปเดตฟอนต์ [Noto Sans Thai](/fonts/noto-sans-thai/) เป็นเวอร์ชัน [v2.002](https://github.com/notofonts/thai/releases/tag/NotoSansThai-v2.002)
@@ -62,19 +62,19 @@ order: 300
   </div>
 </div>
 
-## v7.3.0
+## v7.3.0 (2023-07-01)
 
 - เพิ่มฟอนต์ [Anuphan](/fonts/anuphan/) แบบ variable fonts
 
-## v7.2.0
+## v7.2.0 (2022-10-22)
 
 - เพิ่มฟอนต์ [LINE Seed Sans TH](/fonts/line-seed-sans-th/)
 
-## v7.1.0
+## v7.1.0 (2022-10-15)
 
 - เพิ่มฟอนต์ [Norasi](/fonts/norasi/), [Purisa](/fonts/purisa/) และ [Sawasdee](/fonts/sawasdee/)
 
-## v7.0.0
+## v7.0.0 (2022-10-14)
 
 - อัปเดตฟอนต์ [Noto Sans Thai](/fonts/noto-sans-thai/), [Noto Sans Thai Looped](/fonts/noto-sans-thai-looped/) และ [Noto Serif Thai](/fonts/noto-serif-thai/) ([#4](https://github.com/lazywasabi/thai-web-fonts/pull/4))
   - อัปเดตฟอนต์เป็นเวอร์ชันล่าสุดจาก https://github.com/notofonts/thai/releases
@@ -83,34 +83,34 @@ order: 300
 - ลบฟอนต์ Noto Sans Thai UI
 - ปรับปรุงเว็บไซต์ใหม่ทั้งหมด
 
-## v6.1.1
+## v6.1.1 (2022-04-08)
 
 - แก้ไข CSS ฟอนต์ [Chulabhorn Likit Text](/fonts/chulabhorn-likit-text/)
 
-## v6.1.0
+## v6.1.0 (2022-03-24)
 
 - แก้ไข CSS ฟอนต์ [Chonburi](/fonts/chonburi/)
 
-## v6.0.0
+## v6.0.0 (2022-03-23)
 
 - เพิ่มเว็บไซต์ [thaiwebfonts.pages.dev](https://thaiwebfonts.pages.dev/)
 - เพิ่มไฟล์ CSS ให้ทุกฟอนต์ (รองรับทุกน้ำหนัก เฉพาะตัวปกติ ไม่รวมตัวเอียง)
 
-## v5.1.0
+## v5.1.0 (2022-01-24)
 
 - เพิ่มไฟล์สัญญาอนุญาต LICENSE.txt ให้ทุกฟอนต์ ([#1](https://github.com/lazywasabi/thai-web-fonts/pull/1))
 - เพิ่มฟอนต์ Boon, BoonJot, BoonTook และ BoonTook Mon ([#2](https://github.com/lazywasabi/thai-web-fonts/pull/2))
 
-## v5.0.0
+## v5.0.0 (2022-01-23)
 
 - แยกฟอนต์ Chulabhorn Likit Display กับ Chulabhorn Likit Text
 - แยกฟอนต์ Noto Sans Thai กับ Noto Sans Thai UI
 
-## v4.0.0
+## v4.0.0 (2022-01-22)
 
 - แก้ไขชื่อฟอนต์จาก Koho เป็น KoHo
 
-## v3.0.0
+## v3.0.0 (2022-01-22)
 
 - เพิ่มฟอนต์จาก Google Fonts
   - Athiti
@@ -142,11 +142,11 @@ order: 300
   - เบราว์เซอร์หลักทุกตัว [รองรับไฟล์ woff2](https://caniuse.com/woff2) หมดแล้ว
   - ถ้าต้องการใช้งานไฟล์ woff สามารถใช้ได้ใน [เวอร์ชัน 2.0.0](https://github.com/lazywasabi/thai-web-fonts/tree/v2.0.0)
 
-## v2.0.0
+## v2.0.0 (2022-01-22)
 
 - ย้ายไฟล์ฟอนต์ทั้งหมดไปยังโฟลเดอร์ fonts
 
-## v1.0.0
+## v1.0.0 (2022-01-22)
 
 - เพิ่มฟอนต์
   - Anakotmai
