@@ -264,7 +264,7 @@ onMount(() => {
             inputmode="search"
             enterkeyhint="search"
             bind:value={searchQuery}
-            placeholder="ค้นหาชื่อฟอนต์, ชื่อไทย หรือผู้ออกแบบ..."
+            placeholder="ค้นหาฟอนต์..."
             aria-label="ค้นหาฟอนต์"
             class="w-full rounded-xl border border-line bg-surface-subtle py-2 pr-9 pl-10 text-sm text-ink placeholder-ink-subtle transition-colors focus:border-line-strong focus:bg-canvas focus:outline-none"
           />
@@ -636,7 +636,7 @@ onMount(() => {
               type="button"
               onclick={() => (sortMode = 'popular')}
               aria-pressed={sortMode === 'popular'}
-              title="เรียงตามความนิยม (jsDelivr CDN)"
+              title="เรียงตามความนิยม (ยอดใช้งานผ่าน CDN)"
               class="inline-flex items-center rounded-lg px-2.5 py-1 text-sm font-medium transition-colors {sortMode ===
               'popular'
                 ? 'bg-canvas text-ink shadow-xs'
@@ -668,7 +668,7 @@ onMount(() => {
               type="button"
               onclick={() => (viewMode = 'grid')}
               aria-pressed={viewMode === 'grid'}
-              title="มุมมองแบบตาราง (3 คอลัมน์)"
+              title="มุมมองแบบตาราง"
               aria-label="มุมมองแบบตาราง"
               class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-medium transition-colors {viewMode ===
               'grid'

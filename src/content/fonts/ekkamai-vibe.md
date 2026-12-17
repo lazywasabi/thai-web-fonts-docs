@@ -15,5 +15,5 @@ badge:
   text: ใหม่
   variant: danger
 donate:
-  link: https://stratophic.gumroad.com/l/ekkamai
+  link: https://www.worachet.com/resources/ekkamai-vibe
 ---

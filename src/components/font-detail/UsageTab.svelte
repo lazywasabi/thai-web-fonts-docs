@@ -77,7 +77,7 @@ async function copyFileUrl(file: string) {
     <div
       class="rounded-2xl border border-warning-line bg-warning-soft/70 p-5 text-sm text-warning-ink"
     >
-      ฟอนต์นี้ไม่มีลิงก์ CDN ใน Thai Web Fonts เนื่องจากข้อจำกัดของสัญญาอนุญาต กรุณาดาวน์โหลดไฟล์ฟอนต์โดยตรงจากปุ่มดาวน์โหลดด้านบน
+      ฟอนต์นี้ไม่มีลิงก์ CDN เนื่องจากข้อจำกัดของสัญญาอนุญาต กรุณาดาวน์โหลดไฟล์ฟอนต์โดยตรงจากปุ่มดาวน์โหลดด้านบน
     </div>
     {@render usageExtra?.()}
   </div>
