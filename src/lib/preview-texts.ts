@@ -63,6 +63,22 @@ export const PREVIEW_ENGLISH: string[] = [
   'Consistent rhythm between lines helps the eye travel smoothly from one paragraph to the next.',
 ];
 
+export const PREVIEW_MIXED: string[] = [
+  'สายการบิน AZ Airlines เที่ยวบิน AZ768 (BKK > HKT) วันที่ 01-08-2027 เวลา 21:45 น.',
+  'เวอร์ชัน 2.4.0 รองรับ Dark Mode และระบบ Export ไฟล์ PDF/SVG ปล่อยอัปเดตแบบ beta แล้ววันนี้',
+  'โปรโมชัน Flash Sale ลดสูงสุด 40% เมื่อช้อปครบ 1,500 บาท ใช้โค้ด SAVE40 ก่อน 23:59 น.',
+  'ช่วงนี้รู้สึกว่า work-life balance เริ่มพังนิดหน่อย :( เลยตั้งใจว่าเสาร์อาทิตย์นี้จะปิดแจ้งเตือนงานให้หมด แล้วออกไปเดินเล่นเปลี่ยน mood บ้าง :)',
+  'คาเฟ่ริมน้ำเปิดใหม่ย่าน Kitahama เสิร์ฟ Iced Matcha Latte และ Croissant อบสดใหม่ทุกเช้า',
+  'สรุปยอดขาย Q3 เติบโต +18.5% YoY โดยมี Active Users ทะลุ 120,000 บัญชีต่อเดือน',
+  'ตั้งค่า Webhook URL ที่ https://api.example.com/v1/events แล้วทดสอบส่ง JSON payload',
+  'คอร์สเรียน UI/UX Design & Typography เบื้องต้น เริ่มเรียน 15 พ.ย. ค่าสมัคร 2,900 บาท',
+  'พยากรณ์อากาศ Bangkok วันนี้ 32°C มีฝนฟ้าคะนอง 60% ความชื้นสัมพัทธ์ 78% UV Index สูง ไม่มีฝุ่น PM2.5',
+  'เปิดจองตั๋วคอนเสิร์ต World Tour 2027 รอบ Early Bird วันที่ 5 พ.ค. เฉพาะสมาชิก Platinum เท่านั้น',
+  'จัดส่งพัสดุหมายเลข TH2468013579 เรียบร้อยแล้ว ถึงปลายทางภายใน 1–2 วันทำการ แอดไลน์ @superexpress รับการแจ้งเตือนฟรี!',
+  'รีวิวกล้อง Mirrorless รุ่นใหม่: เซนเซอร์ 24MP ถ่ายวิดีโอ 4K 60fps น้ำหนักเบาเพียง 480g',
+  'บันทึกการเดินทาง Day 4: นั่งรถไฟ Shinkansen จาก Tokyo ไป Osaka เวลา 07:30 น. ใช้เวลา 2 ชม. 30 นาที'
+];
+
 function getRandomFromList(items: string[], exclude?: string): string {
   if (items.length <= 1) return items[0] ?? '';
   let next = items[Math.floor(Math.random() * items.length)];
@@ -78,6 +94,10 @@ export function getRandomThai(exclude?: string): string {
 
 export function getRandomEnglish(exclude?: string): string {
   return getRandomFromList(PREVIEW_ENGLISH, exclude);
+}
+
+export function getRandomMixed(exclude?: string): string {
+  return getRandomFromList(PREVIEW_MIXED, exclude);
 }
 
 export type PreviewPresetId =
@@ -113,8 +133,8 @@ export const PREVIEW_PRESETS: PreviewPreset[] = [
   {
     id: 'mixed',
     label: 'ผสม',
-    getText: () =>
-      'สายการบิน AZ Airlines เที่ยวบิน AZ768 (BKK > HKT) วันที่ 01-08-2027 เวลา 21:45 น.',
+    randomizable: true,
+    getText: (exclude?: string) => getRandomMixed(exclude),
   },
   {
     id: 'thai-alphabet',
