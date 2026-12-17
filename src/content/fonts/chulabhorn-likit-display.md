@@ -16,4 +16,7 @@ font:
   weight:
     weight: [500]
     default: 500
+donate:
+  text: บริจาค
+  link: https://www.cra.ac.th/th/download_fonts/thank_you
 ---

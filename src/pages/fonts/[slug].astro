@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { Download, ExternalLink } from '@lucide/astro';
+import { Download, ExternalLink, Heart } from '@lucide/astro';
 import FontDetailTabs from '../../components/FontDetailTabs.svelte';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
@@ -27,6 +27,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const f = entry.data.font;
+const donate = entry.data.donate;
 const loopLabel = f.loop === 'looped' ? 'มีหัว' : 'ไม่มีหัว';
 const files = getFontFiles(f.namespace);
 const downloadUrl = getDownloadUrl(f.namespace, f.download);
@@ -174,9 +175,22 @@ const fontJsonLd = [
           <span class="text-xl font-medium text-ink-muted">{f.titleThai}</span>
         </div>
 
-        <p class="text-sm text-ink-muted">
-          โดย <strong class="font-semibold text-ink">{f.author}</strong>
-        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <p class="text-ink-muted">
+            โดย <strong class="font-semibold text-ink">{f.author}</strong>
+          </p>
+          {donate && (
+            <a
+              href={donate.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full bg-pink-500 px-3 py-1 text-sm font-medium text-white shadow-xs transition-colors hover:bg-pink-600"
+            >
+              <Heart class="h-3.5 w-3.5 fill-current" />
+              <span>{donate.text}</span>
+            </a>
+          )}
+        </div>
 
         <!-- Badges -->
         <div class="flex flex-wrap items-center gap-2 pt-1">

@@ -50,6 +50,12 @@ const fonts = defineCollection({
           .optional(),
       })
       .optional(),
+    donate: z
+      .object({
+        text: z.string().default('สนับสนุน'),
+        link: z.string(),
+      })
+      .optional(),
   }),
 });
 

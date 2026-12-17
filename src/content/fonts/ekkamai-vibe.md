@@ -14,4 +14,6 @@ font:
 badge:
   text: ใหม่
   variant: danger
+donate:
+  link: https://stratophic.gumroad.com/l/ekkamai
 ---

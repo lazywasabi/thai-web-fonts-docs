@@ -15,4 +15,6 @@ font:
 badge:
   text: ใหม่
   variant: danger
+donate:
+  link: https://www.f0nt.com/release/iannnnn-bat/
 ---
