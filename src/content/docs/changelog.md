@@ -5,6 +5,15 @@ toc: true
 order: 300
 ---
 
+## v7.9.0 (2026-12-18)
+
+เพิ่มฟอนต์
+- [iannnnn-COW](/fonts/iannnnn-cow/)
+- [iannnnn-DUCK](/fonts/iannnnn-duck/)
+- [iannnnn-GOOSE](/fonts/iannnnn-goose/)
+- [iannnnn-RABBIT](/fonts/iannnnn-rabbit/)
+- [iannnnn-TIGER](/fonts/iannnnn-tiger/)
+
 ## v7.8.0 (2026-12-16)
 
 เพิ่มฟอนต์
@@ -14,7 +23,6 @@ order: 300
 - [iannnnn-HEN](/fonts/iannnnn-hen/)
 - [iannnnn-MONKEY](/fonts/iannnnn-monkey/)
 - [iannnnn-OWL](/fonts/iannnnn-owl/)
-- [Kasalongkham](/fonts/kasalongkham/)
 
 ## v7.7.1 (2026-12-14)
 

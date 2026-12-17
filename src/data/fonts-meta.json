@@ -1,6 +1,6 @@
 {
-  "twfVersion": "7.8.0",
-  "twfVersionMinor": "7.8",
+  "twfVersion": "7.9.0",
+  "twfVersionMinor": "7.9",
   "twfVersionMajor": "7",
   "fonts": {
     "Anakotmai": {
@@ -199,13 +199,6 @@
         "IBMPlexSansThaiLooped-SemiBold.woff2",
         "IBMPlexSansThaiLooped-Text.woff2",
         "IBMPlexSansThaiLooped-Thin.woff2"
-      ]
-    },
-    "Iannnnn-COW": {
-      "files": [
-        "iannnnn-cow-full-400-normal.woff2",
-        "iannnnn-cow-full-700-normal.woff2",
-        "iannnnn-cow-full-900-normal.woff2"
       ]
     },
     "Itim": {
@@ -704,6 +697,13 @@
         "iannnnn-BAT-Regular.woff2"
       ]
     },
+    "iannnnn-COW": {
+      "files": [
+        "iannnnn-COW-Black.woff2",
+        "iannnnn-COW-Bold.woff2",
+        "iannnnn-COW-Regular.woff2"
+      ]
+    },
     "iannnnn-DOG": {
       "files": [
         "iannnnn-DOG-Bold.woff2",
@@ -713,15 +713,15 @@
     },
     "iannnnn-DUCK": {
       "files": [
-        "iannnnn-duck-full-300-normal.woff2",
-        "iannnnn-duck-full-400-normal.woff2",
-        "iannnnn-duck-full-700-normal.woff2"
+        "iannnnn-DUCK-Bold.woff2",
+        "iannnnn-DUCK-Light.woff2",
+        "iannnnn-DUCK-Regular.woff2"
       ]
     },
     "iannnnn-GOOSE": {
       "files": [
-        "iannnnn-goose-full-400-normal.woff2",
-        "iannnnn-goose-full-700-normal.woff2"
+        "iannnnn-GOOSE-Bold.woff2",
+        "iannnnn-GOOSE-Regular.woff2"
       ]
     },
     "iannnnn-HEN": {
@@ -746,18 +746,18 @@
     },
     "iannnnn-RABBIT": {
       "files": [
-        "iannnnn-rabbit-full-100-normal.woff2",
-        "iannnnn-rabbit-full-400-normal.woff2",
-        "iannnnn-rabbit-full-700-normal.woff2",
-        "iannnnn-rabbit-full-800-normal.woff2"
+        "iannnnn-RABBIT-Bold.woff2",
+        "iannnnn-RABBIT-ExtraBold.woff2",
+        "iannnnn-RABBIT-Regular.woff2",
+        "iannnnn-RABBIT-Thin.woff2"
       ]
     },
     "iannnnn-TIGER": {
       "files": [
-        "iannnnn-tiger-full-100-normal.woff2",
-        "iannnnn-tiger-full-400-normal.woff2",
-        "iannnnn-tiger-full-700-normal.woff2",
-        "iannnnn-tiger-full-900-normal.woff2"
+        "iannnnn-TIGER-Black.woff2",
+        "iannnnn-TIGER-Bold.woff2",
+        "iannnnn-TIGER-Regular.woff2",
+        "iannnnn-TIGER-Thin.woff2"
       ]
     }
   }
