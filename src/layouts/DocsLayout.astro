@@ -190,64 +190,63 @@ const docsJsonLd = {
   </div>
 
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-      <!-- Left Sidebar (Desktop >= lg) -->
-      <aside class="hidden lg:col-span-3 lg:block">
-        <nav
-          aria-label="เอกสารประกอบ"
-          class="sticky top-24 space-y-1 rounded-2xl border border-line bg-surface-subtle/70 p-3"
-        >
-          {docNav.map((item) => {
-            const active = currentSlug === item.slug;
-            return (
-              <a
-                href={`/docs/${item.slug}/`}
-                aria-current={active ? 'page' : undefined}
-                class:list={[
-                  'block rounded-xl px-3 py-2 text-sm font-medium transition-colors',
-                  active
-                    ? 'bg-primary text-on-primary'
-                    : 'text-ink-secondary hover:bg-surface-emphasis/60',
-                ]}
-              >
-                {item.title}
-              </a>
-            );
-          })}
-        </nav>
-      </aside>
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+      <!-- Left Sidebar + Shared Tablet/Desktop TOC (lg: stacked left, xl: contents split left & right) -->
+      <div class="hidden lg:sticky lg:top-24 lg:col-span-3 lg:block lg:max-h-[calc(100vh-7rem)] lg:space-y-6 lg:overflow-y-auto lg:pr-2 [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin] xl:contents">
+        <aside class="xl:sticky xl:top-24 xl:order-1 xl:col-span-3">
+          <nav
+            aria-label="เอกสารประกอบ"
+            class="space-y-1 rounded-2xl border border-line bg-surface-subtle/70 p-3"
+          >
+            {docNav.map((item) => {
+              const active = currentSlug === item.slug;
+              return (
+                <a
+                  href={`/docs/${item.slug}/`}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'block rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                    active
+                      ? 'bg-primary text-on-primary'
+                      : 'text-ink-secondary hover:bg-surface-emphasis/60',
+                  ]}
+                >
+                  {item.title}
+                </a>
+              );
+            })}
+          </nav>
+        </aside>
+
+        {tocHeadings.length > 0 && (
+          <aside class="xl:sticky xl:top-24 xl:order-3 xl:col-span-2 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:pr-2 [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin]">
+            <div class="space-y-2.5 border-l border-line pl-4">
+              <div class="text-sm font-semibold tracking-wider text-ink-muted uppercase">
+                สารบัญ
+              </div>
+              <ul class="space-y-2 text-sm">
+                {tocHeadings.map((h) => (
+                  <li class={h.depth === 3 ? 'pl-3' : ''}>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class="block text-ink-muted transition-colors hover:text-ink data-[active=true]:font-semibold data-[active=true]:text-accent"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        )}
+      </div>
 
       <!-- Main Content -->
-      <article class="min-w-0 lg:col-span-9 xl:col-span-7">
+      <article class="min-w-0 lg:col-span-9 xl:order-2 xl:col-span-7">
         <h1 class="mb-6 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {title}
         </h1>
-
-        <!-- Tablet / Small Laptop Inline TOC (lg..xl) -->
-        {tocHeadings.length > 0 && (
-          <details class="group mb-6 hidden rounded-xl border border-line bg-surface-subtle/70 lg:block xl:hidden">
-            <summary class="flex items-center justify-between px-4 py-2.5 text-sm font-medium text-ink select-none">
-              <span class="inline-flex items-center gap-2">
-                <List class="h-4 w-4 text-ink-muted" />
-                สารบัญในหน้านี้
-              </span>
-              <ChevronDown class="h-4 w-4 text-ink-muted transition-transform duration-150 group-open:rotate-180" />
-            </summary>
-            <ul class="space-y-1 border-t border-line px-4 py-3 text-sm">
-              {tocHeadings.map((h) => (
-                <li class={h.depth === 3 ? 'pl-4' : ''}>
-                  <a
-                    href={`#${h.slug}`}
-                    data-toc-link={h.slug}
-                    class="block py-1 text-ink-muted transition-colors hover:text-ink data-[active=true]:font-semibold data-[active=true]:text-accent"
-                  >
-                    {h.text}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
 
         <div
           id="docs-prose"
@@ -295,30 +294,6 @@ const docsJsonLd = {
           </nav>
         )}
       </article>
-
-      <!-- Desktop TOC (xl+) -->
-      {tocHeadings.length > 0 && (
-        <aside class="hidden xl:col-span-2 xl:block">
-          <div class="sticky top-24 space-y-2.5 border-l border-line pl-4">
-            <div class="text-sm font-semibold tracking-wider text-ink-muted uppercase">
-              สารบัญ
-            </div>
-            <ul class="space-y-2 text-sm">
-              {tocHeadings.map((h) => (
-                <li class={h.depth === 3 ? 'pl-3' : ''}>
-                  <a
-                    href={`#${h.slug}`}
-                    data-toc-link={h.slug}
-                    class="block text-ink-muted transition-colors hover:text-ink data-[active=true]:font-semibold data-[active=true]:text-accent"
-                  >
-                    {h.text}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </aside>
-      )}
     </div>
   </div>
 
