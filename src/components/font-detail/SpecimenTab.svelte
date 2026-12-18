@@ -53,7 +53,7 @@ const WATERFALL_SIZES = [48, 36, 24, 16, 12];
 const DEFAULT_EDITOR_SIZE = 42;
 const DEFAULT_EDITOR_LINE_HEIGHT = 1.7;
 const DEFAULT_ARTICLE_SIZE = 18;
-const DEFAULT_ARTICLE_LINE_HEIGHT = 1.75;
+const DEFAULT_ARTICLE_LINE_HEIGHT = 1.6;
 
 const MODE_OPTIONS: ToggleOption<SpecimenMode>[] = [
   { value: 'editor', label: 'ทดลองพิมพ์', icon: PenLine },
@@ -79,6 +79,7 @@ let articleLineHeight = $state(DEFAULT_ARTICLE_LINE_HEIGHT);
 let articleWidth = $state(100);
 
 let renderedWeight = $state(defaultWeight);
+let specimenTextarea = $state<HTMLTextAreaElement | null>(null);
 let mobileSheetOpen = $state(false);
 let initializedStorage = $state(false);
 let visibleWeights = $state<Record<number, boolean>>({});
@@ -231,6 +232,65 @@ $effect(() => {
   saveStoredPreview({ preset, text });
 });
 
+function syncTextareaHeight(el: HTMLTextAreaElement) {
+  const prevScrollY = window.scrollY;
+  const prevScrollTop = el.scrollTop;
+
+  el.style.height = '0px';
+  const contentHeight = el.scrollHeight;
+  el.style.height = `${contentHeight}px`;
+
+  const computedMaxHeight = Number.parseFloat(getComputedStyle(el).maxHeight);
+  const isOverflowing =
+    Number.isFinite(computedMaxHeight) && contentHeight > computedMaxHeight + 1;
+  el.style.overflowY = isOverflowing ? 'auto' : 'hidden';
+
+  if (isOverflowing) {
+    el.scrollTop = prevScrollTop;
+  }
+  if (window.scrollY !== prevScrollY) {
+    window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+  }
+}
+
+$effect(() => {
+  const el = specimenTextarea;
+  if (!el) return;
+  void specimenText;
+  void editorSize;
+  void editorLineHeight;
+  void editorWidth;
+  void renderedWeight;
+  void previewFontFamily;
+  syncTextareaHeight(el);
+});
+
+$effect(() => {
+  const el = specimenTextarea;
+  if (!el) return;
+
+  let lastWidth = el.clientWidth;
+  const ro = new ResizeObserver(() => {
+    if (el.clientWidth !== lastWidth) {
+      lastWidth = el.clientWidth;
+      syncTextareaHeight(el);
+    }
+  });
+  ro.observe(el);
+
+  let cancelled = false;
+  document.fonts?.ready.then(() => {
+    if (!cancelled) {
+      syncTextareaHeight(el);
+    }
+  });
+
+  return () => {
+    cancelled = true;
+    ro.disconnect();
+  };
+});
+
 onMount(() => {
   const stored = loadStoredPreview();
   if (stored) {
@@ -349,9 +409,9 @@ onMount(() => {
 
 <div class="space-y-8">
   <!-- Unified Interactive Specimen Card -->
-  <div class="overflow-hidden rounded-2xl border border-line bg-surface">
+  <div class="rounded-2xl border border-line bg-surface">
     <!-- Toolbar -->
-    <div class="border-b border-line bg-surface-subtle/70">
+    <div class="rounded-t-2xl border-b border-line bg-surface-subtle/70">
       <!-- Mobile Toolbar (< md) -->
       <div class="md:hidden">
         <!-- Mobile Row 1: Mode Toggle -->
@@ -485,17 +545,18 @@ onMount(() => {
     <!-- Content Canvas -->
     {#if activeMode === 'editor'}
       <textarea
+        bind:this={specimenTextarea}
         bind:value={specimenText}
         oninput={() => (selectedPreset = 'custom')}
-        rows="4"
+        rows="1"
         spellcheck={false}
         aria-label="ทดลองพิมพ์ข้อความ"
         placeholder="พิมพ์ข้อความที่ต้องการทดลอง..."
-        class="block min-h-48 max-h-[40rem] w-full resize-y bg-transparent p-4 text-ink placeholder-ink-subtle focus:outline-none sm:p-6 lg:p-7"
+        class="block min-h-48 max-h-[calc(100dvh-11rem)] w-full resize-none overflow-y-hidden rounded-b-2xl scroll-py-4 bg-transparent p-4 text-ink placeholder-ink-subtle focus:outline-none [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin] sm:scroll-py-6 sm:p-6 md:max-h-[calc(100dvh-12rem)] lg:scroll-py-7 lg:p-7"
         style="font-family: {previewFontFamily}; font-size: {editorSize}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${editorWidth}%` : 'normal'}; line-height: {editorLineHeight};"
       ></textarea>
     {:else}
-      <div class="px-5 py-7 sm:px-8 sm:py-10">
+      <div class="rounded-b-2xl px-5 py-7 sm:px-8 sm:py-10">
         <article
           class="mx-auto max-w-2xl space-y-[1.15em] text-ink"
           style="font-family: {previewFontFamily}; font-size: {articleSize}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${articleWidth}%` : 'normal'}; line-height: {articleLineHeight};"
