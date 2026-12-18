@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import {
   type DirectoryFontItem,
+  isNewFont,
   sortDirectoryFonts,
 } from '../components/directory/types';
 import FontDirectory from '../components/FontDirectory.svelte';
@@ -38,6 +39,7 @@ const fonts: DirectoryFontItem[] = sortDirectoryFonts(
   true,
 );
 
+const newFontsCount = fonts.filter(isNewFont).length;
 const pageTitle = `Thai Web Fonts — รวมฟอนต์ภาษาไทยใช้ฟรี ${fonts.length} ฟอนต์ พร้อม CDN`;
 const pageDescription = `รวมฟอนต์ภาษาไทยใช้ฟรี ${fonts.length} ฟอนต์ ทั้งมีหัวและไม่มีหัว พร้อมลิงก์ CDN ผ่าน jsDelivr และดาวน์โหลดไฟล์ฟอนต์ ทดลองพิมพ์ได้ทันที ใช้เชิงพาณิชย์ได้ฟรี`;
 const homeJsonLd = {
@@ -70,6 +72,18 @@ const homeJsonLd = {
         >
           <span id="jsdelivr-hits"></span>
         </a>
+        {
+          newFontsCount > 0 && (
+            <button
+              id="new-fonts-badge"
+              type="button"
+              title="ปักหมุดฟอนต์ใหม่ไว้ด้านบนสุด"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-accent-line bg-accent-soft px-3 py-1 text-xs font-medium text-accent-ink transition-colors hover:border-accent"
+            >
+              <span>{newFontsCount} ฟอนต์ใหม่</span>
+            </button>
+          )
+        }
       </div>
       <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         รวมฟอนต์ภาษาไทยใช้ฟรี
@@ -131,6 +145,14 @@ const homeJsonLd = {
       window.clearTimeout(timeoutId);
     }
   }
+
+  const newFontsBadgeEl = document.getElementById('new-fonts-badge');
+  newFontsBadgeEl?.addEventListener('click', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('pinNew', '1');
+    window.history.replaceState(null, '', url.toString());
+    window.dispatchEvent(new CustomEvent('twf:pin-new'));
+  });
 
   if (typeof window.requestIdleCallback === 'function') {
     window.requestIdleCallback(() => {

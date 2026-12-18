@@ -37,6 +37,7 @@ let selectedTypes = $state<string[]>([]);
 let selectedLoop = $state<LoopStyle>('all');
 let variableOnly = $state(false);
 let pinNew = $state(false);
+let highlightDisplayButton = $state(false);
 let sortMode = $state<SortMode>('popular');
 let viewMode = $state<ViewMode>('grid');
 let initializedFromUrl = $state(false);
@@ -269,9 +270,27 @@ onMount(() => {
     }
   };
 
+  let highlightTimer: number | undefined;
+  const handlePinNew = () => {
+    pinNew = true;
+    highlightDisplayButton = true;
+    if (highlightTimer !== undefined) {
+      window.clearTimeout(highlightTimer);
+    }
+    highlightTimer = window.setTimeout(() => {
+      highlightDisplayButton = false;
+      highlightTimer = undefined;
+    }, 800);
+  };
+  window.addEventListener('twf:pin-new', handlePinNew);
+
   document.fonts?.addEventListener('loadingdone', handleFontLoad);
   return () => {
     document.fonts?.removeEventListener('loadingdone', handleFontLoad);
+    window.removeEventListener('twf:pin-new', handlePinNew);
+    if (highlightTimer !== undefined) {
+      window.clearTimeout(highlightTimer);
+    }
   };
 });
 </script>
@@ -294,6 +313,7 @@ onMount(() => {
     {activeFilterCount}
     {hasActiveFilters}
     {hasNewFonts}
+    {highlightDisplayButton}
     onResetFilters={resetFilters}
   />
 

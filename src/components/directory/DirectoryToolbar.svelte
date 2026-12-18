@@ -47,6 +47,7 @@ interface Props {
   activeFilterCount: number;
   hasActiveFilters: boolean;
   hasNewFonts: boolean;
+  highlightDisplayButton?: boolean;
   onResetFilters: () => void;
 }
 
@@ -67,6 +68,7 @@ let {
   activeFilterCount,
   hasActiveFilters,
   hasNewFonts,
+  highlightDisplayButton = false,
   onResetFilters,
 }: Props = $props();
 
@@ -254,8 +256,8 @@ onMount(() => {
         aria-expanded={mobilePanel === 'display'}
         aria-label="การแสดงผล"
         title="การแสดงผล"
-        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors {mobilePanel ===
-        'display'
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors duration-300 {mobilePanel ===
+          'display' || highlightDisplayButton
           ? 'border-accent bg-accent-soft text-accent-ink'
           : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
       >
