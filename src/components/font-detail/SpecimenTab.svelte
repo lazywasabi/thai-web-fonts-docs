@@ -233,12 +233,19 @@ $effect(() => {
 });
 
 function syncTextareaHeight(el: HTMLTextAreaElement) {
-  const prevScrollY = window.scrollY;
   const prevScrollTop = el.scrollTop;
+  const parent = el.parentElement;
+  const prevParentMinHeight = parent?.style.minHeight ?? '';
 
+  if (parent) {
+    parent.style.minHeight = `${parent.offsetHeight}px`;
+  }
   el.style.height = '0px';
   const contentHeight = el.scrollHeight;
   el.style.height = `${contentHeight}px`;
+  if (parent) {
+    parent.style.minHeight = prevParentMinHeight;
+  }
 
   const computedMaxHeight = Number.parseFloat(getComputedStyle(el).maxHeight);
   const isOverflowing =
@@ -247,9 +254,6 @@ function syncTextareaHeight(el: HTMLTextAreaElement) {
 
   if (isOverflowing) {
     el.scrollTop = prevScrollTop;
-  }
-  if (window.scrollY !== prevScrollY) {
-    window.scrollTo({ top: prevScrollY, behavior: 'instant' });
   }
 }
 
@@ -271,10 +275,10 @@ $effect(() => {
 
   let lastWidth = el.clientWidth;
   const ro = new ResizeObserver(() => {
-    if (el.clientWidth !== lastWidth) {
-      lastWidth = el.clientWidth;
-      syncTextareaHeight(el);
-    }
+    const width = el.clientWidth;
+    if (width === 0 || width === lastWidth) return;
+    lastWidth = width;
+    syncTextareaHeight(el);
   });
   ro.observe(el);
 
