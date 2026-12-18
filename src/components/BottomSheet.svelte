@@ -36,6 +36,16 @@ let {
   children,
 }: Props = $props();
 
+function motionDuration(ms: number) {
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return 0;
+  }
+  return ms;
+}
+
 function handleKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && open) {
     e.preventDefault();
@@ -85,7 +95,7 @@ function handleKeydown(e: KeyboardEvent) {
       type="button"
       aria-label={backdropAriaLabel}
       onclick={onClose}
-      transition:fade={{ duration: 150 }}
+      transition:fade|global={{ duration: motionDuration(200), easing: cubicOut }}
       class="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] {mobileOnly
         ? 'md:hidden'
         : ''}"
@@ -96,8 +106,8 @@ function handleKeydown(e: KeyboardEvent) {
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}
-      in:fly={{ y: 24, duration: 200, easing: cubicOut }}
-      out:fly={{ y: 16, duration: 150, easing: cubicOut }}
+      in:fly|global={{ y: '100%', duration: motionDuration(220), opacity: 1, easing: cubicOut }}
+      out:fly|global={{ y: '100%', duration: motionDuration(180), opacity: 1, easing: cubicOut }}
       class="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-line bg-canvas pb-[env(safe-area-inset-bottom,0px)] shadow-2xl {mobileOnly
         ? 'md:hidden'
         : ''}"
@@ -109,8 +119,8 @@ function handleKeydown(e: KeyboardEvent) {
       {id}
       role="region"
       aria-label={ariaLabel}
-      in:fly={{ y: 24, duration: 200, easing: cubicOut }}
-      out:fly={{ y: 16, duration: 150, easing: cubicOut }}
+      in:fly|global={{ y: '100%', duration: motionDuration(220), opacity: 1, easing: cubicOut }}
+      out:fly|global={{ y: '100%', duration: motionDuration(180), opacity: 1, easing: cubicOut }}
       class="pointer-events-none fixed inset-x-0 bottom-0 z-40 sm:px-6 sm:pb-4 {mobileOnly
         ? 'md:hidden'
         : ''}"
