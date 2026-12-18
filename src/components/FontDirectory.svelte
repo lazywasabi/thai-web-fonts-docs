@@ -49,6 +49,8 @@ let initialUnmodifiedState: {
 } | null = null;
 
 const injectedStyles = new Set<string>();
+const observedCards = new WeakMap<Element, DirectoryFontItem>();
+let cardObserver: IntersectionObserver | null = null;
 let fontLoadTicks = $state<Record<string, number>>({});
 
 function loadFontFace(item: DirectoryFontItem) {
@@ -77,23 +79,36 @@ function loadFontFace(item: DirectoryFontItem) {
   document.head.appendChild(style);
 }
 
-function observeCard(node: HTMLElement, item: DirectoryFontItem) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          loadFontFace(item);
-          observer.disconnect();
-          break;
+function getCardObserver(): IntersectionObserver {
+  if (!cardObserver) {
+    cardObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const item = observedCards.get(entry.target);
+          if (item) {
+            loadFontFace(item);
+            observedCards.delete(entry.target);
+          }
+          cardObserver?.unobserve(entry.target);
         }
-      }
-    },
-    { rootMargin: '200px 0px' },
-  );
-  observer.observe(node);
+      },
+      { rootMargin: '200px 0px' },
+    );
+  }
+  return cardObserver;
+}
+
+function observeCard(node: HTMLElement, item: DirectoryFontItem) {
+  if (injectedStyles.has(item.namespace)) {
+    return { destroy() {} };
+  }
+  observedCards.set(node, item);
+  getCardObserver().observe(node);
   return {
     destroy() {
-      observer.disconnect();
+      observedCards.delete(node);
+      cardObserver?.unobserve(node);
     },
   };
 }
@@ -286,6 +301,8 @@ onMount(() => {
 
   document.fonts?.addEventListener('loadingdone', handleFontLoad);
   return () => {
+    cardObserver?.disconnect();
+    cardObserver = null;
     document.fonts?.removeEventListener('loadingdone', handleFontLoad);
     window.removeEventListener('twf:pin-new', handlePinNew);
     if (highlightTimer !== undefined) {
