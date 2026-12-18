@@ -7,6 +7,7 @@ font:
   type: sans-serif
   loop: looped
   author: Grab
+  website: https://www.grab.com/inside-grab/stories/why-we-redesigned-a-typeface-for-thai-and-cambodian-scripts/
   source: https://github.com/grab/inter-font-extensions
   license: '[SIL Open Font License, Version 1.1](https://github.com/grab/inter-font-extensions/blob/main/OFL.txt)'
   weight:
