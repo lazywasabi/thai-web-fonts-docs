@@ -551,8 +551,8 @@ onMount(() => {
         rows="1"
         spellcheck={false}
         aria-label="ทดลองพิมพ์ข้อความ"
-        placeholder="พิมพ์ข้อความที่ต้องการทดลอง..."
-        class="block min-h-48 max-h-[calc(100dvh-11rem)] w-full resize-none overflow-y-hidden rounded-b-2xl scroll-py-4 bg-transparent p-4 text-ink placeholder-ink-subtle focus:outline-none [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin] sm:scroll-py-6 sm:p-6 md:max-h-[calc(100dvh-12rem)] lg:scroll-py-7 lg:p-7"
+        placeholder="พิมพ์ข้อความที่นี่..."
+        class="block min-h-48 max-h-[calc(100svh-11rem)] w-full resize-none overflow-y-hidden rounded-b-2xl scroll-py-4 bg-transparent p-4 text-ink placeholder-ink-subtle focus:outline-none [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin] sm:scroll-py-6 sm:p-6 md:max-h-[calc(100svh-12rem)] lg:scroll-py-7 lg:p-7"
         style="font-family: {previewFontFamily}; font-size: {editorSize}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${editorWidth}%` : 'normal'}; line-height: {editorLineHeight};"
       ></textarea>
     {:else}
