@@ -1,6 +1,6 @@
 {
-  "twfVersion": "7.9.0",
-  "twfVersionMinor": "7.9",
+  "twfVersion": "7.10.0",
+  "twfVersionMinor": "7.10",
   "twfVersionMajor": "7",
   "fonts": {
     "Anakotmai": {
@@ -199,6 +199,54 @@
         "IBMPlexSansThaiLooped-SemiBold.woff2",
         "IBMPlexSansThaiLooped-Text.woff2",
         "IBMPlexSansThaiLooped-Thin.woff2"
+      ]
+    },
+    "InterThaiLooped": {
+      "files": [
+        "InterThaiLooped-Black.woff2",
+        "InterThaiLooped-BlackItalic.woff2",
+        "InterThaiLooped-Bold.woff2",
+        "InterThaiLooped-BoldItalic.woff2",
+        "InterThaiLooped-ExtraBold.woff2",
+        "InterThaiLooped-ExtraBoldItalic.woff2",
+        "InterThaiLooped-ExtraLight.woff2",
+        "InterThaiLooped-ExtraLightItalic.woff2",
+        "InterThaiLooped-Italic.woff2",
+        "InterThaiLooped-Light.woff2",
+        "InterThaiLooped-LightItalic.woff2",
+        "InterThaiLooped-Medium.woff2",
+        "InterThaiLooped-MediumItalic.woff2",
+        "InterThaiLooped-Regular.woff2",
+        "InterThaiLooped-SemiBold.woff2",
+        "InterThaiLooped-SemiBoldItalic.woff2",
+        "InterThaiLooped-Thin.woff2",
+        "InterThaiLooped-ThinItalic.woff2",
+        "var/InterThaiLooped-Italic[wght].woff2",
+        "var/InterThaiLooped[wght].woff2"
+      ]
+    },
+    "InterThaiLoopless": {
+      "files": [
+        "InterThaiLoopless-Black.woff2",
+        "InterThaiLoopless-BlackItalic.woff2",
+        "InterThaiLoopless-Bold.woff2",
+        "InterThaiLoopless-BoldItalic.woff2",
+        "InterThaiLoopless-ExtraBold.woff2",
+        "InterThaiLoopless-ExtraBoldItalic.woff2",
+        "InterThaiLoopless-ExtraLight.woff2",
+        "InterThaiLoopless-ExtraLightItalic.woff2",
+        "InterThaiLoopless-Italic.woff2",
+        "InterThaiLoopless-Light.woff2",
+        "InterThaiLoopless-LightItalic.woff2",
+        "InterThaiLoopless-Medium.woff2",
+        "InterThaiLoopless-MediumItalic.woff2",
+        "InterThaiLoopless-Regular.woff2",
+        "InterThaiLoopless-SemiBold.woff2",
+        "InterThaiLoopless-SemiBoldItalic.woff2",
+        "InterThaiLoopless-Thin.woff2",
+        "InterThaiLoopless-ThinItalic.woff2",
+        "var/InterThaiLoopless-Italic[wght].woff2",
+        "var/InterThaiLoopless[wght].woff2"
       ]
     },
     "Itim": {

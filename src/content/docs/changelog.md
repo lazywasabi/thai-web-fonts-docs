@@ -5,6 +5,12 @@ toc: true
 order: 300
 ---
 
+## v7.10.0 (2026-12-18)
+
+เพิ่มฟอนต์
+- [Inter Thai Looped](/fonts/inter-thai-looped/)
+- [Inter Thai Loopless](/fonts/inter-thai-loopless/)
+
 ## v7.9.0 (2026-12-18)
 
 เพิ่มฟอนต์
