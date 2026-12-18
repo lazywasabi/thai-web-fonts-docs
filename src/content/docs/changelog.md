@@ -7,13 +7,13 @@ order: 300
 
 ## v7.10.0 (2026-12-18)
 
-เพิ่มฟอนต์
+เพิ่มฟอนต์ใหม่ 2 ฟอนต์
 - [Inter Thai Looped](/fonts/inter-thai-looped/)
 - [Inter Thai Loopless](/fonts/inter-thai-loopless/)
 
 ## v7.9.0 (2026-12-18)
 
-เพิ่มฟอนต์
+เพิ่มฟอนต์ใหม่ 5 ฟอนต์
 - [iannnnn-COW](/fonts/iannnnn-cow/)
 - [iannnnn-DUCK](/fonts/iannnnn-duck/)
 - [iannnnn-GOOSE](/fonts/iannnnn-goose/)
@@ -22,7 +22,7 @@ order: 300
 
 ## v7.8.0 (2026-12-16)
 
-เพิ่มฟอนต์
+เพิ่มฟอนต์ใหม่ 6 ฟอนต์
 - [Ekkamai Vibe](/fonts/ekkamai-vibe/)
 - [iannnnn-BAT](/fonts/iannnnn-bat/)
 - [iannnnn-DOG](/fonts/iannnnn-dog/)
