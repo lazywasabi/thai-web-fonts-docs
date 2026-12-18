@@ -1,0 +1,125 @@
+<script lang="ts">
+import { X } from '@lucide/svelte';
+import type { Snippet } from 'svelte';
+import { cubicOut } from 'svelte/easing';
+import { fade, fly } from 'svelte/transition';
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  id?: string;
+  ariaLabel: string;
+  closeAriaLabel?: string;
+  backdropAriaLabel?: string;
+  variant?: 'modal' | 'floating';
+  mobileOnly?: boolean;
+  headerClass?: string;
+  bodyClass?: string;
+  header: Snippet;
+  headerActions?: Snippet;
+  children: Snippet;
+}
+
+let {
+  open,
+  onClose,
+  id,
+  ariaLabel,
+  closeAriaLabel = 'ปิด',
+  backdropAriaLabel = 'ปิดหน้าต่าง',
+  variant = 'modal',
+  mobileOnly = variant === 'modal',
+  headerClass = '',
+  bodyClass = '',
+  header,
+  headerActions,
+  children,
+}: Props = $props();
+
+function handleKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && open) {
+    e.preventDefault();
+    onClose();
+  }
+}
+</script>
+
+<svelte:window onkeydown={handleKeydown} />
+
+{#snippet sheetContent()}
+  <div
+    class="flex items-center justify-between gap-3 border-b border-line px-4 {variant ===
+    'modal'
+      ? 'py-3'
+      : 'py-2.5 sm:px-5'} {headerClass}"
+  >
+    <div class="flex min-w-0 items-center gap-2">
+      {@render header()}
+    </div>
+
+    <div class="flex shrink-0 items-center gap-1.5">
+      {#if headerActions}
+        {@render headerActions()}
+      {/if}
+      <button
+        type="button"
+        onclick={onClose}
+        aria-label={closeAriaLabel}
+        class={variant === 'modal'
+          ? 'inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink'
+          : 'rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink'}
+      >
+        <X class="h-4 w-4" />
+      </button>
+    </div>
+  </div>
+
+  <div class={bodyClass}>
+    {@render children()}
+  </div>
+{/snippet}
+
+{#if open}
+  {#if variant === 'modal'}
+    <button
+      type="button"
+      aria-label={backdropAriaLabel}
+      onclick={onClose}
+      transition:fade={{ duration: 150 }}
+      class="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] {mobileOnly
+        ? 'md:hidden'
+        : ''}"
+    ></button>
+
+    <div
+      {id}
+      role="dialog"
+      aria-modal="true"
+      aria-label={ariaLabel}
+      in:fly={{ y: 24, duration: 200, easing: cubicOut }}
+      out:fly={{ y: 16, duration: 150, easing: cubicOut }}
+      class="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-line bg-canvas pb-[env(safe-area-inset-bottom,0px)] shadow-2xl {mobileOnly
+        ? 'md:hidden'
+        : ''}"
+    >
+      {@render sheetContent()}
+    </div>
+  {:else}
+    <div
+      {id}
+      role="region"
+      aria-label={ariaLabel}
+      in:fly={{ y: 24, duration: 200, easing: cubicOut }}
+      out:fly={{ y: 16, duration: 150, easing: cubicOut }}
+      class="pointer-events-none fixed inset-x-0 bottom-0 z-40 sm:px-6 sm:pb-4 {mobileOnly
+        ? 'md:hidden'
+        : ''}"
+    >
+      <div
+        class="pointer-events-auto mx-auto w-full max-w-2xl rounded-t-2xl border border-b-0 border-line bg-canvas/95 pb-[env(safe-area-inset-bottom,0px)] shadow-2xl backdrop-blur-md sm:rounded-2xl sm:border sm:pb-0"
+      >
+        {@render sheetContent()}
+      </div>
+    </div>
+  {/if}
+{/if}

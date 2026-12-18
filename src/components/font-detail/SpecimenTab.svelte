@@ -5,11 +5,8 @@ import {
   RotateCcw,
   Shuffle,
   SlidersHorizontal,
-  X,
 } from '@lucide/svelte';
 import { onMount } from 'svelte';
-import { cubicOut } from 'svelte/easing';
-import { fade, fly } from 'svelte/transition';
 import {
   type ArticleLanguage,
   getArticleText,
@@ -23,6 +20,7 @@ import {
   saveStoredPreview,
 } from '../../lib/preview-texts';
 import ArticleLanguageDropdown from '../ArticleLanguageDropdown.svelte';
+import BottomSheet from '../BottomSheet.svelte';
 import PreviewPresetDropdown from '../PreviewPresetDropdown.svelte';
 import RangeSlider from '../RangeSlider.svelte';
 import SegmentedToggle, { type ToggleOption } from '../SegmentedToggle.svelte';
@@ -51,7 +49,7 @@ let {
 type SpecimenMode = 'editor' | 'article';
 
 const DEFAULT_SPECIMEN = PREVIEW_THAI[0];
-const WATERFALL_SIZES = [48, 36, 24, 18, 16, 14];
+const WATERFALL_SIZES = [48, 36, 24, 16, 12];
 const DEFAULT_EDITOR_SIZE = 42;
 const DEFAULT_EDITOR_LINE_HEIGHT = 1.7;
 const DEFAULT_ARTICLE_SIZE = 18;
@@ -389,7 +387,7 @@ onMount(() => {
                 title={canShufflePreset
                   ? 'สุ่มข้อความตัวอย่าง'
                   : 'ชุดข้อความนี้ไม่สามารถสุ่มได้'}
-                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink-secondary"
+                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink-secondary dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis dark:disabled:hover:bg-surface-muted"
               >
                 <Shuffle class="h-3.5 w-3.5" />
               </button>
@@ -407,7 +405,7 @@ onMount(() => {
             onclick={() => (mobileSheetOpen = true)}
             aria-expanded={mobileSheetOpen}
             aria-controls="specimen-format-sheet"
-            class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+            class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis"
           >
             <SlidersHorizontal class="h-3.5 w-3.5 shrink-0" />
             <span>ปรับรูปแบบ</span>
@@ -444,7 +442,7 @@ onMount(() => {
                 title={canShufflePreset
                   ? 'สุ่มข้อความตัวอย่าง'
                   : 'ชุดข้อความนี้ไม่สามารถสุ่มได้'}
-                class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink-secondary"
+                class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink-secondary dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis dark:disabled:hover:bg-surface-muted"
               >
                 <Shuffle class="h-3.5 w-3.5 shrink-0" />
                 <span>สุ่ม</span>
@@ -475,7 +473,7 @@ onMount(() => {
             type="button"
             onclick={handleReset}
             title="รีเซ็ตค่าตัวอักษร"
-            class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+            class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis"
           >
             <RotateCcw class="h-3.5 w-3.5 shrink-0" />
             <span>รีเซ็ต</span>
@@ -559,65 +557,35 @@ onMount(() => {
   {/if}
 </div>
 
-<svelte:window
-  onkeydown={(e) => {
-    if (e.key === 'Escape' && mobileSheetOpen) {
-      mobileSheetOpen = false;
-    }
-  }}
-/>
-
 <!-- Mobile Format Bottom Sheet (< md) -->
-{#if mobileSheetOpen}
-  <button
-    type="button"
-    aria-label="ปิดหน้าต่างปรับรูปแบบ"
-    onclick={() => (mobileSheetOpen = false)}
-    transition:fade={{ duration: 150 }}
-    class="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] md:hidden"
-  ></button>
+<BottomSheet
+  open={mobileSheetOpen}
+  onClose={() => (mobileSheetOpen = false)}
+  id="specimen-format-sheet"
+  variant="modal"
+  ariaLabel="ปรับรูปแบบตัวอักษร"
+  backdropAriaLabel="ปิดหน้าต่างปรับรูปแบบ"
+  bodyClass="max-h-[65vh] space-y-4 overflow-y-auto px-5 pt-5 pb-7"
+>
+  {#snippet header()}
+    <span class="text-sm font-semibold text-ink">ปรับรูปแบบ</span>
+    <span
+      class="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
+    >
+      {activeMode === 'article' ? 'บทความ' : 'ทดลองพิมพ์'}
+    </span>
+  {/snippet}
 
-  <div
-    id="specimen-format-sheet"
-    role="dialog"
-    aria-modal="true"
-    aria-label="ปรับรูปแบบตัวอักษร"
-    in:fly={{ y: 24, duration: 200, easing: cubicOut }}
-    out:fly={{ y: 16, duration: 150, easing: cubicOut }}
-    class="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-line bg-canvas shadow-2xl md:hidden"
-  >
-    <div class="flex items-center justify-between border-b border-line px-4 py-3">
-      <div class="flex items-center gap-2">
-        <span class="text-sm font-semibold text-ink">ปรับรูปแบบ</span>
-        <span
-          class="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
-        >
-          {activeMode === 'article' ? 'บทความ' : 'ทดลองพิมพ์'}
-        </span>
-      </div>
+  {#snippet headerActions()}
+    <button
+      type="button"
+      onclick={handleReset}
+      class="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis"
+    >
+      <RotateCcw class="h-3 w-3 shrink-0" />
+      <span>รีเซ็ต</span>
+    </button>
+  {/snippet}
 
-      <div class="flex items-center gap-1.5">
-        <button
-          type="button"
-          onclick={handleReset}
-          class="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
-        >
-          <RotateCcw class="h-3 w-3 shrink-0" />
-          <span>รีเซ็ต</span>
-        </button>
-        <button
-          type="button"
-          onclick={() => (mobileSheetOpen = false)}
-          aria-label="ปิด"
-          class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
-        >
-          <X class="h-4 w-4" />
-        </button>
-      </div>
-    </div>
-
-    <div class="max-h-[65vh] space-y-4 overflow-y-auto px-5 py-5">
-      {@render formatSliders('mobile', 'md')}
-    </div>
-  </div>
-{/if}
+  {@render formatSliders('mobile', 'md')}
+</BottomSheet>

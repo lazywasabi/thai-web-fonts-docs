@@ -34,6 +34,7 @@ const files = getFontFiles(f.namespace);
 const downloadUrl = getDownloadUrl(f.namespace, f.download);
 
 const licenseLink = parseMarkdownLink(f.license);
+const websiteLink = parseMarkdownLink(f.website);
 const hasVarWidth = Boolean(f.variable?.width);
 const staticCssUrl = getStaticCssUrl(f.namespace);
 const variableCssUrl = getVariableCssUrl(f.namespace, hasVarWidth);
@@ -105,8 +106,8 @@ const pageTitle = f.external
   ? `ฟอนต์ ${f.title} (${f.titleThai}) — ดาวน์โหลดฟรี`
   : `ฟอนต์ ${f.title} (${f.titleThai}) — ดาวน์โหลด & CDN ฟรี`;
 const pageDescription = f.external
-  ? `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ฟอนต์${typeLabel}${loopLabel} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ทดลองพิมพ์ ดูอักขระ และดาวน์โหลดใช้งานฟรี`
-  : `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ฟอนต์${typeLabel}${loopLabel} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ทดลองพิมพ์ ดูอักขระ ใช้งานผ่าน CDN หรือดาวน์โหลดฟรี`;
+  ? `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ฟอนต์ ${typeLabel} ${loopLabel} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ทดลองพิมพ์ ดูอักขระ และดาวน์โหลดใช้งานฟรี`
+  : `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ฟอนต์ ${typeLabel} ${loopLabel} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ทดลองพิมพ์ ดูอักขระ ใช้งานผ่าน CDN หรือดาวน์โหลดฟรี`;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const fontJsonLd = [
   {
@@ -204,14 +205,18 @@ const fontJsonLd = [
 
         <!-- External Links -->
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-sm">
-          {f.website && (
+          {websiteLink && (
             <a
-              href={f.website}
+              href={websiteLink.url}
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center gap-1 text-ink-muted hover:text-ink hover:underline"
             >
-              <span>เว็บไซต์</span>
+              <span>
+                {websiteLink.label.includes('(Archived)')
+                  ? 'เว็บไซต์ (Archived)'
+                  : 'เว็บไซต์'}
+              </span>
               <ExternalLink class="h-3.5 w-3.5 opacity-60" />
             </a>
           )}

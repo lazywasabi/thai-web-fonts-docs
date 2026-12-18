@@ -88,7 +88,7 @@ const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
         <SegmentedToggle
           options={SNIPPET_OPTIONS}
           bind:value={snippetTab}
-          size="xs"
+          size="sm"
           ariaLabel="รูปแบบโค้ด"
         />
 
@@ -96,7 +96,7 @@ const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
           <SegmentedToggle
             options={USAGE_MODE_OPTIONS}
             bind:value={usageMode}
-            size="xs"
+            size="sm"
             ariaLabel="ประเภทฟอนต์"
           />
         {/if}

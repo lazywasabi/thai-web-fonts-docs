@@ -41,7 +41,7 @@ function selectLanguage(lang: ArticleLanguage) {
       aria-haspopup="listbox"
       aria-expanded={open}
       aria-label="เลือกภาษาของบทความ"
-      class="inline-flex h-9 w-full items-center justify-between gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+      class="inline-flex h-9 w-full items-center justify-between gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis"
     >
       <span class="inline-flex min-w-0 items-center gap-1.5">
         <Languages class="h-3.5 w-3.5 shrink-0 text-ink-subtle" />

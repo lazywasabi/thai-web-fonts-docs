@@ -1,7 +1,6 @@
 <script lang="ts">
-import { ChevronLeft, ChevronRight, Search, X } from '@lucide/svelte';
-import { cubicOut } from 'svelte/easing';
-import { fly } from 'svelte/transition';
+import { ChevronLeft, ChevronRight, Search } from '@lucide/svelte';
+import BottomSheet from '../BottomSheet.svelte';
 import CopyButton from '../CopyButton.svelte';
 import WeightSlider from '../WeightSlider.svelte';
 
@@ -175,11 +174,6 @@ const showWeightSlider = $derived(hasVarWeight || sortedWeights.length > 1);
 
 function handleKeydown(e: KeyboardEvent) {
   if (selectedGlyph === null) return;
-  if (e.key === 'Escape') {
-    e.preventDefault();
-    closeModal();
-    return;
-  }
   if (
     e.target instanceof HTMLInputElement ||
     e.target instanceof HTMLTextAreaElement
@@ -277,50 +271,33 @@ function handleKeydown(e: KeyboardEvent) {
       {@const htmlHex = `&#x${selectedGlyph.toString(16).toUpperCase()};`}
       {@const cssEscape = formatCssEscape(selectedGlyph)}
 
-      <div
-        role="region"
-        aria-label="รายละเอียดอักขระ"
-        in:fly={{ y: 24, duration: 200, easing: cubicOut }}
-        out:fly={{ y: 16, duration: 150, easing: cubicOut }}
-        class="pointer-events-none fixed inset-x-0 bottom-0 z-40 sm:px-6 sm:pb-4"
+      <BottomSheet
+        open={true}
+        onClose={closeModal}
+        variant="floating"
+        ariaLabel="รายละเอียดอักขระ"
+        closeAriaLabel="ปิดรายละเอียดอักขระ"
+        bodyClass="flex flex-col gap-4 p-4 pb-5 sm:flex-row sm:items-stretch sm:p-5"
       >
-        <div
-          class="pointer-events-auto mx-auto w-full max-w-2xl rounded-t-2xl border border-b-0 border-line bg-canvas/95 shadow-2xl backdrop-blur-md sm:rounded-2xl sm:border"
-        >
-          <!-- Sheet Header -->
-          <div
-            class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5"
-          >
-            <div class="flex min-w-0 items-center gap-2">
-              <span class="font-mono text-sm font-semibold text-ink sm:text-base">
-                {hexCode}
-              </span>
-              {#if selectedCategoryLabel}
-                <span
-                  class="truncate rounded-full bg-surface-muted px-2.5 py-0.5 text-xs text-ink-muted"
-                >
-                  {selectedCategoryLabel}
-                </span>
-              {/if}
-              {#if selectedIndex >= 0}
-                <span class="hidden font-mono text-xs text-ink-subtle sm:inline">
-                  · {selectedIndex + 1} / {visibleGlyphs.length}
-                </span>
-              {/if}
-            </div>
-            <button
-              type="button"
-              onclick={closeModal}
-              aria-label="ปิดรายละเอียดอักขระ"
-              class="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+        {#snippet header()}
+          <span class="font-mono text-sm font-semibold text-ink sm:text-base">
+            {hexCode}
+          </span>
+          {#if selectedCategoryLabel}
+            <span
+              class="truncate rounded-full bg-surface-muted px-2.5 py-0.5 text-xs text-ink-muted"
             >
-              <X class="h-4 w-4" />
-            </button>
-          </div>
+              {selectedCategoryLabel}
+            </span>
+          {/if}
+          {#if selectedIndex >= 0}
+            <span class="hidden font-mono text-xs text-ink-subtle sm:inline">
+              · {selectedIndex + 1} / {visibleGlyphs.length}
+            </span>
+          {/if}
+        {/snippet}
 
-          <!-- Sheet Content -->
-          <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-stretch sm:p-5">
-            <!-- Large Glyph Specimen Stage -->
+        <!-- Large Glyph Specimen Stage -->
             <div
               class="relative flex h-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-subtle sm:h-48 sm:w-48"
             >
@@ -438,9 +415,7 @@ function handleKeydown(e: KeyboardEvent) {
                 variant="primary"
               />
             </div>
-          </div>
-        </div>
-      </div>
+      </BottomSheet>
     {/if}
   </div>
 {/if}

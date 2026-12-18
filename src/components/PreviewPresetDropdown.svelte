@@ -12,11 +12,16 @@ interface Props {
   onSelect: (presetId: PreviewPresetId) => void;
   variant?: 'button' | 'embedded';
   align?: 'left' | 'right';
+  open?: boolean;
 }
 
-let { value, onSelect, variant = 'button', align = 'left' }: Props = $props();
-
-let open = $state(false);
+let {
+  value,
+  onSelect,
+  variant = 'button',
+  align = 'left',
+  open = $bindable(false),
+}: Props = $props();
 
 const activeLabel = $derived.by(() => {
   if (value === 'custom') return 'กำหนดเอง';
@@ -48,7 +53,7 @@ function selectPreset(presetId: PreviewPresetId) {
       aria-label="เลือกชุดข้อความตัวอย่าง"
       class={variant === 'embedded'
         ? 'inline-flex items-center gap-1 rounded-l-xl px-3 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink'
-        : 'inline-flex h-9 w-full items-center justify-between gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink'}
+        : 'inline-flex h-9 w-full items-center justify-between gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis'}
     >
       {#if variant === 'button'}
         <span class="inline-flex min-w-0 items-center gap-1.5">

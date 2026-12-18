@@ -74,6 +74,7 @@ let {
 
 let typeDropdownOpen = $state(false);
 let loopDropdownOpen = $state(false);
+let presetDropdownOpen = $state(false);
 let mobilePanel = $state<'none' | 'filters' | 'display'>('none');
 let isSwitchingPanel = $state(false);
 
@@ -276,7 +277,11 @@ onMount(() => {
         ? 'grid-rows-[1fr] opacity-100'
         : 'pointer-events-none grid-rows-[0fr] opacity-0'} lg:pointer-events-auto lg:block lg:opacity-100"
     >
-      <div class="min-h-0 overflow-hidden lg:overflow-visible">
+      <div
+        class="min-h-0 {presetDropdownOpen
+          ? 'overflow-visible'
+          : 'overflow-hidden lg:overflow-visible'}"
+      >
         <div class="mt-3 border-t border-line-subtle pt-3 lg:mt-0 lg:border-t-0 lg:pt-0">
       <!-- Row 1: Search (desktop), Preview Text, Font Size, View Mode (mobile) -->
       <div class="grid gap-3 lg:grid-cols-12 lg:items-center">
@@ -311,6 +316,7 @@ onMount(() => {
           class="flex items-center rounded-xl border border-line bg-surface-subtle transition-colors focus-within:border-line-strong focus-within:bg-canvas lg:col-span-5"
         >
           <PreviewPresetDropdown
+            bind:open={presetDropdownOpen}
             value={selectedPreset}
             onSelect={handlePresetSelect}
             variant="embedded"

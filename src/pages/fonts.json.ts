@@ -35,7 +35,7 @@ export const GET: APIRoute = async ({ site }) => {
         loop: f.loop,
         author: f.author,
         license: parseMarkdownLink(f.license),
-        website: f.website ?? null,
+        website: parseMarkdownLink(f.website)?.url ?? null,
         source: f.source ?? null,
         thaifaces: f.thaifaces ?? null,
         external: Boolean(f.external),
