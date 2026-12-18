@@ -1,7 +1,18 @@
 <script lang="ts">
-import { RotateCcw, Shuffle } from '@lucide/svelte';
-import { onMount } from 'svelte';
 import {
+  BookOpen,
+  PenLine,
+  RotateCcw,
+  Shuffle,
+  SlidersHorizontal,
+  X,
+} from '@lucide/svelte';
+import { onMount } from 'svelte';
+import { cubicOut } from 'svelte/easing';
+import { fade, fly } from 'svelte/transition';
+import {
+  type ArticleLanguage,
+  getArticleText,
   getPreviewPresetText,
   getRandomThai,
   isPresetRandomizable,
@@ -11,8 +22,10 @@ import {
   type PreviewPresetSelection,
   saveStoredPreview,
 } from '../../lib/preview-texts';
+import ArticleLanguageDropdown from '../ArticleLanguageDropdown.svelte';
 import PreviewPresetDropdown from '../PreviewPresetDropdown.svelte';
 import RangeSlider from '../RangeSlider.svelte';
+import SegmentedToggle, { type ToggleOption } from '../SegmentedToggle.svelte';
 import WeightSlider from '../WeightSlider.svelte';
 
 interface Props {
@@ -35,15 +48,40 @@ let {
   previewFontFamily,
 }: Props = $props();
 
-const DEFAULT_SPECIMEN = PREVIEW_THAI[0];
-const WATERFALL_SIZES = [48, 36, 24, 18, 14];
+type SpecimenMode = 'editor' | 'article';
 
+const DEFAULT_SPECIMEN = PREVIEW_THAI[0];
+const WATERFALL_SIZES = [48, 36, 24, 18, 16, 14];
+const DEFAULT_EDITOR_SIZE = 42;
+const DEFAULT_EDITOR_LINE_HEIGHT = 1.7;
+const DEFAULT_ARTICLE_SIZE = 18;
+const DEFAULT_ARTICLE_LINE_HEIGHT = 1.75;
+
+const MODE_OPTIONS: ToggleOption<SpecimenMode>[] = [
+  { value: 'editor', label: 'ทดลองพิมพ์', icon: PenLine },
+  { value: 'article', label: 'บทความ', icon: BookOpen },
+];
+
+let activeMode = $state<SpecimenMode>('editor');
+
+// Editor mode state
 let selectedPreset = $state<PreviewPresetSelection>('thai');
 let specimenText = $state('');
-let specimenSize = $state(42);
-let specimenWeight = $state(defaultWeight);
+let editorSize = $state(DEFAULT_EDITOR_SIZE);
+let editorWeight = $state(defaultWeight);
+let editorLineHeight = $state(DEFAULT_EDITOR_LINE_HEIGHT);
+let editorWidth = $state(100);
+
+// Article mode state
+let articleLanguage = $state<ArticleLanguage>('thai');
+let articleText = $state(getArticleText('thai'));
+let articleSize = $state(DEFAULT_ARTICLE_SIZE);
+let articleWeight = $state(defaultWeight);
+let articleLineHeight = $state(DEFAULT_ARTICLE_LINE_HEIGHT);
+let articleWidth = $state(100);
+
 let renderedWeight = $state(defaultWeight);
-let specimenWidth = $state(100);
+let mobileSheetOpen = $state(false);
 let initializedStorage = $state(false);
 let visibleWeights = $state<Record<number, boolean>>({});
 const loadedStaticWeights = new Set<number>([defaultWeight]);
@@ -71,7 +109,7 @@ function prefetchStaticWeights() {
 }
 
 $effect(() => {
-  const targetWeight = specimenWeight;
+  const targetWeight = activeWeight;
   if (hasVarWeight || loadedStaticWeights.has(targetWeight)) {
     renderedWeight = targetWeight;
     return;
@@ -127,11 +165,18 @@ let initialUnmodifiedState: {
 const hasVarWeight = $derived(Boolean(variable?.weight));
 const hasVarWidth = $derived(Boolean(variable?.width));
 const sortedWeights = $derived([...weights].sort((a, b) => a - b));
-const staticWeightIndex = $derived.by(() => {
-  const idx = sortedWeights.indexOf(specimenWeight);
-  return Math.max(idx, 0);
-});
-const canShufflePreset = $derived(isPresetRandomizable(selectedPreset));
+const activeWeight = $derived(
+  activeMode === 'article' ? articleWeight : editorWeight,
+);
+const activeWidth = $derived(
+  activeMode === 'article' ? articleWidth : editorWidth,
+);
+const canShufflePreset = $derived(
+  activeMode === 'editor' && isPresetRandomizable(selectedPreset),
+);
+const articleParagraphs = $derived(
+  articleText.split('\n\n').filter((p) => p.trim() !== ''),
+);
 const singleLineSpecimen = $derived(
   !initializedStorage
     ? ''
@@ -143,10 +188,34 @@ function handlePresetSelect(presetId: PreviewPresetId) {
   specimenText = getPreviewPresetText(presetId, specimenText);
 }
 
+function handleArticleLanguageChange(lang: ArticleLanguage) {
+  articleLanguage = lang;
+  articleText = getArticleText(lang);
+}
+
 function handleShuffleSpecimen() {
-  if (selectedPreset === 'custom' || !isPresetRandomizable(selectedPreset))
+  if (
+    activeMode !== 'editor' ||
+    selectedPreset === 'custom' ||
+    !isPresetRandomizable(selectedPreset)
+  ) {
     return;
+  }
   specimenText = getPreviewPresetText(selectedPreset, specimenText);
+}
+
+function handleReset() {
+  if (activeMode === 'article') {
+    articleSize = DEFAULT_ARTICLE_SIZE;
+    articleWeight = defaultWeight;
+    articleLineHeight = DEFAULT_ARTICLE_LINE_HEIGHT;
+    articleWidth = 100;
+  } else {
+    editorSize = DEFAULT_EDITOR_SIZE;
+    editorWeight = defaultWeight;
+    editorLineHeight = DEFAULT_EDITOR_LINE_HEIGHT;
+    editorWidth = 100;
+  }
 }
 
 $effect(() => {
@@ -178,95 +247,267 @@ onMount(() => {
 });
 </script>
 
-<div class="space-y-8">
-  <!-- Controls -->
-  <div
-    class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8"
-  >
-    <div
-      class="grid flex-1 gap-5 sm:grid-cols-2 {hasVarWidth
-        ? 'lg:grid-cols-3'
-        : 'lg:grid-cols-2'}"
-    >
-      <!-- Font Size -->
+{#snippet formatSliders(idPrefix: string, sliderSize: 'sm' | 'md')}
+  {#if activeMode === 'editor'}
+    <!-- Editor Font Size (12-120px) -->
+    <RangeSlider
+      id="{idPrefix}-size"
+      label="ขนาด"
+      size={sliderSize}
+      bind:value={editorSize}
+      displayValue={`${editorSize}px`}
+      min={12}
+      max={120}
+    />
+
+    <!-- Editor Weight -->
+    <WeightSlider
+      id="{idPrefix}-weight"
+      size={sliderSize}
+      bind:value={editorWeight}
+      {weights}
+      {defaultWeight}
+      variableWeight={variable?.weight}
+      {weightLabels}
+      onPrefetchStatic={prefetchStaticWeights}
+    />
+
+    <!-- Editor Variable Width (paired next to Weight) -->
+    {#if hasVarWidth && variable?.width}
       <RangeSlider
-        id="spec-size"
-        label="ขนาด"
-        bind:value={specimenSize}
-        displayValue={`${specimenSize}px`}
-        min={12}
-        max={120}
+        id="{idPrefix}-width"
+        label="ความกว้าง"
+        size={sliderSize}
+        bind:value={editorWidth}
+        displayValue={`${editorWidth}%`}
+        min={variable.width.min}
+        max={variable.width.max}
+        step={0.5}
       />
+    {/if}
 
-      <!-- Weight -->
-      <WeightSlider
-        id="spec-weight"
-        bind:value={specimenWeight}
-        {weights}
-        {defaultWeight}
-        variableWeight={variable?.weight}
-        {weightLabels}
-        onPrefetchStatic={prefetchStaticWeights}
+    <!-- Editor Line Height -->
+    <RangeSlider
+      id="{idPrefix}-line-height"
+      label="ระยะบรรทัด"
+      size={sliderSize}
+      bind:value={editorLineHeight}
+      displayValue={editorLineHeight.toFixed(2)}
+      min={1.0}
+      max={2.5}
+      step={0.05}
+    />
+  {:else}
+    <!-- Article Font Size (12-36px) -->
+    <RangeSlider
+      id="{idPrefix}-article-size"
+      label="ขนาด"
+      size={sliderSize}
+      bind:value={articleSize}
+      displayValue={`${articleSize}px`}
+      min={12}
+      max={36}
+    />
+
+    <!-- Article Weight -->
+    <WeightSlider
+      id="{idPrefix}-article-weight"
+      size={sliderSize}
+      bind:value={articleWeight}
+      {weights}
+      {defaultWeight}
+      variableWeight={variable?.weight}
+      {weightLabels}
+      onPrefetchStatic={prefetchStaticWeights}
+    />
+
+    <!-- Article Variable Width (paired next to Weight) -->
+    {#if hasVarWidth && variable?.width}
+      <RangeSlider
+        id="{idPrefix}-article-width"
+        label="ความกว้าง"
+        size={sliderSize}
+        bind:value={articleWidth}
+        displayValue={`${articleWidth}%`}
+        min={variable.width.min}
+        max={variable.width.max}
+        step={0.5}
       />
+    {/if}
 
-      <!-- Variable Width (if supported) -->
-      {#if hasVarWidth && variable?.width}
-        <RangeSlider
-          id="spec-width"
-          label="ความกว้าง"
-          bind:value={specimenWidth}
-          displayValue={`${specimenWidth}%`}
-          min={variable.width.min}
-          max={variable.width.max}
-          step={0.5}
-          class="sm:col-span-2 lg:col-span-1"
-        />
-      {/if}
+    <!-- Article Line Height -->
+    <RangeSlider
+      id="{idPrefix}-article-line-height"
+      label="ระยะบรรทัด"
+      size={sliderSize}
+      bind:value={articleLineHeight}
+      displayValue={articleLineHeight.toFixed(2)}
+      min={1.0}
+      max={2.5}
+      step={0.05}
+    />
+  {/if}
+{/snippet}
+
+<div class="space-y-8">
+  <!-- Unified Interactive Specimen Card -->
+  <div class="overflow-hidden rounded-2xl border border-line bg-surface">
+    <!-- Toolbar -->
+    <div class="border-b border-line bg-surface-subtle/70">
+      <!-- Mobile Toolbar (< md) -->
+      <div class="md:hidden">
+        <!-- Mobile Row 1: Mode Toggle -->
+        <div class="flex items-center px-3.5 py-2.5">
+          <SegmentedToggle
+            options={MODE_OPTIONS}
+            bind:value={activeMode}
+            size="xs"
+            rounded="lg"
+            bordered={true}
+            class="h-8"
+            ariaLabel="โหมดการแสดงผล"
+          />
+        </div>
+
+        <!-- Mobile Row 2: Preset/Language + Shuffle on Left, Format Sheet Trigger on Right -->
+        <div
+          class="flex items-center justify-between gap-2 border-t border-line/70 px-3.5 py-2"
+        >
+          <div class="flex min-w-0 items-center gap-1.5">
+            {#if activeMode === 'editor'}
+              <PreviewPresetDropdown
+                value={selectedPreset}
+                onSelect={handlePresetSelect}
+                variant="button"
+                align="left"
+              />
+              <button
+                type="button"
+                onclick={handleShuffleSpecimen}
+                disabled={!canShufflePreset}
+                aria-label="สุ่มข้อความตัวอย่าง"
+                title={canShufflePreset
+                  ? 'สุ่มข้อความตัวอย่าง'
+                  : 'ชุดข้อความนี้ไม่สามารถสุ่มได้'}
+                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink-secondary"
+              >
+                <Shuffle class="h-3.5 w-3.5" />
+              </button>
+            {:else}
+              <ArticleLanguageDropdown
+                value={articleLanguage}
+                onSelect={handleArticleLanguageChange}
+                align="left"
+              />
+            {/if}
+          </div>
+
+          <button
+            type="button"
+            onclick={() => (mobileSheetOpen = true)}
+            aria-expanded={mobileSheetOpen}
+            aria-controls="specimen-format-sheet"
+            class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+          >
+            <SlidersHorizontal class="h-3.5 w-3.5 shrink-0" />
+            <span>ปรับรูปแบบ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Toolbar (md+) -->
+      <div class="hidden md:block">
+        <!-- Top Row: Mode Switcher + Content Controls (Preset/Language + Shuffle) -->
+        <div class="flex items-center justify-between gap-3 px-5 py-3">
+          <SegmentedToggle
+            options={MODE_OPTIONS}
+            bind:value={activeMode}
+            size="sm"
+            rounded="lg"
+            bordered={true}
+            class="h-9"
+            ariaLabel="โหมดการแสดงผล"
+          />
+
+          <div class="flex items-center gap-1.5">
+            {#if activeMode === 'editor'}
+              <PreviewPresetDropdown
+                value={selectedPreset}
+                onSelect={handlePresetSelect}
+                variant="button"
+                align="right"
+              />
+              <button
+                type="button"
+                onclick={handleShuffleSpecimen}
+                disabled={!canShufflePreset}
+                title={canShufflePreset
+                  ? 'สุ่มข้อความตัวอย่าง'
+                  : 'ชุดข้อความนี้ไม่สามารถสุ่มได้'}
+                class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink-secondary"
+              >
+                <Shuffle class="h-3.5 w-3.5 shrink-0" />
+                <span>สุ่ม</span>
+              </button>
+            {:else}
+              <ArticleLanguageDropdown
+                value={articleLanguage}
+                onSelect={handleArticleLanguageChange}
+                align="right"
+              />
+            {/if}
+          </div>
+        </div>
+
+        <!-- Sliders Row + Reset -->
+        <div
+          class="flex items-center gap-6 border-t border-line/70 px-5 py-3.5"
+        >
+          <div
+            class="grid flex-1 gap-x-6 gap-y-3 {hasVarWidth
+              ? 'grid-cols-4'
+              : 'grid-cols-3'}"
+          >
+            {@render formatSliders('desktop', 'sm')}
+          </div>
+
+          <button
+            type="button"
+            onclick={handleReset}
+            title="รีเซ็ตค่าตัวอักษร"
+            class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+          >
+            <RotateCcw class="h-3.5 w-3.5 shrink-0" />
+            <span>รีเซ็ต</span>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div class="flex w-full items-center justify-end gap-2 lg:w-auto lg:shrink-0">
-      <PreviewPresetDropdown
-        value={selectedPreset}
-        onSelect={handlePresetSelect}
-        variant="button"
-        align="right"
-      />
-      <button
-        type="button"
-        onclick={handleShuffleSpecimen}
-        disabled={!canShufflePreset}
-        title={canShufflePreset ? 'สุ่มข้อความตัวอย่าง' : 'ชุดข้อความนี้ไม่สามารถสุ่มได้'}
-        class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink-secondary"
-      >
-        <Shuffle class="h-3.5 w-3.5 shrink-0" />
-        <span>สุ่ม</span>
-      </button>
-      <button
-        type="button"
-        onclick={() => {
-          specimenSize = 42;
-          specimenWeight = defaultWeight;
-          specimenWidth = 100;
-        }}
-        class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
-      >
-        <RotateCcw class="h-3.5 w-3.5 shrink-0" />
-        <span>รีเซ็ต</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Editable Specimen Box -->
-  <div class="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-    <textarea
-      bind:value={specimenText}
-      oninput={() => (selectedPreset = 'custom')}
-      rows="4"
-      spellcheck={false}
-      aria-label="ทดลองพิมพ์ข้อความ"
-      class="min-h-48 max-h-[40rem] w-full resize-y bg-transparent py-[0.25em] text-ink placeholder-ink-subtle focus:outline-none"
-      style="font-family: {previewFontFamily}; font-size: {specimenSize}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
-    ></textarea>
+    <!-- Content Canvas -->
+    {#if activeMode === 'editor'}
+      <textarea
+        bind:value={specimenText}
+        oninput={() => (selectedPreset = 'custom')}
+        rows="4"
+        spellcheck={false}
+        aria-label="ทดลองพิมพ์ข้อความ"
+        placeholder="พิมพ์ข้อความที่ต้องการทดลอง..."
+        class="block min-h-48 max-h-[40rem] w-full resize-y bg-transparent p-4 text-ink placeholder-ink-subtle focus:outline-none sm:p-6 lg:p-7"
+        style="font-family: {previewFontFamily}; font-size: {editorSize}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${editorWidth}%` : 'normal'}; line-height: {editorLineHeight};"
+      ></textarea>
+    {:else}
+      <div class="px-5 py-7 sm:px-8 sm:py-10">
+        <article
+          class="mx-auto max-w-2xl space-y-[1.15em] text-ink"
+          style="font-family: {previewFontFamily}; font-size: {articleSize}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${articleWidth}%` : 'normal'}; line-height: {articleLineHeight};"
+        >
+          {#each articleParagraphs as paragraph}
+            <p>{paragraph}</p>
+          {/each}
+        </article>
+      </div>
+    {/if}
   </div>
 
   <!-- Waterfall & Weights -->
@@ -280,7 +521,7 @@ onMount(() => {
           <span class="w-14 shrink-0 font-mono text-xs text-ink-subtle">{sz}px</span>
           <p
             class="min-w-0 flex-1 truncate py-[0.25em] text-ink"
-            style="font-family: {previewFontFamily}; font-size: {sz}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
+            style="font-family: {previewFontFamily}; font-size: {sz}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${activeWidth}%` : 'normal'}; line-height: 1.7;"
           >
             {singleLineSpecimen || '\u00A0'}
           </p>
@@ -307,7 +548,7 @@ onMount(() => {
             </span>
             <p
               class="min-w-0 flex-1 truncate py-[0.25em] text-2xl text-ink"
-              style="{shouldLoadWeight ? `font-family: ${previewFontFamily}; ` : ''}font-weight: {w}; font-stretch: {hasVarWidth ? `${specimenWidth}%` : 'normal'}; line-height: 1.7;"
+              style="{shouldLoadWeight ? `font-family: ${previewFontFamily}; ` : ''}font-weight: {w}; font-stretch: {hasVarWidth ? `${activeWidth}%` : 'normal'}; line-height: 1.7;"
             >
               {singleLineSpecimen || '\u00A0'}
             </p>
@@ -317,3 +558,66 @@ onMount(() => {
     </div>
   {/if}
 </div>
+
+<svelte:window
+  onkeydown={(e) => {
+    if (e.key === 'Escape' && mobileSheetOpen) {
+      mobileSheetOpen = false;
+    }
+  }}
+/>
+
+<!-- Mobile Format Bottom Sheet (< md) -->
+{#if mobileSheetOpen}
+  <button
+    type="button"
+    aria-label="ปิดหน้าต่างปรับรูปแบบ"
+    onclick={() => (mobileSheetOpen = false)}
+    transition:fade={{ duration: 150 }}
+    class="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] md:hidden"
+  ></button>
+
+  <div
+    id="specimen-format-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-label="ปรับรูปแบบตัวอักษร"
+    in:fly={{ y: 24, duration: 200, easing: cubicOut }}
+    out:fly={{ y: 16, duration: 150, easing: cubicOut }}
+    class="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-line bg-canvas shadow-2xl md:hidden"
+  >
+    <div class="flex items-center justify-between border-b border-line px-4 py-3">
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-semibold text-ink">ปรับรูปแบบ</span>
+        <span
+          class="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
+        >
+          {activeMode === 'article' ? 'บทความ' : 'ทดลองพิมพ์'}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          onclick={handleReset}
+          class="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+        >
+          <RotateCcw class="h-3 w-3 shrink-0" />
+          <span>รีเซ็ต</span>
+        </button>
+        <button
+          type="button"
+          onclick={() => (mobileSheetOpen = false)}
+          aria-label="ปิด"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+        >
+          <X class="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+
+    <div class="max-h-[65vh] space-y-4 overflow-y-auto px-5 py-5">
+      {@render formatSliders('mobile', 'md')}
+    </div>
+  </div>
+{/if}

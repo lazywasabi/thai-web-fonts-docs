@@ -100,6 +100,47 @@ export function getRandomMixed(exclude?: string): string {
   return getRandomFromList(PREVIEW_MIXED, exclude);
 }
 
+export type ArticleLanguage = 'thai' | 'english' | 'mixed';
+
+export const ARTICLE_LANGUAGE_OPTIONS: {
+  id: ArticleLanguage;
+  label: string;
+}[] = [
+  { id: 'thai', label: 'ภาษาไทย' },
+  { id: 'english', label: 'ภาษาอังกฤษ' },
+  { id: 'mixed', label: 'ผสม' },
+];
+
+export const ARTICLES: Record<ArticleLanguage, string> = {
+  thai: `ขบวนรถไฟสายเหนือค่อย ๆ เคลื่อนตัวออกจากชานชาลาในยามเช้ามืด แสงสีส้มอ่อนของรุ่งอรุณเริ่มทาบขอบฟ้า ทะเลหมอกบาง ๆ ลอยอ้อยอิ่งอยู่เหนือทุ่งนาและทิวเขาไกลสุดสายตา เสียงล้อเหล็กกระทบกับรางดังเป็นทำนองคุ้นเคย ชวนให้ผู้โดยสารที่ยังงัวเงียค่อย ๆ ปรับจังหวะการหายใจให้ช้าลงตามความเร็วของขบวนรถ
+
+ผู้โดยสารริมหน้าต่างเปิดม่านผ้าฝ้ายออกรับลมเย็น พลางหยิบหนังสือเล่มโปรดขึ้นมาอ่านฆ่าเวลา ตัวอักษรเรียงร้อยเป็นเรื่องราวการเดินทางอันเงียบสงบ ชวนให้เผลอคิดถึงหมู่บ้านเล็ก ๆ กลางหุบเขาที่เคยไปเยือนเมื่อหลายปีก่อน กลิ่นกาแฟคั่วสดจากตู้เสบียงลอยผ่านมาตามทางเดินแคบ ๆ เติมความอบอุ่นให้กับเช้าที่อากาศเย็นจัด
+
+เมื่อรถไฟลอดผ่านอุโมงค์หินอันมืดสนิทแล้วโผล่พ้นออกสู่แสงแดดจ้า ภาพเบื้องหน้าคือสะพานเหล็กสีขาวทอดข้ามลำธารใสแจ๋วที่ไหลคดเคี้ยวลงมาจากยอดดอย ชาวบ้านริมทางกำลังเตรียมแปลงผักรับแสงแรกของวันอย่างไม่รีบร้อน
+
+ฤดูกาลอาจหมุนเปลี่ยนไปทุกปี ผู้คนบนขบวนรถอาจผลัดเปลี่ยนหน้ากันไปในแต่ละเที่ยวเดินทาง แต่ความรู้สึกตื่นเต้นปนสงบทุกครั้งที่ได้มองโลกเคลื่อนผ่านกรอบหน้าต่างสี่เหลี่ยมยังคงชัดเจนเหมือนวันแรกเสมอ`,
+
+  english: `Saturday morning began quietly at the corner bakery, where warm light spilled across wooden tables and the faint hum of an espresso grinder filled the room. Outside, a light drizzle dotted the pavement, turning the usually busy street into a calm reflection of umbrellas and passing bicycles.
+
+Near the window, a linen notebook lay open beside a ceramic mug and a flaky almond croissant. Months of scattered sketches and margin notes were finally coming together into a plan for an independent neighborhood journal—something unhurried, printed on crisp off-white paper, and dedicated to everyday stories that rarely made the front page.
+
+At the next table, two regulars debated the best walking route through the botanical gardens while a fresh tray of sourdough loaves cooled on the counter. Every few minutes the brass bell above the door chimed softly, welcoming another neighbor shaking rain from their coat and ordering their usual morning cup.
+
+By noon the clouds began to part, leaving bright patches of blue between the rooftops. Three full pages of fresh ideas sat neatly on the page, offering a quiet reminder that the clearest thoughts often arrive on an ordinary morning with nowhere else to be.`,
+
+  mixed: `ทริป Kyoto รอบนี้เราตั้งใจตื่นตั้งแต่ 06:30 น. เพื่อออกไปเดินเล่นแถว Arashiyama ก่อนที่นักท่องเที่ยวกลุ่มใหญ่จะเดินทางมาถึง อากาศช่วงปลายเดือนพฤศจิกายนเย็นกำลังดี ประมาณ 12–14°C มีหมอกบาง ๆ ลอยเหนือผิวน้ำของแม่น้ำ Katsura และใบเมเปิลสีแดงสดเริ่มร่วงลงมาตามทางเดินหิน
+
+ระหว่างทางกลับเข้าเมือง เราแวะคาเฟ่เล็ก ๆ ใกล้สถานี Karasuma ที่เสิร์ฟ Hand-drip Coffee คู่กับ Matcha Terrine เนื้อเนียน บรรยากาศเงียบสงบจนได้นั่งเขียน Travel Journal และเปิดดู Guidebook วางแผนเดินเล่นในช่วงบ่ายต่ออีกเกือบชั่วโมง
+
+ช่วงบ่ายเราเดินต่อไปยังย่าน Teramachi และ Kawaramachi เพื่อแวะชมร้านเครื่องเขียนท้องถิ่น ปากกาหมึกซึม และหนังสือ Design Books หายากหลายเล่ม ก่อนจะแวะพักจิบชาเขียวอุ่น ๆ ที่ร้านเล็ก ๆ ซ่อนตัวอยู่ในตรอกแคบหลังวัดเก่า
+
+ปิดท้ายวันด้วยราเมนซุปโชยุร้อน ๆ หนึ่งชามพร้อมเกี๊ยวซ่ากรอบนอกนุ่มใน ก่อนเดินกลับโรงแรมใต้แสงไฟถนนสีส้มอุ่น ๆ เป็นทริป Slow Travel ที่เรียบง่าย ไม่ต้องรีบเช็กอินให้ครบทุกจุด แต่กลับประทับใจและจำรายละเอียดได้แม่นยำกว่าที่เคย`,
+};
+
+export function getArticleText(lang: ArticleLanguage): string {
+  return ARTICLES[lang];
+}
+
 export type PreviewPresetId =
   | 'thai'
   | 'english'

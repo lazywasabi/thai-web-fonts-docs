@@ -15,6 +15,7 @@ interface Props {
   onchange?: (value: T) => void;
   ariaLabel?: string;
   size?: 'xs' | 'sm' | 'icon';
+  rounded?: 'lg' | 'xl';
   bordered?: boolean;
   class?: string;
 }
@@ -25,6 +26,7 @@ let {
   onchange,
   ariaLabel,
   size = 'xs',
+  rounded = 'xl',
   bordered = false,
   class: className = '',
 }: Props = $props();
@@ -73,7 +75,8 @@ $effect(() => {
 
 <div
   bind:this={containerEl}
-  class="relative inline-flex items-center bg-surface-muted {size === 'icon'
+  class="relative inline-flex items-center bg-surface-muted {size === 'icon' ||
+  rounded === 'lg'
     ? 'rounded-lg'
     : 'rounded-xl'} {bordered
     ? 'border border-line p-0.5'
@@ -85,7 +88,7 @@ $effect(() => {
     <div
       aria-hidden="true"
       class="pointer-events-none absolute left-0 bg-canvas shadow-xs {size ===
-      'icon'
+        'icon' || rounded === 'lg'
         ? 'rounded-md'
         : 'rounded-lg'} {bordered
         ? 'top-0.5 bottom-0.5'
@@ -113,8 +116,8 @@ $effect(() => {
       'icon'
         ? 'rounded-md p-1.5'
         : size === 'sm'
-          ? 'gap-1 rounded-lg px-2.5 py-1 text-sm'
-          : 'gap-1.5 rounded-lg px-3 py-1.5 text-xs'} {isActive
+          ? `gap-1.5 px-2.5 py-1 text-sm ${rounded === 'lg' ? 'rounded-md' : 'rounded-lg'}`
+          : `gap-1.5 px-3 py-1.5 text-xs ${rounded === 'lg' ? 'rounded-md' : 'rounded-lg'}`} {isActive
         ? 'text-ink'
         : 'text-ink-muted hover:text-ink'}"
     >
