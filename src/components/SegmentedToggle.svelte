@@ -87,10 +87,12 @@ $effect(() => {
   {#if indicatorStyle.width > 0}
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute left-0 bg-canvas shadow-xs {size ===
+      class="pointer-events-none absolute left-0 bg-canvas shadow-sm {size ===
         'icon' || rounded === 'lg'
         ? 'rounded-md'
-        : 'rounded-lg'} {bordered
+        : bordered
+          ? 'rounded-[9px]'
+          : 'rounded-lg'} {bordered
         ? 'top-0.5 bottom-0.5'
         : 'top-1 bottom-1'} {ready
         ? 'transition-[transform,width] duration-200 ease-out motion-reduce:transition-none'
