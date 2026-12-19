@@ -192,3 +192,10 @@ export const TYPE_LABELS: Record<string, string> = {
   monospace: 'Monospace',
   cursive: 'Cursive',
 };
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  body: 'เนื้อหา',
+  heading: 'หัวเรื่อง',
+  display: 'ดิสเพลย์',
+  handwriting: 'ลายมือ',
+};

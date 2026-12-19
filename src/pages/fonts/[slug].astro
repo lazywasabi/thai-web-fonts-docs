@@ -4,6 +4,7 @@ import { Code2, Download, ExternalLink, Heart } from '@lucide/astro';
 import FontDetailTabs from '../../components/FontDetailTabs.svelte';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
+  CATEGORY_LABELS,
   CDN_BASE,
   getDownloadUrl,
   getFontFiles,
@@ -193,6 +194,14 @@ const fontJsonLd = [
           <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
             {loopLabel}
           </span>
+          {
+            f.category.length < 4 &&
+              f.category.map((cat) => (
+                <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
+                  {CATEGORY_LABELS[cat] ?? cat}
+                </span>
+              ))
+          }
           {f.variable && (
             <span class="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent-ink">
               Variable Font

@@ -12,6 +12,9 @@ const fonts = defineCollection({
       namespace: z.string(),
       type: z.enum(['sans-serif', 'serif', 'monospace', 'cursive']),
       loop: z.enum(['looped', 'loopless']),
+      category: z
+        .array(z.enum(['body', 'heading', 'display', 'handwriting']))
+        .min(1),
       author: z.string(),
       thaifaces: z.string().optional(),
       website: z.string().optional(),

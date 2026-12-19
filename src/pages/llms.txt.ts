@@ -54,7 +54,7 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     ...sortedFonts.map(
       (entry) =>
-        `- [${entry.data.font.title} (${entry.data.font.titleThai})](${origin}/fonts/${entry.id}.md): ${entry.data.font.type}, ${entry.data.font.loop}${entry.data.font.variable ? ', variable' : ''}`,
+        `- [${entry.data.font.title} (${entry.data.font.titleThai})](${origin}/fonts/${entry.id}.md): ${entry.data.font.type}, ${entry.data.font.loop}, ${entry.data.font.category.join('/')}${entry.data.font.variable ? ', variable' : ''}`,
     ),
     '',
   ];

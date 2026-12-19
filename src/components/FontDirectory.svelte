@@ -10,6 +10,7 @@ import {
 import DirectoryToolbar from './directory/DirectoryToolbar.svelte';
 import FontCard from './directory/FontCard.svelte';
 import {
+  CATEGORY_OPTIONS,
   type DirectoryFontItem,
   isNewFont,
   type LoopStyle,
@@ -27,12 +28,16 @@ let { fonts }: Props = $props();
 
 const DEFAULT_PREVIEW_TEXT = PREVIEW_THAI[0];
 const MAX_PREVIEW_LENGTH = 100;
+const validCategorySet = new Set<string>(
+  CATEGORY_OPTIONS.map((opt) => opt.value),
+);
 const validTypeSet = new Set<string>(TYPE_OPTIONS.map((opt) => opt.value));
 
 let searchQuery = $state('');
 let selectedPreset = $state<PreviewPresetSelection>('thai');
 let previewText = $state('');
 let fontSize = $state(32);
+let selectedCategories = $state<string[]>([]);
 let selectedTypes = $state<string[]>([]);
 let selectedLoop = $state<LoopStyle>('all');
 let variableOnly = $state(false);
@@ -117,6 +122,13 @@ const filteredFonts = $derived.by(() => {
   const q = searchQuery.trim().toLowerCase();
 
   const list = fonts.filter((f) => {
+    if (
+      selectedCategories.length > 0 &&
+      !selectedCategories.some((c) =>
+        f.category.includes(c as (typeof f.category)[number]),
+      )
+    )
+      return false;
     if (selectedTypes.length > 0 && !selectedTypes.includes(f.type))
       return false;
     if (selectedLoop !== 'all' && f.loop !== selectedLoop) return false;
@@ -136,7 +148,8 @@ const filteredFonts = $derived.by(() => {
 });
 
 const activeFilterCount = $derived(
-  selectedTypes.length +
+  selectedCategories.length +
+    selectedTypes.length +
     (selectedLoop !== 'all' ? 1 : 0) +
     (variableOnly ? 1 : 0),
 );
@@ -153,6 +166,7 @@ const effectivePreviewText = $derived(
 
 function resetFilters() {
   searchQuery = '';
+  selectedCategories = [];
   selectedTypes = [];
   selectedLoop = 'all';
   variableOnly = false;
@@ -165,8 +179,10 @@ $effect(() => {
   const params = new URLSearchParams();
   const q = searchQuery.trim();
   if (q) params.set('q', q);
+  if (selectedCategories.length > 0)
+    params.set('category', selectedCategories.join(','));
   if (selectedTypes.length > 0) params.set('type', selectedTypes.join(','));
-  if (selectedLoop !== 'all') params.set('style', selectedLoop);
+  if (selectedLoop !== 'all') params.set('loop', selectedLoop);
   if (variableOnly) params.set('variable', '1');
   if (pinNew) params.set('pinNew', '1');
   if (sortMode !== 'popular') params.set('sort', sortMode);
@@ -209,6 +225,21 @@ onMount(() => {
   const q = params.get('q');
   if (q) searchQuery = q;
 
+  const categoryParam = params.get('category');
+  if (categoryParam) {
+    const parsedCategories = Array.from(
+      new Set(
+        categoryParam
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => validCategorySet.has(s)),
+      ),
+    );
+    if (parsedCategories.length > 0) {
+      selectedCategories = parsedCategories;
+    }
+  }
+
   const typeParam = params.get('type');
   if (typeParam) {
     const parsedTypes = Array.from(
@@ -224,9 +255,9 @@ onMount(() => {
     }
   }
 
-  const styleParam = params.get('style');
-  if (styleParam === 'looped' || styleParam === 'loopless') {
-    selectedLoop = styleParam;
+  const loopParam = params.get('loop');
+  if (loopParam === 'looped' || loopParam === 'loopless') {
+    selectedLoop = loopParam;
   }
 
   const variableParam = params.get('variable');
@@ -318,6 +349,7 @@ onMount(() => {
     bind:selectedPreset
     bind:previewText
     bind:fontSize
+    bind:selectedCategories
     bind:selectedTypes
     bind:selectedLoop
     bind:variableOnly

@@ -33,6 +33,7 @@ export const GET: APIRoute = async ({ site }) => {
         namespace: f.namespace,
         type: f.type,
         loop: f.loop,
+        category: f.category,
         author: f.author,
         license: parseMarkdownLink(f.license),
         website: parseMarkdownLink(f.website)?.url ?? null,
@@ -75,7 +76,17 @@ export const GET: APIRoute = async ({ site }) => {
     fonts,
   };
 
-  return new Response(JSON.stringify(payload, null, 2), {
+  const json = JSON.stringify(payload, null, 2).replace(
+    /"(category|weights)": \[([\s\S]*?)\]/g,
+    (_match, key: string, items: string) =>
+      `"${key}": [${items
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .join(', ')}]`,
+  );
+
+  return new Response(json, {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
     },

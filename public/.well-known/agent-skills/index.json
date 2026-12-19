@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Select and integrate free Thai web fonts (WOFF2, static and variable) from Thai Web Fonts (fonts.wayla.app) via jsDelivr CDN or self-hosted archives.",
       "url": "/.well-known/agent-skills/thai-web-fonts/SKILL.md",
-      "digest": "sha256:2776f9599d312f8e9d6b3173b7ebeefb120d620e79d26e3c8a6c6592a38bdf24"
+      "digest": "sha256:97fe32e11cdf898cceb7d10aa07d103103b20595de09b515995f665a650b6e46"
     }
   ]
 }

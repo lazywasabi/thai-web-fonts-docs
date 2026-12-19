@@ -1,6 +1,7 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 import {
+  CATEGORY_LABELS,
   getDownloadUrl,
   getFontCdnFileUrl,
   getFontFiles,
@@ -31,6 +32,9 @@ export const GET: APIRoute = async ({ props, site }) => {
   const hasVarWidth = Boolean(f.variable?.width);
   const typeLabel = TYPE_LABELS[f.type] ?? f.type;
   const loopLabel = f.loop === 'looped' ? 'Looped (มีหัว)' : 'Loopless (ไม่มีหัว)';
+  const categoryLabel = f.category
+    .map((c) => `${c} (${CATEGORY_LABELS[c] ?? c})`)
+    .join(', ');
 
   const lines: string[] = [
     `# ${f.title} (${f.titleThai})`,
@@ -39,6 +43,7 @@ export const GET: APIRoute = async ({ props, site }) => {
     `- **Namespace:** \`${f.namespace}\``,
     `- **Type:** ${typeLabel}`,
     `- **Loop:** ${loopLabel}`,
+    `- **Category:** ${categoryLabel}`,
     `- **Author:** ${f.author}`,
     `- **Weights:** ${f.weight.weight.join(', ')} (default: ${f.weight.default ?? 400})`,
     `- **Variable Font:** ${

@@ -3,6 +3,8 @@ export interface FontBadge {
   variant?: 'accent' | 'success' | 'warning' | 'danger' | 'neutral';
 }
 
+export type FontCategory = 'body' | 'heading' | 'display' | 'handwriting';
+
 export interface DirectoryFontItem {
   slug: string;
   title: string;
@@ -10,6 +12,7 @@ export interface DirectoryFontItem {
   namespace: string;
   type: 'sans-serif' | 'serif' | 'monospace' | 'cursive';
   loop: 'looped' | 'loopless';
+  category: FontCategory[];
   author: string;
   weightsCount: number;
   defaultWeight: number;
@@ -34,6 +37,13 @@ export const BADGE_VARIANT_CLASSES: Record<
   danger: 'bg-danger-soft text-danger-ink',
   neutral: 'bg-surface-muted text-ink-muted',
 };
+
+export const CATEGORY_OPTIONS: { value: FontCategory; label: string }[] = [
+  { value: 'body', label: 'เนื้อหา' },
+  { value: 'heading', label: 'หัวเรื่อง' },
+  { value: 'display', label: 'ดิสเพลย์' },
+  { value: 'handwriting', label: 'ลายมือ' },
+];
 
 export const TYPE_OPTIONS = [
   { value: 'sans-serif', label: 'Sans-serif' },

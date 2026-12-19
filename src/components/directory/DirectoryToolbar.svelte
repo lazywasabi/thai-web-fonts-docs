@@ -23,6 +23,7 @@ import PreviewPresetDropdown from '../PreviewPresetDropdown.svelte';
 import RangeSlider from '../RangeSlider.svelte';
 import SegmentedToggle, { type ToggleOption } from '../SegmentedToggle.svelte';
 import {
+  CATEGORY_OPTIONS,
   LOOP_OPTIONS,
   type LoopStyle,
   type SortMode,
@@ -35,6 +36,7 @@ interface Props {
   selectedPreset: PreviewPresetSelection;
   previewText: string;
   fontSize: number;
+  selectedCategories: string[];
   selectedTypes: string[];
   selectedLoop: LoopStyle;
   variableOnly: boolean;
@@ -56,6 +58,7 @@ let {
   selectedPreset = $bindable(),
   previewText = $bindable(),
   fontSize = $bindable(),
+  selectedCategories = $bindable(),
   selectedTypes = $bindable(),
   selectedLoop = $bindable(),
   variableOnly = $bindable(),
@@ -72,8 +75,7 @@ let {
   onResetFilters,
 }: Props = $props();
 
-let typeDropdownOpen = $state(false);
-let loopDropdownOpen = $state(false);
+let styleDropdownOpen = $state(false);
 let presetDropdownOpen = $state(false);
 let mobilePanel = $state<'none' | 'filters' | 'display'>('none');
 let isSwitchingPanel = $state(false);
@@ -88,21 +90,20 @@ function toggleMobilePanel(target: 'filters' | 'display') {
   }
 }
 
+function toggleCategory(categoryValue: string) {
+  if (selectedCategories.includes(categoryValue)) {
+    selectedCategories = selectedCategories.filter((c) => c !== categoryValue);
+  } else {
+    selectedCategories = [...selectedCategories, categoryValue];
+  }
+}
+
 function toggleType(typeValue: string) {
   if (selectedTypes.includes(typeValue)) {
     selectedTypes = selectedTypes.filter((t) => t !== typeValue);
   } else {
     selectedTypes = [...selectedTypes, typeValue];
   }
-}
-
-function selectLoop(loopValue: LoopStyle) {
-  if (loopValue !== 'all' && selectedLoop === loopValue) {
-    selectedLoop = 'all';
-  } else {
-    selectedLoop = loopValue;
-  }
-  loopDropdownOpen = false;
 }
 
 function handlePreviewInput(e: Event) {
@@ -134,18 +135,23 @@ function handleShufflePreview() {
   );
 }
 
-const typeButtonLabel = $derived.by(() => {
-  if (selectedTypes.length === 0) return 'ประเภท: ทั้งหมด';
-  if (selectedTypes.length === 1) {
-    const found = TYPE_OPTIONS.find((o) => o.value === selectedTypes[0]);
-    return `ประเภท: ${found?.label ?? selectedTypes[0]}`;
-  }
-  return `ประเภท (${selectedTypes.length})`;
-});
+const selectedStyleCount = $derived(
+  selectedCategories.length + selectedTypes.length,
+);
 
-const loopButtonLabel = $derived.by(() => {
-  const foundLoop = LOOP_OPTIONS.find((o) => o.value === selectedLoop);
-  return `รูปแบบอักษรไทย: ${foundLoop?.label ?? 'ทั้งหมด'}`;
+const styleButtonLabel = $derived.by(() => {
+  if (selectedStyleCount === 0) return 'รูปแบบ: ทั้งหมด';
+  if (selectedStyleCount === 1) {
+    if (selectedCategories.length === 1) {
+      const found = CATEGORY_OPTIONS.find(
+        (o) => o.value === selectedCategories[0],
+      );
+      return `รูปแบบ: ${found?.label ?? selectedCategories[0]}`;
+    }
+    const found = TYPE_OPTIONS.find((o) => o.value === selectedTypes[0]);
+    return `รูปแบบ: ${found?.label ?? selectedTypes[0]}`;
+  }
+  return `รูปแบบ (${selectedStyleCount})`;
 });
 
 const SORT_OPTIONS: ToggleOption<SortMode>[] = [
@@ -179,8 +185,7 @@ const VIEW_OPTIONS: ToggleOption<ViewMode>[] = [
 ];
 
 function handleResetClick() {
-  typeDropdownOpen = false;
-  loopDropdownOpen = false;
+  styleDropdownOpen = false;
   onResetFilters();
 }
 
@@ -429,25 +434,34 @@ onMount(() => {
         : 'pointer-events-none grid-rows-[0fr] opacity-0'} lg:pointer-events-auto lg:mt-3 lg:block lg:opacity-100"
     >
       <div
-        class="min-h-0 {typeDropdownOpen || loopDropdownOpen
+        class="min-h-0 {styleDropdownOpen
           ? 'overflow-visible'
           : 'overflow-hidden lg:overflow-visible'}"
       >
         <div class="mt-3 border-t border-line-subtle pt-3 lg:mt-0 lg:border-t-0 lg:pt-0">
-      <!-- Row 2: Type Dropdown, Thai Loop Style Dropdown, Variable Toggle, Count, View Toggle -->
+      <!-- Row 2: Loop Segmented Toggle, Combined Style Dropdown, Variable Toggle, Count, Sort & View Toggles -->
       <div
         class="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between"
       >
         <div class="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
-          <!-- Dropdown 1: Font Type ("ประเภท") -->
+          <!-- Loop Style Segmented Toggle (ทั้งหมด | มีหัว | ไม่มีหัว) -->
+          <div class="flex items-center justify-between gap-3 lg:block">
+            <span class="text-sm font-medium text-ink-secondary lg:hidden">รูปแบบอักษรไทย</span>
+            <SegmentedToggle
+              options={LOOP_OPTIONS}
+              bind:value={selectedLoop}
+              size="sm"
+              bordered
+              ariaLabel="รูปแบบอักษรไทย"
+            />
+          </div>
+
+          <!-- Combined Dropdown: Font Style ("รูปแบบ": หมวดหมู่ + ประเภทฟอนต์ CSS) -->
           <Dropdown
-            bind:open={typeDropdownOpen}
-            onOpenChange={(next) => {
-              if (next) loopDropdownOpen = false;
-            }}
+            bind:open={styleDropdownOpen}
             panelRole="dialog"
-            panelLabel="เลือกประเภทฟอนต์"
-            panelClass="w-full p-2 lg:w-56"
+            panelLabel="เลือกรูปแบบฟอนต์"
+            panelClass="w-full p-2 lg:w-60"
             class="w-full lg:w-auto"
           >
             {#snippet trigger({ open, toggle })}
@@ -456,19 +470,53 @@ onMount(() => {
                 onclick={toggle}
                 aria-haspopup="true"
                 aria-expanded={open}
-                class="flex w-full items-center justify-between gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5 {selectedTypes.length >
+                class="flex w-full items-center justify-between gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5 {selectedStyleCount >
                 0
                   ? 'border-accent bg-accent-soft text-accent-ink'
                   : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
               >
-                <span>{typeButtonLabel}</span>
+                <span>{styleButtonLabel}</span>
                 <ChevronDown
                   class="h-3.5 w-3.5 shrink-0 transition-transform {open ? 'rotate-180' : ''}"
                 />
               </button>
             {/snippet}
 
+            <!-- Section 1: Category (หมวดหมู่) -->
             <div class="space-y-0.5">
+              <div class="px-2.5 pt-1 pb-1 text-xs font-medium text-ink-subtle">
+                หมวดหมู่
+              </div>
+              {#each CATEGORY_OPTIONS as opt}
+                {@const checked = selectedCategories.includes(opt.value)}
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  onclick={() => toggleCategory(opt.value)}
+                  class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm font-medium transition-colors {checked
+                    ? 'bg-accent-soft text-accent-ink'
+                    : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'}"
+                >
+                  <span>{opt.label}</span>
+                  <span
+                    class="flex h-4 w-4 items-center justify-center rounded border {checked
+                      ? 'border-accent bg-accent text-white'
+                      : 'border-line-strong bg-canvas'}"
+                  >
+                    {#if checked}
+                      <Check class="h-3 w-3" />
+                    {/if}
+                  </span>
+                </button>
+              {/each}
+            </div>
+
+            <!-- Section 2: Font Type CSS (ประเภท) -->
+            <div class="mt-2 space-y-0.5 border-t border-line-subtle pt-2">
+              <div class="px-2.5 pb-1 text-xs font-medium text-ink-subtle">
+                ประเภท
+              </div>
               {#each TYPE_OPTIONS as opt}
                 {@const checked = selectedTypes.includes(opt.value)}
                 <button
@@ -494,67 +542,20 @@ onMount(() => {
               {/each}
             </div>
 
-            {#if selectedTypes.length > 0}
+            {#if selectedStyleCount > 0}
               <div class="mt-1.5 border-t border-line-subtle pt-1.5">
                 <button
                   type="button"
-                  onclick={() => (selectedTypes = [])}
+                  onclick={() => {
+                    selectedCategories = [];
+                    selectedTypes = [];
+                  }}
                   class="w-full rounded-lg px-2.5 py-1.5 text-center text-sm font-medium text-ink-muted hover:bg-surface-muted hover:text-ink"
                 >
-                  ล้างตัวกรองประเภท
+                  ล้างตัวกรองรูปแบบ
                 </button>
               </div>
             {/if}
-          </Dropdown>
-
-          <!-- Dropdown 2: Thai Loop Style ("รูปแบบอักษรไทย") -->
-          <Dropdown
-            bind:open={loopDropdownOpen}
-            onOpenChange={(next) => {
-              if (next) typeDropdownOpen = false;
-            }}
-            panelRole="dialog"
-            panelLabel="เลือกรูปแบบอักษรไทย"
-            panelClass="w-full p-2 lg:w-52"
-            class="w-full lg:w-auto"
-          >
-            {#snippet trigger({ open, toggle })}
-              <button
-                type="button"
-                onclick={toggle}
-                aria-haspopup="true"
-                aria-expanded={open}
-                class="flex w-full items-center justify-between gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5 {selectedLoop !==
-                'all'
-                  ? 'border-accent bg-accent-soft text-accent-ink'
-                  : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
-              >
-                <span>{loopButtonLabel}</span>
-                <ChevronDown
-                  class="h-3.5 w-3.5 shrink-0 transition-transform {open ? 'rotate-180' : ''}"
-                />
-              </button>
-            {/snippet}
-
-            <div class="space-y-0.5">
-              {#each LOOP_OPTIONS as opt}
-                {@const active = selectedLoop === opt.value}
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onclick={() => selectLoop(opt.value)}
-                  class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm font-medium transition-colors {active
-                    ? 'bg-accent-soft text-accent-ink'
-                    : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'}"
-                >
-                  <span>{opt.label}</span>
-                  {#if active}
-                    <Check class="h-3.5 w-3.5" />
-                  {/if}
-                </button>
-              {/each}
-            </div>
           </Dropdown>
 
           <!-- Variable Fonts Toggle -->
