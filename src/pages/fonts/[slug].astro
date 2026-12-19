@@ -189,6 +189,9 @@ const fontJsonLd = [
         <!-- Badges -->
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
+            {f.weight.weight.length} น้ำหนัก
+          </span>
+          <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
             {TYPE_LABELS[f.type] ?? f.type}
           </span>
           <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
@@ -207,9 +210,6 @@ const fontJsonLd = [
               Variable Font
             </span>
           )}
-          <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
-            {f.weight.weight.length} น้ำหนัก
-          </span>
         </div>
 
         <!-- External Links -->

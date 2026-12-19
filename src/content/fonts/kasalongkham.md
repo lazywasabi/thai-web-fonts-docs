@@ -6,7 +6,7 @@ font:
   namespace: Kasalongkham
   type: sans-serif
   loop: loopless
-  category: [heading, display]
+  category: [display]
   author: มหาวิทยาลัยราชภัฏเชียงราย
   website: https://crru.ac.th/crrulogo/
   download: https://crru.ac.th/crrulogo/#:~:text=%E0%B8%9F%E0%B8%AD%E0%B8%99%E0%B8%95%E0%B9%8C%20CRRU
