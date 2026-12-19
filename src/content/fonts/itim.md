@@ -9,6 +9,7 @@ font:
   namespace: Itim
   type: cursive
   loop: looped
+  category: [handwriting]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/itim/
   website: https://cadsondemak.github.io/itim/

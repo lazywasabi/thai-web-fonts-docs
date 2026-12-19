@@ -9,6 +9,7 @@ font:
   namespace: Anuphan
   type: sans-serif
   loop: loopless
+  category: [body, heading]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/anuphan/
   website: https://www.cadsondemak.com/medias/read/design-like-a-bilingual-ibm-plex-thai

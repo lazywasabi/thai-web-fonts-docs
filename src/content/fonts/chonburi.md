@@ -9,6 +9,7 @@ font:
   namespace: Chonburi
   type: serif
   loop: loopless
+  category: [display]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/chonburi/
   website: https://cadsondemak.github.io/chonburi/

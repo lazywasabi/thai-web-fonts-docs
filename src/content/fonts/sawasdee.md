@@ -9,6 +9,7 @@ font:
   namespace: Sawasdee
   type: sans-serif
   loop: loopless
+  category: [heading, display]
   author: Thai Linux Working Group
   thaifaces: https://thaifaces.com/specimen/sawasdee/
   website: https://linux.thai.net/projects/fonts-tlwg

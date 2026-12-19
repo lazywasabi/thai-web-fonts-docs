@@ -9,6 +9,7 @@ font:
   namespace: Prompt
   type: sans-serif
   loop: loopless
+  category: [heading]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/prompt/
   website: https://cadsondemak.github.io/prompt/

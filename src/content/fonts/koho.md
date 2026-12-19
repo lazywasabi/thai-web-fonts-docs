@@ -9,6 +9,7 @@ font:
   namespace: KoHo
   type: sans-serif
   loop: looped
+  category: [heading, display]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/koho/
   website: https://cadsondemak.github.io/Koho

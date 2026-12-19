@@ -9,6 +9,7 @@ font:
   namespace: Taviraj
   type: serif
   loop: looped
+  category: [body, heading]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/taviraj/
   website: https://cadsondemak.github.io/taviraj/

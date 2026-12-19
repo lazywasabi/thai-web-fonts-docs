@@ -9,6 +9,7 @@ font:
   namespace: Athiti
   type: sans-serif
   loop: loopless
+  category: [body, heading]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/athiti/
   website: https://cadsondemak.github.io/athiti/

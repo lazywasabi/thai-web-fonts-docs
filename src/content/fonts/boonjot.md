@@ -9,6 +9,7 @@ font:
   namespace: BoonJot
   type: cursive
   loop: loopless
+  category: [handwriting]
   author: ฟอนต์อยู่นี่
   thaifaces: https://thaifaces.com/specimen/boonjot/
   website: https://fontuni.com/boonjot/

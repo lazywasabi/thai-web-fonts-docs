@@ -9,6 +9,7 @@ font:
   namespace: BaiJamjuree
   type: sans-serif
   loop: looped
+  category: [body]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/bai-jamjuree/
   website: https://cadsondemak.github.io/Bai-Jamjuree/

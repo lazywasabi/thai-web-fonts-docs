@@ -9,6 +9,7 @@ font:
   namespace: Sriracha
   type: cursive
   loop: loopless
+  category: [display, handwriting]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/sriracha/
   website: https://cadsondemak.github.io/sriracha/

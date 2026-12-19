@@ -6,6 +6,7 @@ font:
   namespace: iannnnn-GOOSE
   type: cursive
   loop: loopless
+  category: [handwriting]
   author: iannnnn
   website: https://www.f0nt.com/release/iannnnn-goose/
   download: https://www.f0nt.com/release/iannnnn-goose/

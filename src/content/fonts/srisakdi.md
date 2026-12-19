@@ -9,6 +9,7 @@ font:
   namespace: Srisakdi
   type: cursive
   loop: looped
+  category: [handwriting]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/srisakdi/
   website: https://cadsondemak.github.io/Srisakdi/

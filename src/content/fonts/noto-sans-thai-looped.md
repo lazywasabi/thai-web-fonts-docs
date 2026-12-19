@@ -6,6 +6,7 @@ font:
   namespace: NotoSansThaiLooped
   type: sans-serif
   loop: looped
+  category: [body]
   author: Google
   thaifaces: https://thaifaces.com/specimen/noto-sans-thai-looped/
   website: https://fonts.google.com/noto/specimen/Noto+Sans+Thai+Looped

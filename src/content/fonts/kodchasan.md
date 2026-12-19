@@ -9,6 +9,7 @@ font:
   namespace: Kodchasan
   type: sans-serif
   loop: looped
+  category: [heading, display]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/kodchasan/
   website: https://cadsondemak.github.io/Kodchasan

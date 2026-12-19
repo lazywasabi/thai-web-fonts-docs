@@ -6,6 +6,7 @@ font:
   namespace: iannnnn-BAT
   type: cursive
   loop: loopless
+  category: [display]
   author: iannnnn
   website: https://www.f0nt.com/release/iannnnn-bat/
   download: https://www.f0nt.com/release/iannnnn-bat/

@@ -9,6 +9,7 @@ font:
   namespace: IBMPlexSansThaiLooped
   type: sans-serif
   loop: looped
+  category: [body]
   author: IBM
   website: https://www.ibm.com/plex/
   source: https://github.com/IBM/plex

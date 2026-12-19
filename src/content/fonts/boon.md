@@ -9,6 +9,7 @@ font:
   namespace: Boon
   type: sans-serif
   loop: looped
+  category: [body]
   author: ฟอนต์อยู่นี่
   thaifaces: https://thaifaces.com/specimen/boon/
   website: https://fontuni.com/boon/

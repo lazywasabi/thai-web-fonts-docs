@@ -6,6 +6,7 @@ font:
   namespace: InterThaiLoopless
   type: sans-serif
   loop: loopless
+  category: [body, heading]
   author: Grab
   website: https://www.grab.com/inside-grab/stories/why-we-redesigned-a-typeface-for-thai-and-cambodian-scripts/
   source: https://github.com/grab/inter-font-extensions

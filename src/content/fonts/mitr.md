@@ -9,6 +9,7 @@ font:
   namespace: Mitr
   type: sans-serif
   loop: loopless
+  category: [heading]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/mitr/
   website: https://cadsondemak.github.io/mitr/

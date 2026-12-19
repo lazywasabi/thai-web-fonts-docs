@@ -9,6 +9,7 @@ font:
   namespace: Umpush
   type: sans-serif
   loop: looped
+  category: [body]
   author: Thai Linux Working Group
   thaifaces: https://thaifaces.com/specimen/umpush/
   website: https://linux.thai.net/projects/fonts-tlwg

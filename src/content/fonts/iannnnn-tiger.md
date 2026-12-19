@@ -6,6 +6,7 @@ font:
   namespace: iannnnn-TIGER
   type: sans-serif
   loop: loopless
+  category: [display]
   author: iannnnn
   website: https://www.f0nt.com/release/iannnnn-tiger/
   download: https://www.f0nt.com/release/iannnnn-tiger/

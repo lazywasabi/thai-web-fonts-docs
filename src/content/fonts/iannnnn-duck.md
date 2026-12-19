@@ -6,6 +6,7 @@ font:
   namespace: iannnnn-DUCK
   type: cursive
   loop: loopless
+  category: [handwriting]
   author: iannnnn
   website: https://www.f0nt.com/release/iannnnn-duck/
   download: https://www.f0nt.com/release/iannnnn-duck/

@@ -9,6 +9,7 @@ font:
   namespace: Krub
   type: sans-serif
   loop: looped
+  category: [body, heading]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/krub/
   website: https://cadsondemak.github.io/Krub

@@ -9,6 +9,7 @@ font:
   namespace: Niramit
   type: sans-serif
   loop: looped
+  category: [body]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/niramit/
   website: https://cadsondemak.github.io/Niramit/

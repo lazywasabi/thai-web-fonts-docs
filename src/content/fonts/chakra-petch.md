@@ -9,6 +9,7 @@ font:
   namespace: ChakraPetch
   type: sans-serif
   loop: looped
+  category: [body, display]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/chakra-petch/
   website: https://cadsondemak.github.io/Chakra-Petch/

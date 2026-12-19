@@ -9,6 +9,7 @@ font:
   namespace: Mali
   type: cursive
   loop: looped
+  category: [handwriting]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/mali/
   website: https://cadsondemak.github.io/Mali/

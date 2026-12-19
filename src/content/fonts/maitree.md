@@ -9,6 +9,7 @@ font:
   namespace: Maitree
   type: serif
   loop: looped
+  category: [body]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/maitree/
   website: https://cadsondemak.github.io/maitree/

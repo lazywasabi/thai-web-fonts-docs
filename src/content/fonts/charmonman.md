@@ -9,6 +9,7 @@ font:
   namespace: Charmonman
   type: cursive
   loop: looped
+  category: [handwriting]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/charmonman/
   website: https://cadsondemak.github.io/Charmonman/

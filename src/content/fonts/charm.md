@@ -9,6 +9,7 @@ font:
   namespace: Charm
   type: cursive
   loop: looped
+  category: [handwriting]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/charm/
   website: https://cadsondemak.github.io/Charm/

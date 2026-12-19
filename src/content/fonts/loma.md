@@ -9,6 +9,7 @@ font:
   namespace: Loma
   type: sans-serif
   loop: looped
+  category: [body]
   author: Thai Linux Working Group
   thaifaces: https://thaifaces.com/specimen/loma/
   website: https://linux.thai.net/projects/fonts-tlwg

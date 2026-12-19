@@ -9,6 +9,7 @@ font:
   namespace: GoogleSansThai
   type: sans-serif
   loop: looped
+  category: [body, heading]
   author: Google
   thaifaces: https://thaifaces.com/specimen/google-sans/
   website: https://fonts.google.com/specimen/Google+Sans?preview.script=Thai

@@ -9,6 +9,7 @@ font:
   namespace: Sarabun
   type: sans-serif
   loop: looped
+  category: [body]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/sarabun/
   website: https://cadsondemak.github.io/Sarabun/

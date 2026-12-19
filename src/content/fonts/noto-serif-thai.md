@@ -9,6 +9,7 @@ font:
   namespace: NotoSerifThai
   type: serif
   loop: looped
+  category: [body]
   author: Google
   thaifaces: https://thaifaces.com/specimen/noto-serif-thai/
   website: https://fonts.google.com/noto/specimen/Noto+Serif+Thai

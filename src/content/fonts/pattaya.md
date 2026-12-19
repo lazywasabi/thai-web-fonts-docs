@@ -9,6 +9,7 @@ font:
   namespace: Pattaya
   type: cursive
   loop: loopless
+  category: [display]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/pattaya/
   website: https://cadsondemak.github.io/pattaya/

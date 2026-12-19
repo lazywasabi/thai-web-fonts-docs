@@ -9,6 +9,7 @@ font:
   namespace: K2D
   type: sans-serif
   loop: looped
+  category: [body, heading]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/k2d/
   website: https://cadsondemak.github.io/K2D/

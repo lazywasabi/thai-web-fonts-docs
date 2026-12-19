@@ -9,6 +9,7 @@ font:
   namespace: Kanit
   type: sans-serif
   loop: loopless
+  category: [heading]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/kanit/
   website: https://cadsondemak.github.io/kanit/

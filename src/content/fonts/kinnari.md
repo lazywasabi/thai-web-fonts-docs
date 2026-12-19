@@ -9,6 +9,7 @@ font:
   namespace: Kinnari
   type: serif
   loop: looped
+  category: [body]
   author: Thai Linux Working Group
   thaifaces: https://thaifaces.com/specimen/kinnari/
   website: https://linux.thai.net/projects/fonts-tlwg

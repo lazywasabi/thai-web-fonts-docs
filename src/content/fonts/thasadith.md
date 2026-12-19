@@ -9,6 +9,7 @@ font:
   namespace: Thasadith
   type: sans-serif
   loop: looped
+  category: [body, display]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/thasadith/
   website: https://cadsondemak.github.io/Thasadith/

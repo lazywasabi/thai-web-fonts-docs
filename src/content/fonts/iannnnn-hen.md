@@ -6,6 +6,7 @@ font:
   namespace: iannnnn-HEN
   type: sans-serif
   loop: looped
+  category: [body, heading]
   author: iannnnn
   website: https://www.f0nt.com/release/iannnnn-hen/
   download: https://www.f0nt.com/release/iannnnn-hen/

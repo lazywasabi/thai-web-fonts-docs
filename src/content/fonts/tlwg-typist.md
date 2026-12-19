@@ -9,6 +9,7 @@ font:
   namespace: TlwgTypist
   type: monospace
   loop: looped
+  category: [body]
   author: Thai Linux Working Group
   thaifaces: https://thaifaces.com/specimen/tlwg-typist/
   website: https://linux.thai.net/projects/fonts-tlwg

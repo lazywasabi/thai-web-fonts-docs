@@ -9,6 +9,7 @@ font:
   namespace: Trirong
   type: serif
   loop: looped
+  category: [body, heading]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/trirong/
   website: https://cadsondemak.github.io/trirong/

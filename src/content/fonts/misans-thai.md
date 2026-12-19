@@ -6,6 +6,7 @@ font:
   namespace: MiSansThai
   type: sans-serif
   loop: loopless
+  category: [body, heading]
   author: Xiaomi Inc.
   thaifaces: https://thaifaces.com/specimen/misans-thai/
   website: https://hyperos.mi.com/font/en/details/thai/

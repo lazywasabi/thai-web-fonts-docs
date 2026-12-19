@@ -9,6 +9,7 @@ font:
   namespace: Norasi
   type: serif
   loop: looped
+  category: [body]
   author: Thai Linux Working Group
   thaifaces: https://thaifaces.com/specimen/norasi/
   website: https://linux.thai.net/projects/fonts-tlwg

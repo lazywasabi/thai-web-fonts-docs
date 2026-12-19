@@ -6,6 +6,7 @@ font:
   namespace: iannnnn-OWL
   type: sans-serif
   loop: looped
+  category: [heading, display]
   author: iannnnn
   website: https://www.f0nt.com/release/iannnnn-owl/
   download: https://www.f0nt.com/release/iannnnn-owl/

@@ -9,6 +9,7 @@ font:
   namespace: PlaypenSansThai
   type: cursive
   loop: loopless
+  category: [handwriting]
   author: TypeTogether
   thaifaces: https://thaifaces.com/specimen/playpen-sans-thai/
   website: https://www.type-together.com/playpen-sans-font

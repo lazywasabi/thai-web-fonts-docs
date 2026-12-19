@@ -9,6 +9,7 @@ font:
   namespace: BoonTookMon
   type: sans-serif
   loop: loopless
+  category: [display]
   author: ฟอนต์อยู่นี่
   thaifaces: https://thaifaces.com/specimen/boontook-mon/
   website: https://fontuni.com/boontook/

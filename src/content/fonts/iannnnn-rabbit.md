@@ -6,6 +6,7 @@ font:
   namespace: iannnnn-RABBIT
   type: cursive
   loop: looped
+  category: [handwriting]
   author: iannnnn
   website: https://www.f0nt.com/release/iannnnn-rabbit/
   download: https://www.f0nt.com/release/iannnnn-rabbit/

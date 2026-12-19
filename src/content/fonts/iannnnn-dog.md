@@ -6,6 +6,7 @@ font:
   namespace: iannnnn-DOG
   type: cursive
   loop: looped
+  category: [handwriting]
   author: iannnnn
   website: https://www.f0nt.com/release/iannnnn-dog/
   download: https://www.f0nt.com/release/iannnnn-dog/

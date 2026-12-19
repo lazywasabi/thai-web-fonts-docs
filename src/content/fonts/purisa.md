@@ -9,6 +9,7 @@ font:
   namespace: Purisa
   type: cursive
   loop: looped
+  category: [handwriting]
   author: Thai Linux Working Group
   thaifaces: https://thaifaces.com/specimen/purisa/
   website: https://linux.thai.net/projects/fonts-tlwg

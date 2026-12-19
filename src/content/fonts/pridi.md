@@ -9,6 +9,7 @@ font:
   namespace: Pridi
   type: serif
   loop: looped
+  category: [body]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/pridi/
   website: https://cadsondemak.github.io/pridi/

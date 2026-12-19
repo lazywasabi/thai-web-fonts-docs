@@ -9,6 +9,7 @@ font:
   namespace: Fahkwang
   type: sans-serif
   loop: looped
+  category: [body, heading]
   author: คัดสรร ดีมาก
   thaifaces: https://thaifaces.com/specimen/fahkwang/
   website: https://cadsondemak.github.io/Fah-Kwang/

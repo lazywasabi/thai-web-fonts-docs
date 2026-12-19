@@ -9,6 +9,7 @@ font:
   namespace: LINESeedSansTH
   type: sans-serif
   loop: loopless
+  category: [body, heading]
   author: LY Corp.
   thaifaces: https://thaifaces.com/specimen/line-seed-sans-th/
   website: https://seed.line.me/index_th.html
