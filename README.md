@@ -7,4 +7,4 @@
   - [Tailwind CSS](https://tailwindcss.com/)
   - [Svelte](https://svelte.dev/)
   - [Lucide](https://lucide.dev/)
-- โฮสต์บน [Cloudflare Pages](https://pages.cloudflare.com/)
+- โฮสต์บน [Cloudflare Workers](https://workers.cloudflare.com/)
