@@ -36,6 +36,7 @@ const validTypeSet = new Set<string>(TYPE_OPTIONS.map((opt) => opt.value));
 let searchQuery = $state('');
 let selectedPreset = $state<PreviewPresetSelection>('thai');
 let previewText = $state('');
+let customText = $state('');
 let fontSize = $state(32);
 let selectedCategories = $state<string[]>([]);
 let selectedTypes = $state<string[]>([]);
@@ -47,7 +48,6 @@ let sortMode = $state<SortMode>('popular');
 let viewMode = $state<ViewMode>('grid');
 let initializedFromUrl = $state(false);
 let initializedStorage = $state(false);
-let untruncatedStoredText: string | null = null;
 let initialUnmodifiedState: {
   preset: PreviewPresetSelection;
   text: string;
@@ -202,6 +202,7 @@ $effect(() => {
   if (!initializedStorage) return;
   const preset = selectedPreset;
   const text = previewText;
+  const savedCustom = customText;
   if (
     initialUnmodifiedState !== null &&
     preset === initialUnmodifiedState.preset &&
@@ -210,14 +211,7 @@ $effect(() => {
     return;
   }
   initialUnmodifiedState = null;
-  if (
-    untruncatedStoredText !== null &&
-    text === untruncatedStoredText.slice(0, MAX_PREVIEW_LENGTH)
-  ) {
-    return;
-  }
-  untruncatedStoredText = null;
-  saveStoredPreview({ preset, text });
+  saveStoredPreview({ preset, text, customText: savedCustom });
 });
 
 onMount(() => {
@@ -285,14 +279,11 @@ onMount(() => {
   const stored = loadStoredPreview();
   if (stored) {
     selectedPreset = stored.preset;
-    if (stored.text.length > MAX_PREVIEW_LENGTH) {
-      untruncatedStoredText = stored.text;
-      previewText = stored.text.slice(0, MAX_PREVIEW_LENGTH);
-    } else {
-      previewText = stored.text;
-    }
+    previewText = stored.text;
+    customText =
+      stored.customText ?? (stored.preset === 'custom' ? stored.text : '');
   } else {
-    const initialText = getRandomThai().slice(0, MAX_PREVIEW_LENGTH);
+    const initialText = getRandomThai();
     initialUnmodifiedState = { preset: 'thai', text: initialText };
     previewText = initialText;
   }
@@ -348,6 +339,7 @@ onMount(() => {
     bind:searchQuery
     bind:selectedPreset
     bind:previewText
+    bind:customText
     bind:fontSize
     bind:selectedCategories
     bind:selectedTypes

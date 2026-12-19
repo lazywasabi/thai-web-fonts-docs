@@ -15,7 +15,6 @@ import { onMount } from 'svelte';
 import {
   getPreviewPresetText,
   isPresetRandomizable,
-  type PreviewPresetId,
   type PreviewPresetSelection,
 } from '../../lib/preview-texts';
 import Dropdown from '../Dropdown.svelte';
@@ -35,6 +34,7 @@ interface Props {
   searchQuery: string;
   selectedPreset: PreviewPresetSelection;
   previewText: string;
+  customText: string;
   fontSize: number;
   selectedCategories: string[];
   selectedTypes: string[];
@@ -57,6 +57,7 @@ let {
   searchQuery = $bindable(),
   selectedPreset = $bindable(),
   previewText = $bindable(),
+  customText = $bindable(),
   fontSize = $bindable(),
   selectedCategories = $bindable(),
   selectedTypes = $bindable(),
@@ -77,6 +78,7 @@ let {
 
 let styleDropdownOpen = $state(false);
 let presetDropdownOpen = $state(false);
+let previewInput = $state<HTMLInputElement | null>(null);
 let mobilePanel = $state<'none' | 'filters' | 'display'>('none');
 let isSwitchingPanel = $state(false);
 
@@ -108,31 +110,44 @@ function toggleType(typeValue: string) {
 
 function handlePreviewInput(e: Event) {
   const target = e.currentTarget as HTMLInputElement;
+  const next = target.value;
+  const prevLength = previewText.length;
   selectedPreset = 'custom';
-  if (target.value.length > maxPreviewLength) {
-    previewText = target.value.slice(0, maxPreviewLength);
+  if (next.length > maxPreviewLength) {
+    if (prevLength <= maxPreviewLength) {
+      previewText = next.slice(0, maxPreviewLength);
+    } else if (next.length <= prevLength) {
+      previewText = next;
+    } else {
+      target.value = previewText;
+    }
   } else {
-    previewText = target.value;
+    previewText = next;
   }
+  customText = previewText;
 }
 
 const canShufflePreset = $derived(isPresetRandomizable(selectedPreset));
 
-function handlePresetSelect(presetId: PreviewPresetId) {
+function handlePresetSelect(presetId: PreviewPresetSelection) {
+  if (presetId === 'custom') {
+    selectedPreset = 'custom';
+    if (customText !== '') {
+      previewText = customText;
+    } else {
+      previewText = '';
+      queueMicrotask(() => previewInput?.focus());
+    }
+    return;
+  }
   selectedPreset = presetId;
-  previewText = getPreviewPresetText(presetId, previewText).slice(
-    0,
-    maxPreviewLength,
-  );
+  previewText = getPreviewPresetText(presetId, previewText);
 }
 
 function handleShufflePreview() {
   if (selectedPreset === 'custom' || !isPresetRandomizable(selectedPreset))
     return;
-  previewText = getPreviewPresetText(selectedPreset, previewText).slice(
-    0,
-    maxPreviewLength,
-  );
+  previewText = getPreviewPresetText(selectedPreset, previewText);
 }
 
 const selectedStyleCount = $derived(
@@ -330,18 +345,24 @@ onMount(() => {
           <div class="h-5 w-px shrink-0 bg-line"></div>
           <input
             type="text"
+            bind:this={previewInput}
             value={previewText}
             oninput={handlePreviewInput}
-            maxlength={maxPreviewLength}
+            maxlength={selectedPreset === 'custom' ? maxPreviewLength : undefined}
             spellcheck={false}
-            placeholder="พิมพ์ข้อความเพื่อทดลองแสดงผล..."
+            placeholder="พิมพ์ข้อความที่นี่..."
             aria-label="ข้อความตัวอย่าง"
             class="min-w-0 flex-1 bg-transparent py-2 pr-2 pl-2.5 text-sm text-ink placeholder-ink-subtle focus:outline-none"
           />
           {#if selectedPreset === 'custom' || canShufflePreset}
             <div class="flex shrink-0 items-center gap-1 pr-2.5">
               {#if selectedPreset === 'custom'}
-                <span class="text-[11px] tabular-nums text-ink-subtle">
+                <span
+                  class="text-[11px] tabular-nums {previewText.length >=
+                  maxPreviewLength
+                    ? 'font-medium text-danger-ink'
+                    : 'text-ink-subtle'}"
+                >
                   {previewText.length}/{maxPreviewLength}
                 </span>
               {/if}

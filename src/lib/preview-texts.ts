@@ -222,6 +222,7 @@ const PREVIEW_STORAGE_KEY = 'twf:preview';
 export interface StoredPreviewState {
   preset: PreviewPresetSelection;
   text: string;
+  customText?: string;
 }
 
 function isValidPresetSelection(
@@ -247,7 +248,13 @@ export function loadStoredPreview(): StoredPreviewState | null {
       typeof parsed.text === 'string' &&
       parsed.text.trim() !== ''
     ) {
-      return { preset: parsed.preset, text: parsed.text };
+      const customText =
+        'customText' in parsed && typeof parsed.customText === 'string'
+          ? parsed.customText
+          : parsed.preset === 'custom'
+            ? parsed.text
+            : '';
+      return { preset: parsed.preset, text: parsed.text, customText };
     }
   } catch {
     // Ignore storage or JSON parse errors
@@ -258,11 +265,28 @@ export function loadStoredPreview(): StoredPreviewState | null {
 export function saveStoredPreview(state: StoredPreviewState): void {
   if (typeof sessionStorage === 'undefined') return;
   try {
+    const customText = state.customText ?? '';
     if (!state.text.trim()) {
-      sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
+      if (customText.trim()) {
+        sessionStorage.setItem(
+          PREVIEW_STORAGE_KEY,
+          JSON.stringify({
+            preset: state.preset,
+            text: customText,
+            customText,
+          }),
+        );
+      } else {
+        sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
+      }
       return;
     }
-    sessionStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(state));
+    const payload: StoredPreviewState = {
+      preset: state.preset,
+      text: state.text,
+      ...(customText ? { customText } : {}),
+    };
+    sessionStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // Ignore storage quota or access errors
   }

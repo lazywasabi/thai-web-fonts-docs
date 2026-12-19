@@ -2,14 +2,13 @@
 import { Check, ChevronDown, Type } from '@lucide/svelte';
 import {
   PREVIEW_PRESETS,
-  type PreviewPresetId,
   type PreviewPresetSelection,
 } from '../lib/preview-texts';
 import Dropdown from './Dropdown.svelte';
 
 interface Props {
   value: PreviewPresetSelection;
-  onSelect: (presetId: PreviewPresetId) => void;
+  onSelect: (presetId: PreviewPresetSelection) => void;
   variant?: 'button' | 'embedded';
   align?: 'left' | 'right';
   open?: boolean;
@@ -28,7 +27,7 @@ const activeLabel = $derived.by(() => {
   return PREVIEW_PRESETS.find((p) => p.id === value)?.label ?? 'ภาษาไทย';
 });
 
-function selectPreset(presetId: PreviewPresetId) {
+function selectPreset(presetId: PreviewPresetSelection) {
   open = false;
   onSelect(presetId);
 }
@@ -85,5 +84,23 @@ function selectPreset(presetId: PreviewPresetId) {
         {/if}
       </button>
     {/each}
+  </div>
+
+  <div class="mt-1 border-t border-line-subtle pt-1">
+    <button
+      type="button"
+      role="option"
+      aria-selected={value === 'custom'}
+      onclick={() => selectPreset('custom')}
+      class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm font-medium transition-colors {value ===
+      'custom'
+        ? 'bg-accent-soft text-accent-ink'
+        : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'}"
+    >
+      <span>กำหนดเอง</span>
+      {#if value === 'custom'}
+        <Check class="h-3.5 w-3.5 shrink-0" />
+      {/if}
+    </button>
   </div>
 </Dropdown>

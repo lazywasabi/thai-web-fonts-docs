@@ -15,7 +15,6 @@ import {
   isPresetRandomizable,
   loadStoredPreview,
   PREVIEW_THAI,
-  type PreviewPresetId,
   type PreviewPresetSelection,
   saveStoredPreview,
 } from '../../lib/preview-texts';
@@ -65,6 +64,7 @@ let activeMode = $state<SpecimenMode>('editor');
 // Editor mode state
 let selectedPreset = $state<PreviewPresetSelection>('thai');
 let specimenText = $state('');
+let customText = $state('');
 let editorSize = $state(DEFAULT_EDITOR_SIZE);
 let editorWeight = $state(defaultWeight);
 let editorLineHeight = $state(DEFAULT_EDITOR_LINE_HEIGHT);
@@ -182,7 +182,17 @@ const singleLineSpecimen = $derived(
     : specimenText.replace(/[\r\n]+/g, ' ').trim() || DEFAULT_SPECIMEN,
 );
 
-function handlePresetSelect(presetId: PreviewPresetId) {
+function handlePresetSelect(presetId: PreviewPresetSelection) {
+  if (presetId === 'custom') {
+    selectedPreset = 'custom';
+    if (customText !== '') {
+      specimenText = customText;
+    } else {
+      specimenText = '';
+      queueMicrotask(() => specimenTextarea?.focus());
+    }
+    return;
+  }
   selectedPreset = presetId;
   specimenText = getPreviewPresetText(presetId, specimenText);
 }
@@ -221,6 +231,7 @@ $effect(() => {
   if (!initializedStorage) return;
   const preset = selectedPreset;
   const text = specimenText;
+  const savedCustom = customText;
   if (
     initialUnmodifiedState !== null &&
     preset === initialUnmodifiedState.preset &&
@@ -229,7 +240,7 @@ $effect(() => {
     return;
   }
   initialUnmodifiedState = null;
-  saveStoredPreview({ preset, text });
+  saveStoredPreview({ preset, text, customText: savedCustom });
 });
 
 function syncTextareaHeight(el: HTMLTextAreaElement) {
@@ -300,6 +311,8 @@ onMount(() => {
   if (stored) {
     selectedPreset = stored.preset;
     specimenText = stored.text;
+    customText =
+      stored.customText ?? (stored.preset === 'custom' ? stored.text : '');
   } else {
     const initialText = getRandomThai();
     initialUnmodifiedState = { preset: 'thai', text: initialText };
@@ -551,7 +564,10 @@ onMount(() => {
       <textarea
         bind:this={specimenTextarea}
         bind:value={specimenText}
-        oninput={() => (selectedPreset = 'custom')}
+        oninput={() => {
+          selectedPreset = 'custom';
+          customText = specimenText;
+        }}
         rows="1"
         spellcheck={false}
         aria-label="ทดลองพิมพ์ข้อความ"
