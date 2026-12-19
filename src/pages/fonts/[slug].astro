@@ -103,12 +103,19 @@ if (f.external) {
 }
 const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
 const typeLabel = TYPE_LABELS[f.type] ?? f.type;
+const categoryLabel =
+  f.category.length > 0 && f.category.length < 4
+    ? f.category.map((cat) => CATEGORY_LABELS[cat] ?? cat).join('/')
+    : '';
+const styleSummary = categoryLabel
+  ? `ฟอนต์${categoryLabel} แบบ ${typeLabel} ${loopLabel}`
+  : `ฟอนต์ ${typeLabel} ${loopLabel}`;
 const pageTitle = f.external
   ? `ฟอนต์ ${f.title} (${f.titleThai}) — ดาวน์โหลดฟรี`
   : `ฟอนต์ ${f.title} (${f.titleThai}) — ดาวน์โหลด & CDN ฟรี`;
 const pageDescription = f.external
-  ? `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ฟอนต์ ${typeLabel} ${loopLabel} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ทดลองพิมพ์ ดูอักขระ และดาวน์โหลดใช้งานฟรี`
-  : `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ฟอนต์ ${typeLabel} ${loopLabel} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ทดลองพิมพ์ ดูอักขระ ใช้งานผ่าน CDN หรือดาวน์โหลดฟรี`;
+  ? `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ${styleSummary} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ทดลองพิมพ์ ดูอักขระ และดาวน์โหลดใช้งานฟรี`
+  : `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ${styleSummary} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ทดลองพิมพ์ ดูอักขระ ใช้งานผ่าน CDN หรือดาวน์โหลดฟรี`;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const fontJsonLd = [
   {
