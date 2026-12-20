@@ -1,5 +1,5 @@
 <script lang="ts">
-import { CaseSensitive, Code2, Eye } from '@lucide/svelte';
+import { CaseSensitive, CodeXml, Eye } from '@lucide/svelte';
 import { onMount, type Snippet, tick } from 'svelte';
 import GlyphsTab from './font-detail/GlyphsTab.svelte';
 import SpecimenTab from './font-detail/SpecimenTab.svelte';
@@ -153,7 +153,7 @@ onMount(() => {
           ? 'border-primary text-ink'
           : 'border-transparent text-ink-muted hover:text-ink'}"
       >
-        <Code2 class="h-4 w-4 shrink-0" />
+        <CodeXml class="h-4 w-4 shrink-0" />
         <span>การใช้งาน</span>
       </button>
     </div>

@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { Code2, Download, ExternalLink, Heart } from '@lucide/astro';
+import { CodeXml, Download, ExternalLink, Heart } from '@lucide/astro';
 import FontDetailTabs from '../../components/FontDetailTabs.svelte';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
@@ -114,8 +114,8 @@ const pageTitle = f.external
   ? `ฟอนต์ ${f.title} (${f.titleThai}) — ดาวน์โหลดฟรี`
   : `ฟอนต์ ${f.title} (${f.titleThai}) — ดาวน์โหลด & CDN ฟรี`;
 const pageDescription = f.external
-  ? `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ${styleSummary} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ทดลองพิมพ์ ดูอักขระ และดาวน์โหลดใช้งานฟรี`
-  : `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ${styleSummary} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ทดลองพิมพ์ ดูอักขระ ใช้งานผ่าน CDN หรือดาวน์โหลดฟรี`;
+  ? `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ${styleSummary} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} ดาวน์โหลดใช้งานฟรี ใช้เชิงพาณิชย์ได้ ทดลองพิมพ์ ดูตัวอย่าง`
+  : `ฟอนต์ ${f.title} (${f.titleThai}) โดย ${f.author} — ${styleSummary} ${f.weight.weight.length} น้ำหนัก${f.variable ? ' รองรับ Variable Font' : ''} เว็บฟอนต์พร้อม CDN ดาวน์โหลดฟรี ใช้เชิงพาณิชย์ได้ ทดลองพิมพ์ ดูตัวอย่าง`;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const fontJsonLd = [
   {
@@ -286,7 +286,7 @@ const fontJsonLd = [
             data-open-usage
             class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-center text-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover sm:px-5 sm:text-base"
           >
-            <Code2 class="h-5 w-5 shrink-0" />
+            <CodeXml class="h-5 w-5 shrink-0" />
             <span>รับโค้ดสำหรับเว็บ</span>
           </button>
         )}
