@@ -81,8 +81,8 @@ async function readExternalFonts() {
   return results.sort((a, b) => compareAscii(a.namespace, b.namespace));
 }
 
-const TWF_VERSION = '7.10.0';
-const TWF_VERSION_MINOR = '7.10';
+const TWF_VERSION = '7.11.0';
+const TWF_VERSION_MINOR = '7.11';
 const TWF_VERSION_MAJOR = '7';
 
 function compareAscii(a, b) {

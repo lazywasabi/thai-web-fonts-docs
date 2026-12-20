@@ -5,6 +5,10 @@ toc: true
 order: 300
 ---
 
+## v7.11.0 (2026-12-21)
+
+- เพิ่มฟอนต์ [Plaimanas07](/fonts/plaimanas07/)
+
 ## v7.10.0 (2026-12-18)
 
 เพิ่มฟอนต์ใหม่ 2 ฟอนต์
@@ -32,7 +36,7 @@ order: 300
 
 ## v7.7.1 (2026-12-14)
 
-เพิ่มฟอนต์
+เพิ่มฟอนต์ใหม่ 2 ฟอนต์
 - [Google Sans Thai](/fonts/google-sans-thai/) ([v14.000](https://github.com/googlefonts/googlesans/releases/tag/v14.000))
 - [Google Sans Thai Loopless](/fonts/google-sans-thai-loopless/) ([v2.000](https://github.com/google/fonts/pull/11697))
 

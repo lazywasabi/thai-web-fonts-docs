@@ -1,6 +1,6 @@
 {
-  "twfVersion": "7.10.0",
-  "twfVersionMinor": "7.10",
+  "twfVersion": "7.11.0",
+  "twfVersionMinor": "7.11",
   "twfVersionMajor": "7",
   "fonts": {
     "Anakotmai": {
@@ -568,6 +568,12 @@
     "Pattaya": {
       "files": [
         "Pattaya-Regular.woff2"
+      ]
+    },
+    "Plaimanas07": {
+      "files": [
+        "Plaimanas07-Italic.woff2",
+        "Plaimanas07-Regular.woff2"
       ]
     },
     "PlaypenSansThai": {
