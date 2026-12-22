@@ -5,24 +5,19 @@ import { replaceVersionPlaceholders } from '../../lib/fonts';
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs');
-  return docs.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
-  }));
+  return docs
+    .filter((entry) => entry.id !== 'changelog')
+    .map((entry) => ({
+      params: { slug: entry.id },
+      props: { entry },
+    }));
 }
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
-const baseHtml = entry.rendered?.html
+const renderedHtml = entry.rendered?.html
   ? replaceVersionPlaceholders(entry.rendered.html)
   : null;
-const renderedHtml =
-  baseHtml && entry.id === 'changelog'
-    ? baseHtml.replace(
-        /(<h2\b[^>]*>)(v\d+\.\d+\.\d+)\s+\((\d{4}-\d{2}-\d{2})\)(<\/h2>)/g,
-        '$1$2 <time datetime="$3" class="ml-1 text-sm font-normal text-ink-muted">$3</time>$4',
-      )
-    : baseHtml;
 ---
 
 <DocsLayout
@@ -33,33 +28,3 @@ const renderedHtml =
 >
   {renderedHtml ? <Fragment set:html={renderedHtml} /> : <Content />}
 </DocsLayout>
-
-{entry.id === 'changelog' && (
-  <style is:global>
-    @font-face {
-      font-family: 'Noto Sans Thai Looped New';
-      src: url('https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/NotoSansThaiLooped/NotoSansThaiLooped-Regular.woff2')
-        format('woff2');
-      font-style: normal;
-      font-weight: 400;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: 'Noto Sans Thai Looped Old';
-      src: url('https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7.3.0/fonts/NotoSansThaiLooped/NotoSansThaiLooped-Regular.woff2')
-        format('woff2');
-      font-style: normal;
-      font-weight: 400;
-      font-display: swap;
-    }
-
-    .noto-looped-new {
-      font-family: 'Noto Sans Thai Looped New', sans-serif;
-    }
-
-    .noto-looped-old {
-      font-family: 'Noto Sans Thai Looped Old', sans-serif;
-    }
-  </style>
-)}
