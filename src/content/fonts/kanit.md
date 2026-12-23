@@ -1,8 +1,5 @@
 ---
 title: Kanit
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Kanit
   titleThai: คณิต

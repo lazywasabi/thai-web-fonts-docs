@@ -1,8 +1,5 @@
 ---
 title: LINE Seed Sans TH
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: LINE Seed Sans TH
   titleThai: ไลน์ ซี้ด แซนส์ ไทย
@@ -10,7 +7,7 @@ font:
   type: sans-serif
   loop: loopless
   category: [body, heading]
-  author: LY Corp.
+  author: LY Corporation
   thaifaces: https://thaifaces.com/specimen/line-seed-sans-th/
   website: https://seed.line.me/index_th.html
   license:

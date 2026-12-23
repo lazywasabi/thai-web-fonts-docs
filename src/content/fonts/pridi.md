@@ -1,8 +1,5 @@
 ---
 title: Pridi
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Pridi
   titleThai: ปรีดี

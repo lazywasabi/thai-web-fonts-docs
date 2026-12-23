@@ -1,8 +1,5 @@
 ---
 title: Mali
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Mali
   titleThai: มะลิ

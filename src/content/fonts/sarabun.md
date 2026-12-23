@@ -1,8 +1,5 @@
 ---
 title: Sarabun
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Sarabun
   titleThai: สารบรรณ

@@ -1,8 +1,5 @@
 ---
 title: Mitr
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Mitr
   titleThai: มิตร

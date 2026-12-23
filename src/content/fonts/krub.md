@@ -1,8 +1,5 @@
 ---
 title: Krub
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Krub
   titleThai: ครับ

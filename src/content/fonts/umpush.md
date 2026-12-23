@@ -1,8 +1,5 @@
 ---
 title: Umpush
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Umpush
   titleThai: อัมพุช

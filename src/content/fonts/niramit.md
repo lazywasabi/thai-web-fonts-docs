@@ -1,8 +1,5 @@
 ---
 title: Niramit
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Niramit
   titleThai: นิรมิตร

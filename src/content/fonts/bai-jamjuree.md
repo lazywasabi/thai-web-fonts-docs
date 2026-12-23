@@ -1,8 +1,5 @@
 ---
 title: Bai Jamjuree
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Bai Jamjuree
   titleThai: ใบจามจุรี

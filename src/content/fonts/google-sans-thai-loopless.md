@@ -1,8 +1,5 @@
 ---
 title: Google Sans Thai Loopless
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Google Sans Thai Loopless
   titleThai: กูเกิล แซนส์ ไทย ลูปเลส

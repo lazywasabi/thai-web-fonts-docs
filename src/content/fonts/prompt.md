@@ -1,8 +1,5 @@
 ---
 title: Prompt
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Prompt
   titleThai: พร้อม

@@ -1,8 +1,5 @@
 ---
 title: Noto Serif Thai
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Noto Serif Thai
   titleThai: โนโต เซริฟ ไทย

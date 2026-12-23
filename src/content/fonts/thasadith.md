@@ -1,8 +1,5 @@
 ---
 title: Thasadith
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Thasadith
   titleThai: ธสถิต

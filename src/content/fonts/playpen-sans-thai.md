@@ -1,8 +1,5 @@
 ---
 title: Playpen Sans Thai
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Playpen Sans Thai
   titleThai: เพลย์เพน แซนส์ ไทย

@@ -1,8 +1,5 @@
 ---
 title: Purisa
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Purisa
   titleThai: ภูริสา

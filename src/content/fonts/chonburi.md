@@ -1,8 +1,5 @@
 ---
 title: Chonburi
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Chonburi
   titleThai: ชลบุรี

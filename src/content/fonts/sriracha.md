@@ -1,8 +1,5 @@
 ---
 title: Sriracha
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Sriracha
   titleThai: ศรีราชา

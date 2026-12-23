@@ -1,8 +1,5 @@
 ---
 title: Boon
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Boon
   titleThai: บุญ

@@ -1,8 +1,5 @@
 ---
 title: Maitree
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Maitree
   titleThai: ไมตรี

@@ -1,8 +1,5 @@
 ---
 title: Kodchasan
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Kodchasan
   titleThai: คชสาร

@@ -1,8 +1,5 @@
 ---
 title: Fahkwang
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Fahkwang
   titleThai: ฟ้ากว้าง

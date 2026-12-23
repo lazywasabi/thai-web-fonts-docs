@@ -1,8 +1,5 @@
 ---
 title: Google Sans Thai
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Google Sans Thai
   titleThai: กูเกิล แซนส์ ไทย

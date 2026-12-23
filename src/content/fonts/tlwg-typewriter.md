@@ -1,8 +1,5 @@
 ---
 title: Tlwg Typewriter
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Tlwg Typewriter
   titleThai: ไทป์ไรเตอร์

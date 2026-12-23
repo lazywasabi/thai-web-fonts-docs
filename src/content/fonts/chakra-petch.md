@@ -1,8 +1,5 @@
 ---
 title: Chakra Petch
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Chakra Petch
   titleThai: จักรเพชร

@@ -1,8 +1,5 @@
 ---
 title: Chulabhorn Likit Display
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Chulabhorn Likit Display
   titleThai: จุฬาภรณ์ลิขิต ดิสเพลย์

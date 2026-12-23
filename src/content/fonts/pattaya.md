@@ -1,8 +1,5 @@
 ---
 title: Pattaya
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Pattaya
   titleThai: พัทยา

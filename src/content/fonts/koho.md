@@ -1,8 +1,5 @@
 ---
 title: KoHo
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: KoHo
   titleThai: กอฮอ

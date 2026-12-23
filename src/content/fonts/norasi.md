@@ -1,8 +1,5 @@
 ---
 title: Norasi
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Norasi
   titleThai: นรสีห์

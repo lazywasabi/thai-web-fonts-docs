@@ -1,8 +1,5 @@
 ---
 title: Loma
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Loma
   titleThai: โลมา

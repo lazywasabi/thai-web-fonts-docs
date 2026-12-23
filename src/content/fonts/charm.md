@@ -1,8 +1,5 @@
 ---
 title: Charm
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Charm
   titleThai: จาม

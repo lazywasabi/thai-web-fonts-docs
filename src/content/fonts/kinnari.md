@@ -1,8 +1,5 @@
 ---
 title: Kinnari
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Kinnari
   titleThai: กินรี

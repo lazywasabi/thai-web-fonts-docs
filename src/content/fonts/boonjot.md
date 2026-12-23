@@ -1,8 +1,5 @@
 ---
 title: BoonJot
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: BoonJot
   titleThai: บุญจด

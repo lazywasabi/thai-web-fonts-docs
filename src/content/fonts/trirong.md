@@ -1,8 +1,5 @@
 ---
 title: Trirong
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Trirong
   titleThai: ไตรรงค์

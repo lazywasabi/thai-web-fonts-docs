@@ -1,8 +1,5 @@
 ---
 title: Itim
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Itim
   titleThai: ไอติม

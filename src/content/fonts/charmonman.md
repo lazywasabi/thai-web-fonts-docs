@@ -1,8 +1,5 @@
 ---
 title: Charmonman
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Charmonman
   titleThai: จามรมาน

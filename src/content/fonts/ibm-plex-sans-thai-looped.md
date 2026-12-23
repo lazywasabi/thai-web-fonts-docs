@@ -1,8 +1,5 @@
 ---
 title: IBM Plex Sans Thai Looped
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: IBM Plex Sans Thai Looped
   titleThai: ไอบีเอ็ม เพล็กซ์ แซนส์ ไทย ลูป

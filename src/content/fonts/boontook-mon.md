@@ -1,8 +1,5 @@
 ---
 title: BoonTook Mon
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: BoonTook Mon
   titleThai: บุญถึก มน

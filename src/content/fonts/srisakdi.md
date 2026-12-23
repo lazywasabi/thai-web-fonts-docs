@@ -1,8 +1,5 @@
 ---
 title: Srisakdi
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Srisakdi
   titleThai: ศรีศักดิ์

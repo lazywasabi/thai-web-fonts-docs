@@ -1,8 +1,5 @@
 ---
 title: Taviraj
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Taviraj
   titleThai: ทวิราช

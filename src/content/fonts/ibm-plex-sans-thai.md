@@ -1,8 +1,5 @@
 ---
 title: IBM Plex Sans Thai
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: IBM Plex Sans Thai
   titleThai: ไอบีเอ็ม เพล็กซ์ แซนส์ ไทย

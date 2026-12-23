@@ -1,8 +1,5 @@
 ---
 title: K2D
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: K2D
   titleThai: เคทูดี

@@ -1,8 +1,5 @@
 ---
 title: Anakotmai
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Anakotmai
   titleThai: อนาคตใหม่

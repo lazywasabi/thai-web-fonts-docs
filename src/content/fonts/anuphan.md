@@ -1,8 +1,5 @@
 ---
 title: Anuphan
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Anuphan
   titleThai: อนุพันธ์

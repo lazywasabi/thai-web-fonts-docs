@@ -1,8 +1,5 @@
 ---
 title: Sawasdee
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Sawasdee
   titleThai: สวัสดี

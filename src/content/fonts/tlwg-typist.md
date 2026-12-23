@@ -1,8 +1,5 @@
 ---
 title: Tlwg Typist
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Tlwg Typist
   titleThai: ไทปิสต์

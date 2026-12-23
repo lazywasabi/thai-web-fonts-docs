@@ -1,8 +1,5 @@
 ---
 title: Garuda
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Garuda
   titleThai: ครุฑ

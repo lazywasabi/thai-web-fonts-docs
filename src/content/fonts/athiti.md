@@ -1,8 +1,5 @@
 ---
 title: Athiti
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Athiti
   titleThai: อทิติ

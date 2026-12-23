@@ -1,8 +1,5 @@
 ---
 title: Chulabhorn Likit Text
-menu:
-  sidebar:
-    parent: fonts
 font:
   title: Chulabhorn Likit Text
   titleThai: จุฬาภรณ์ลิขิต เท็กซ์
