@@ -10,7 +10,9 @@ font:
   author: Xiaomi Inc.
   thaifaces: https://thaifaces.com/specimen/misans-thai/
   website: https://hyperos.mi.com/font/en/details/thai/
-  license: '[MiSans Font Intellectual Property License Agreement (PDF)](https://hyperos.mi.com/font-download/MiSans%E5%AD%97%E4%BD%93%E7%9F%A5%E8%AF%86%E4%BA%A7%E6%9D%83%E8%AE%B8%E5%8F%AF%E5%8D%8F%E8%AE%AE.pdf)'
+  license:
+    text: MiSans Font Intellectual Property License Agreement (PDF)
+    url: https://hyperos.mi.com/font-download/MiSans%E5%AD%97%E4%BD%93%E7%9F%A5%E8%AF%86%E4%BA%A7%E6%9D%83%E8%AE%B8%E5%8F%AF%E5%8D%8F%E8%AE%AE.pdf
   download: https://hyperos.mi.com/font/en/details/thai/
   external: true
   previewUrl:

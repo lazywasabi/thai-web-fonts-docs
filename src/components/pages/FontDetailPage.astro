@@ -1,0 +1,401 @@
+---
+import { type CollectionEntry, getEntry, render } from 'astro:content';
+import { CodeXml, Download, ExternalLink, Heart } from '@lucide/astro';
+import {
+  getLocalizedAuthor,
+  getLocalizedDonateText,
+  getLocalizedLicenseText,
+} from '../../i18n/metadata';
+import {
+  getCategoryLabel,
+  getLoopLabel,
+  type Locale,
+  localizePath,
+  UI_TEXT,
+} from '../../i18n/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  CDN_BASE,
+  getDownloadUrl,
+  getFontFiles,
+  getStaticCssUrl,
+  getStaticFontFaceCss,
+  getVariableCssUrl,
+  getVariableFontFaceCss,
+  MISANS_WEIGHT_NAMES,
+  parseMarkdownLink,
+  TYPE_LABELS,
+  WEIGHT_NAMES,
+} from '../../lib/fonts';
+import FontDetailTabs from '../FontDetailTabs.svelte';
+
+interface Props {
+  entry: CollectionEntry<'fonts'>;
+  locale: Locale;
+}
+
+const { entry, locale } = Astro.props;
+const t = UI_TEXT[locale].fontDetail;
+const homeT = UI_TEXT[locale].home;
+
+const hasEntryBody = Boolean(entry.body && entry.body.trim().length > 0);
+const enBodyEntry =
+  locale === 'en' && hasEntryBody
+    ? await getEntry('fontsEn', entry.id)
+    : undefined;
+const bodyEntry = enBodyEntry ?? entry;
+const { Content } = await render(bodyEntry);
+
+const f = entry.data.font;
+const authorName = getLocalizedAuthor(f.author, locale);
+const donate = entry.data.donate;
+const loopLabel = getLoopLabel(f.loop, locale);
+const files = getFontFiles(f.namespace);
+const downloadUrl = getDownloadUrl(f.namespace, f.download);
+
+const licenseText = f.license
+  ? getLocalizedLicenseText(f.license, locale)
+  : null;
+const websiteLink = parseMarkdownLink(f.website);
+const hasVarWidth = Boolean(f.variable?.width);
+const staticCssUrl = getStaticCssUrl(f.namespace);
+const variableCssUrl = getVariableCssUrl(f.namespace, hasVarWidth);
+const staticFontFaceCss = getStaticFontFaceCss(
+  f.title,
+  f.namespace,
+  f.weight.weight,
+);
+const variableFontFaceCss = f.variable
+  ? getVariableFontFaceCss(f.title, f.namespace, f.variable)
+  : '';
+const weightLabels =
+  f.namespace === 'MiSansThai' ? MISANS_WEIGHT_NAMES : WEIGHT_NAMES;
+const defaultWeight = f.weight.default ?? 400;
+
+let detailFontFaceCss = '';
+let preloadFontUrl = '';
+
+if (f.external) {
+  if (f.previewUrl) {
+    const previewUrls = Array.isArray(f.previewUrl)
+      ? f.previewUrl
+      : [f.previewUrl];
+    const weightRange = f.variable?.weight
+      ? `${f.variable.weight.min} ${f.variable.weight.max}`
+      : String(defaultWeight);
+    preloadFontUrl = previewUrls[0];
+    detailFontFaceCss = [...previewUrls]
+      .reverse()
+      .map(
+        (url) => `@font-face {
+  font-family: 'TWF-Detail-${f.namespace}';
+  src: url('${url}') format('woff2');
+  font-style: normal;
+  font-weight: ${weightRange};
+  font-display: swap;
+}`,
+      )
+      .join('\n');
+  }
+} else if (f.variable?.weight) {
+  const axes = f.variable.width ? 'wdth,wght' : 'wght';
+  preloadFontUrl = `${CDN_BASE}/${f.namespace}/var/${f.namespace}[${axes}].woff2`;
+  detailFontFaceCss = getVariableFontFaceCss(f.title, f.namespace, f.variable, {
+    fontFamily: `TWF-Detail-${f.namespace}`,
+  });
+} else {
+  const resolveWeightFile = (w: number) => {
+    const wName = weightLabels[w] ?? String(w);
+    const candidate = `${f.namespace}-${wName}.woff2`;
+    return files.includes(candidate) ? candidate : (files[0] ?? candidate);
+  };
+  preloadFontUrl = `${CDN_BASE}/${f.namespace}/${resolveWeightFile(defaultWeight)}`;
+  detailFontFaceCss = getStaticFontFaceCss(
+    f.title,
+    f.namespace,
+    f.weight.weight,
+    {
+      fontFamily: `TWF-Detail-${f.namespace}`,
+      resolveFile: resolveWeightFile,
+    },
+  );
+}
+
+const hasBody = Boolean(
+  (enBodyEntry?.body && enBodyEntry.body.trim().length > 0) ||
+    (entry.body && entry.body.trim().length > 0),
+);
+const typeLabel = TYPE_LABELS[f.type] ?? f.type;
+const categoryLabel =
+  f.category.length > 0 && f.category.length < 4
+    ? f.category.map((cat) => getCategoryLabel(cat, locale)).join('/')
+    : '';
+const styleSummary = t.styleSummary(categoryLabel, typeLabel, loopLabel);
+const pageTitle = t.pageTitle(f.title, f.titleThai, Boolean(f.external));
+const pageDescription = t.pageDescription(
+  f.title,
+  f.titleThai,
+  authorName,
+  styleSummary,
+  f.weight.weight.length,
+  Boolean(f.variable),
+  Boolean(f.external),
+);
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const homeUrl = localizePath(locale, '/');
+const fontJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: homeT.breadcrumbHome,
+        item: new URL(homeUrl, Astro.site).toString(),
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: f.title,
+        item: pageUrl,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: f.title,
+    alternateName: f.titleThai,
+    description: pageDescription,
+    url: pageUrl,
+    inLanguage: ['th', 'en'],
+    isAccessibleForFree: true,
+    creator: {
+      '@type': 'Organization',
+      name: authorName,
+    },
+    ...(f.license ? { license: f.license.url } : {}),
+  },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  title={pageTitle}
+  description={pageDescription}
+  markdownAlternate={`/fonts/${entry.id}.md`}
+  jsonLd={fontJsonLd}
+>
+  <Fragment slot="head">
+    <link rel="preload" as="font" type="font/woff2" href={preloadFontUrl} crossorigin />
+    <style set:html={detailFontFaceCss} />
+  </Fragment>
+  <article>
+    <div class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+      <!-- Font Header -->
+      <header class="mb-4 flex flex-col justify-between gap-6 md:flex-row md:items-start">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            {f.title}
+          </h1>
+          <span class="text-xl font-medium text-ink-muted">{f.titleThai}</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <p class="text-ink-muted">
+            {t.by} <strong class="font-semibold text-ink">{authorName}</strong>
+          </p>
+          {donate && (
+            <a
+              href={donate.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full bg-pink-500 px-3 py-1 text-sm font-medium text-white shadow-xs transition-colors hover:bg-pink-600"
+            >
+              <Heart class="h-3.5 w-3.5 fill-current" />
+              <span>{getLocalizedDonateText(donate.text, locale)}</span>
+            </a>
+          )}
+        </div>
+
+        <!-- Badges -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
+            {t.weights(f.weight.weight.length)}
+          </span>
+          <a
+            href={`${homeUrl}?type=${f.type}`}
+            class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-emphasis hover:text-ink"
+          >
+            {TYPE_LABELS[f.type] ?? f.type}
+          </a>
+          <a
+            href={`${homeUrl}?loop=${f.loop}`}
+            class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-emphasis hover:text-ink"
+          >
+            {loopLabel}
+          </a>
+          {
+            f.category.length < 4 &&
+              f.category.map((cat) => (
+                <a
+                  href={`${homeUrl}?category=${cat}`}
+                  class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-emphasis hover:text-ink"
+                >
+                  {getCategoryLabel(cat, locale)}
+                </a>
+              ))
+          }
+          {f.variable && (
+            <a
+              href={`${homeUrl}?variable=1`}
+              class="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent-ink transition-colors hover:bg-accent-line/60"
+            >
+              Variable Font
+            </a>
+          )}
+        </div>
+
+        <!-- External Links -->
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-sm">
+          {websiteLink && (
+            <a
+              href={websiteLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-ink-muted hover:text-ink hover:underline"
+            >
+              <span>
+                {websiteLink.label.includes('(Archived)')
+                  ? t.websiteArchived
+                  : t.website}
+              </span>
+              <ExternalLink class="h-3.5 w-3.5 opacity-60" />
+            </a>
+          )}
+          {f.source && (
+            <a
+              href={f.source}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-ink-muted hover:text-ink hover:underline"
+            >
+              <span>{t.source}</span>
+              <ExternalLink class="h-3.5 w-3.5 opacity-60" />
+            </a>
+          )}
+          {f.thaifaces && (
+            <a
+              href={f.thaifaces}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-ink-muted hover:text-ink hover:underline"
+            >
+              <span>{t.thaifaces}</span>
+              <ExternalLink class="h-3.5 w-3.5 opacity-60" />
+            </a>
+          )}
+          {f.license && licenseText && (
+            <a
+              href={f.license.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-ink-muted hover:text-ink hover:underline"
+            >
+              <span>
+                {licenseText === 'สัญญาอนุญาต' || licenseText === 'License'
+                  ? t.licenseGeneric
+                  : t.licensePrefix(licenseText)}
+              </span>
+              <ExternalLink class="h-3.5 w-3.5 shrink-0 opacity-60" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div
+        class={`grid shrink-0 gap-3 md:flex md:flex-col md:gap-2.5 ${f.external ? 'grid-cols-1' : 'grid-cols-2'}`}
+      >
+        {!f.external && (
+          <button
+            type="button"
+            data-open-usage
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-center text-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary-hover sm:px-5 sm:text-base"
+          >
+            <CodeXml class="h-5 w-5 shrink-0" />
+            <span>{t.getWebCode}</span>
+          </button>
+        )}
+
+        {f.external || f.download ? (
+          <a
+            href={downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-goatcounter-click={`download-${entry.id}`}
+            data-goatcounter-title={`Download ${f.title}`}
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-center text-sm text-on-primary shadow-xs transition-colors hover:bg-primary-hover sm:px-5 sm:text-base"
+          >
+            <ExternalLink class="h-5 w-5 shrink-0" />
+            <span>{t.downloadFont}</span>
+          </a>
+        ) : (
+          <a
+            href={downloadUrl}
+            download
+            data-goatcounter-click={`download-${entry.id}`}
+            data-goatcounter-title={`Download ${f.title}`}
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-center text-sm text-on-primary shadow-xs transition-colors hover:bg-primary-hover sm:px-5 sm:text-base"
+          >
+            <Download class="h-5 w-5 shrink-0" />
+            <span>{t.downloadFont}</span>
+          </a>
+        )}
+      </div>
+    </header>
+
+    <!-- Custom Notes / Alerts from Markdown Body (unless placed inside Usage tab) -->
+    {hasBody && entry.data.contentPlacement !== 'usage' && (
+      <div class="prose prose-zinc mb-5 max-w-none rounded-2xl border border-line bg-surface-subtle/70 p-5 prose-a:text-accent prose-code:before:content-none prose-code:after:content-none dark:prose-invert">
+        <Content />
+      </div>
+    )}
+    </div>
+
+    <!-- 3 Interactive Tabs -->
+    <FontDetailTabs
+      client:load
+      locale={locale}
+      title={f.title}
+      namespace={f.namespace}
+      weights={f.weight.weight}
+      defaultWeight={f.weight.default ?? 400}
+      variable={f.variable}
+      external={Boolean(f.external)}
+      files={files}
+      cdnBase={CDN_BASE}
+      staticCssUrl={staticCssUrl}
+      variableCssUrl={variableCssUrl}
+      staticFontFaceCss={staticFontFaceCss}
+      variableFontFaceCss={variableFontFaceCss}
+      weightLabels={weightLabels}
+    >
+      {hasBody && entry.data.contentPlacement === 'usage' && (
+        <div
+          slot="usageExtra"
+          class="prose prose-zinc max-w-none rounded-2xl border border-line bg-surface-subtle/70 p-5 prose-a:text-accent prose-code:before:content-none prose-code:after:content-none dark:prose-invert"
+        >
+          <Content />
+        </div>
+      )}
+    </FontDetailTabs>
+  </article>
+  <script>
+    document.querySelector('[data-open-usage]')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('twf:open-usage'));
+    });
+  </script>
+</BaseLayout>

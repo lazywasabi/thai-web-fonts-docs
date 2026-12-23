@@ -9,7 +9,9 @@ font:
   category: [heading, display]
   author: Worachet Deeyai
   website: https://www.worachet.com/resources/ekkamai-vibe
-  license: '[SIL Open Font License, version 1.1](https://github.com/lazywasabi/thai-web-fonts/blob/main/fonts/EkkamaiVibe/LICENSE.txt)'
+  license:
+    text: 'SIL Open Font License, version 1.1'
+    url: https://github.com/lazywasabi/thai-web-fonts/blob/main/fonts/EkkamaiVibe/LICENSE.txt
   weight:
     weight: [100, 300, 400, 700, 850]
 badge:

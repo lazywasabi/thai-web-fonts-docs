@@ -13,6 +13,12 @@ import {
 } from '@lucide/svelte';
 import { onMount } from 'svelte';
 import {
+  getCategoryLabel,
+  getLoopLabel,
+  type Locale,
+  UI_TEXT,
+} from '../../i18n/ui';
+import {
   getPreviewPresetText,
   isPresetRandomizable,
   type PreviewPresetSelection,
@@ -51,6 +57,7 @@ interface Props {
   hasNewFonts: boolean;
   highlightDisplayButton?: boolean;
   onResetFilters: () => void;
+  locale?: Locale;
 }
 
 let {
@@ -74,7 +81,10 @@ let {
   hasNewFonts,
   highlightDisplayButton = false,
   onResetFilters,
+  locale = 'th',
 }: Props = $props();
+
+const t = $derived(UI_TEXT[locale].directory);
 
 let styleDropdownOpen = $state(false);
 let presetDropdownOpen = $state(false);
@@ -154,50 +164,61 @@ const selectedStyleCount = $derived(
   selectedCategories.length + selectedTypes.length,
 );
 
+const localizedLoopOptions = $derived<ToggleOption<LoopStyle>[]>(
+  LOOP_OPTIONS.map((value) => ({
+    value,
+    label: getLoopLabel(value, locale),
+  })),
+);
+
+const localizedCategoryOptions = $derived(
+  CATEGORY_OPTIONS.map((value) => ({
+    value,
+    label: getCategoryLabel(value, locale),
+  })),
+);
+
 const styleButtonLabel = $derived.by(() => {
-  if (selectedStyleCount === 0) return 'รูปแบบ: ทั้งหมด';
+  if (selectedStyleCount === 0) return t.styleAll;
   if (selectedStyleCount === 1) {
     if (selectedCategories.length === 1) {
-      const found = CATEGORY_OPTIONS.find(
-        (o) => o.value === selectedCategories[0],
-      );
-      return `รูปแบบ: ${found?.label ?? selectedCategories[0]}`;
+      return t.styleOne(getCategoryLabel(selectedCategories[0], locale));
     }
     const found = TYPE_OPTIONS.find((o) => o.value === selectedTypes[0]);
-    return `รูปแบบ: ${found?.label ?? selectedTypes[0]}`;
+    return t.styleOne(found?.label ?? selectedTypes[0]);
   }
-  return `รูปแบบ (${selectedStyleCount})`;
+  return t.styleCount(selectedStyleCount);
 });
 
-const SORT_OPTIONS: ToggleOption<SortMode>[] = [
+const SORT_OPTIONS = $derived<ToggleOption<SortMode>[]>([
   {
     value: 'popular',
-    label: 'ยอดนิยม',
-    title: 'เรียงตามความนิยม (ยอดใช้งานผ่าน CDN)',
+    label: t.sortPopular,
+    title: t.sortPopularTitle,
   },
   {
     value: 'az',
-    label: 'A–Z',
-    title: 'เรียงตามตัวอักษร A–Z',
+    label: t.sortAZ,
+    title: t.sortAZTitle,
   },
-];
+]);
 
-const VIEW_OPTIONS: ToggleOption<ViewMode>[] = [
+const VIEW_OPTIONS = $derived<ToggleOption<ViewMode>[]>([
   {
     value: 'grid',
-    label: 'ตาราง',
+    label: t.viewGrid,
     icon: LayoutGrid,
-    title: 'มุมมองแบบตาราง',
-    ariaLabel: 'มุมมองแบบตาราง',
+    title: t.viewGridTitle,
+    ariaLabel: t.viewGridTitle,
   },
   {
     value: 'list',
-    label: 'รายการ',
+    label: t.viewList,
     icon: List,
-    title: 'มุมมองแบบรายการ',
-    ariaLabel: 'มุมมองแบบรายการ',
+    title: t.viewListTitle,
+    ariaLabel: t.viewListTitle,
   },
-];
+]);
 
 function handleResetClick() {
   styleDropdownOpen = false;
@@ -235,15 +256,15 @@ onMount(() => {
           inputmode="search"
           enterkeyhint="search"
           bind:value={searchQuery}
-          placeholder="ค้นหาฟอนต์..."
-          aria-label="ค้นหาฟอนต์"
+          placeholder={t.searchPlaceholder}
+          aria-label={t.searchAriaLabel}
           class="h-10 w-full rounded-xl border border-line bg-surface-subtle pr-8 pl-9 text-sm text-ink placeholder-ink-subtle transition-colors focus:border-line-strong focus:bg-canvas focus:outline-none"
         />
         {#if searchQuery}
           <button
             type="button"
             onclick={() => (searchQuery = '')}
-            aria-label="ล้างคำค้นหา"
+            aria-label={t.clearSearch}
             class="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-ink-subtle hover:text-ink-secondary"
           >
             <X class="h-3.5 w-3.5" />
@@ -261,7 +282,7 @@ onMount(() => {
           : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
       >
         <Funnel class="h-4 w-4" />
-        <span>ตัวกรอง</span>
+        <span>{t.filters}</span>
         {#if activeFilterCount > 0}
           <span
             class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-sans text-[10px] leading-none font-semibold text-white tabular-nums"
@@ -275,8 +296,8 @@ onMount(() => {
         type="button"
         onclick={() => toggleMobilePanel('display')}
         aria-expanded={mobilePanel === 'display'}
-        aria-label="การแสดงผล"
-        title="การแสดงผล"
+        aria-label={t.display}
+        title={t.display}
         class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors duration-300 {mobilePanel ===
           'display' || highlightDisplayButton
           ? 'border-accent bg-accent-soft text-accent-ink'
@@ -315,15 +336,15 @@ onMount(() => {
             inputmode="search"
             enterkeyhint="search"
             bind:value={searchQuery}
-            placeholder="ค้นหาฟอนต์..."
-            aria-label="ค้นหาฟอนต์"
+            placeholder={t.searchPlaceholder}
+            aria-label={t.searchAriaLabel}
             class="w-full rounded-xl border border-line bg-surface-subtle py-2 pr-9 pl-10 text-sm text-ink placeholder-ink-subtle transition-colors focus:border-line-strong focus:bg-canvas focus:outline-none"
           />
           {#if searchQuery}
             <button
               type="button"
               onclick={() => (searchQuery = '')}
-              aria-label="ล้างคำค้นหา"
+              aria-label={t.clearSearch}
               class="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-ink-subtle hover:text-ink-secondary"
             >
               <X class="h-3.5 w-3.5" />
@@ -336,6 +357,7 @@ onMount(() => {
           class="flex items-center rounded-xl border border-line bg-surface-subtle transition-colors focus-within:border-line-strong focus-within:bg-canvas lg:col-span-5"
         >
           <PreviewPresetDropdown
+            {locale}
             bind:open={presetDropdownOpen}
             value={selectedPreset}
             onSelect={handlePresetSelect}
@@ -350,8 +372,8 @@ onMount(() => {
             oninput={handlePreviewInput}
             maxlength={selectedPreset === 'custom' ? maxPreviewLength : undefined}
             spellcheck={false}
-            placeholder="พิมพ์ข้อความที่นี่..."
-            aria-label="ข้อความตัวอย่าง"
+            placeholder={t.previewPlaceholder}
+            aria-label={t.previewAriaLabel}
             class="min-w-0 flex-1 bg-transparent py-2 pr-2 pl-2.5 text-sm text-ink placeholder-ink-subtle focus:outline-none"
           />
           {#if selectedPreset === 'custom' || canShufflePreset}
@@ -370,8 +392,8 @@ onMount(() => {
                 <button
                   type="button"
                   onclick={handleShufflePreview}
-                  title="สุ่มข้อความ"
-                  aria-label="สุ่มข้อความตัวอย่าง"
+                  title={t.shuffleTitle}
+                  aria-label={t.shuffleAriaLabel}
                   class="rounded-md p-1 text-ink-subtle hover:bg-surface-muted hover:text-ink-secondary"
                 >
                   <Shuffle class="h-3.5 w-3.5" />
@@ -384,7 +406,7 @@ onMount(() => {
         <!-- Font Size Slider -->
         <RangeSlider
           id="global-font-size"
-          label="ขนาด"
+          label={t.size}
           bind:value={fontSize}
           displayValue={`${fontSize}px`}
           min={16}
@@ -395,12 +417,12 @@ onMount(() => {
         <!-- Pin New Fonts Toggle (Mobile Display Panel) -->
         {#if hasNewFonts}
           <div class="flex items-center justify-between gap-3 pt-1 lg:hidden">
-            <span class="text-sm font-medium text-ink-secondary">ปักหมุดฟอนต์ใหม่</span>
+            <span class="text-sm font-medium text-ink-secondary">{t.pinNew}</span>
             <button
               type="button"
               role="switch"
               aria-checked={pinNew}
-              aria-label="ปักหมุดฟอนต์ใหม่"
+              aria-label={t.pinNew}
               onclick={() => (pinNew = !pinNew)}
               class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors {pinNew
                 ? 'bg-accent'
@@ -417,25 +439,25 @@ onMount(() => {
 
         <!-- Sort Mode Toggle (Mobile Display Panel) -->
         <div class="flex items-center justify-between gap-3 pt-1 lg:hidden">
-          <span class="text-sm font-medium text-ink-secondary">เรียงลำดับ</span>
+          <span class="text-sm font-medium text-ink-secondary">{t.sort}</span>
           <SegmentedToggle
             options={SORT_OPTIONS}
             bind:value={sortMode}
             size="xs"
             bordered
-            ariaLabel="การเรียงลำดับฟอนต์"
+            ariaLabel={t.sortAriaLabel}
           />
         </div>
 
         <!-- View Mode Toggle (Mobile Display Panel) -->
         <div class="flex items-center justify-between gap-3 pt-1 lg:hidden">
-          <span class="text-sm font-medium text-ink-secondary">มุมมอง</span>
+          <span class="text-sm font-medium text-ink-secondary">{t.view}</span>
           <SegmentedToggle
             options={VIEW_OPTIONS}
             bind:value={viewMode}
             size="xs"
             bordered
-            ariaLabel="รูปแบบการแสดงผล"
+            ariaLabel={t.viewAriaLabel}
           />
         </div>
       </div>
@@ -465,23 +487,23 @@ onMount(() => {
         class="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between"
       >
         <div class="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
-          <!-- Loop Style Segmented Toggle (ทั้งหมด | มีหัว | ไม่มีหัว) -->
+          <!-- Loop Style Segmented Toggle -->
           <div class="flex items-center justify-between gap-3 lg:block">
-            <span class="text-sm font-medium text-ink-secondary lg:hidden">รูปแบบอักษรไทย</span>
+            <span class="text-sm font-medium text-ink-secondary lg:hidden">{t.thaiScriptStyle}</span>
             <SegmentedToggle
-              options={LOOP_OPTIONS}
+              options={localizedLoopOptions}
               bind:value={selectedLoop}
               size="sm"
               bordered
-              ariaLabel="รูปแบบอักษรไทย"
+              ariaLabel={t.thaiScriptStyle}
             />
           </div>
 
-          <!-- Combined Dropdown: Font Style ("รูปแบบ": หมวดหมู่ + ประเภทฟอนต์ CSS) -->
+          <!-- Combined Dropdown: Font Style -->
           <Dropdown
             bind:open={styleDropdownOpen}
             panelRole="dialog"
-            panelLabel="เลือกรูปแบบฟอนต์"
+            panelLabel={t.styleDialogLabel}
             panelClass="w-full p-2 lg:w-60"
             class="w-full lg:w-auto"
           >
@@ -503,12 +525,12 @@ onMount(() => {
               </button>
             {/snippet}
 
-            <!-- Section 1: Category (หมวดหมู่) -->
+            <!-- Section 1: Category -->
             <div class="space-y-0.5">
               <div class="px-2.5 pt-1 pb-1 text-xs font-medium text-ink-subtle">
-                หมวดหมู่
+                {t.category}
               </div>
-              {#each CATEGORY_OPTIONS as opt}
+              {#each localizedCategoryOptions as opt}
                 {@const checked = selectedCategories.includes(opt.value)}
                 <button
                   type="button"
@@ -533,10 +555,10 @@ onMount(() => {
               {/each}
             </div>
 
-            <!-- Section 2: Font Type CSS (ประเภท) -->
+            <!-- Section 2: Font Type CSS -->
             <div class="mt-2 space-y-0.5 border-t border-line-subtle pt-2">
               <div class="px-2.5 pb-1 text-xs font-medium text-ink-subtle">
-                ประเภท
+                {t.type}
               </div>
               {#each TYPE_OPTIONS as opt}
                 {@const checked = selectedTypes.includes(opt.value)}
@@ -573,7 +595,7 @@ onMount(() => {
                   }}
                   class="w-full rounded-lg px-2.5 py-1.5 text-center text-sm font-medium text-ink-muted hover:bg-surface-muted hover:text-ink"
                 >
-                  ล้างตัวกรองรูปแบบ
+                  {t.clearStyleFilter}
                 </button>
               </div>
             {/if}
@@ -611,11 +633,11 @@ onMount(() => {
               onclick={handleResetClick}
               class="inline-flex items-center gap-1 font-medium text-ink-secondary underline underline-offset-2 hover:text-ink"
             >
-              ล้างตัวกรอง
+              {t.resetFilters}
             </button>
           {/if}
           <span class="ml-auto lg:ml-0">
-            แสดง <strong class="font-semibold text-ink">{filteredCount}</strong> จาก {totalCount} ฟอนต์
+            {t.showingPrefix} <strong class="font-semibold text-ink">{filteredCount}</strong> {t.showingMid} {totalCount} {t.showingSuffix}
           </span>
 
           <!-- Desktop Pin New Fonts Toggle -->
@@ -624,13 +646,13 @@ onMount(() => {
               type="button"
               onclick={() => (pinNew = !pinNew)}
               aria-pressed={pinNew}
-              title="แสดงฟอนต์ใหม่ไว้ด้านบนสุด"
+              title={t.pinNewTitle}
               class="hidden items-center gap-1.5 rounded-xl border px-2.5 py-1 text-sm font-medium transition-colors lg:inline-flex {pinNew
                 ? 'border-accent bg-accent-soft text-accent-ink'
                 : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
             >
               <Pin class="h-3.5 w-3.5" />
-              <span>ปักหมุดฟอนต์ใหม่</span>
+              <span>{t.pinNew}</span>
             </button>
           {/if}
 
@@ -641,7 +663,7 @@ onMount(() => {
               bind:value={sortMode}
               size="sm"
               bordered
-              ariaLabel="การเรียงลำดับฟอนต์"
+              ariaLabel={t.sortAriaLabel}
             />
           </div>
 
@@ -652,7 +674,7 @@ onMount(() => {
               bind:value={viewMode}
               size="sm"
               bordered
-              ariaLabel="รูปแบบการแสดงผล"
+              ariaLabel={t.viewAriaLabel}
             />
           </div>
         </div>

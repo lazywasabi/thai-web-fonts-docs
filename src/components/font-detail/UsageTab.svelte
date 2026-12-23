@@ -1,6 +1,7 @@
 <script lang="ts">
 import { ExternalLink } from '@lucide/svelte';
 import type { Snippet } from 'svelte';
+import { type Locale, UI_TEXT } from '../../i18n/ui';
 import CodeBlock from '../CodeBlock.svelte';
 import CopyButton from '../CopyButton.svelte';
 import SegmentedToggle, { type ToggleOption } from '../SegmentedToggle.svelte';
@@ -21,6 +22,7 @@ interface Props {
   staticFontFaceCss: string;
   variableFontFaceCss: string;
   usageExtra?: Snippet;
+  locale?: Locale;
 }
 
 let {
@@ -35,7 +37,10 @@ let {
   staticFontFaceCss,
   variableFontFaceCss,
   usageExtra,
+  locale = 'th',
 }: Props = $props();
+
+const t = $derived(UI_TEXT[locale].usage);
 
 const hasVariable = $derived(Boolean(variable?.weight));
 const isVariableOnly = $derived(Boolean(variable?.only));
@@ -76,7 +81,7 @@ const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
     <div
       class="rounded-2xl border border-warning-line bg-warning-soft/70 p-5 text-base text-warning-ink"
     >
-      ฟอนต์นี้ไม่มีลิงก์ CDN เนื่องจากข้อจำกัดของสัญญาอนุญาต หากต้องการใช้งาน กรุณาดาวน์โหลดไฟล์ฟอนต์จากผู้พัฒนาโดยตรงจากปุ่มดาวน์โหลดด้านบน
+      {t.externalNotice}
     </div>
     {@render usageExtra?.()}
   </div>
@@ -89,7 +94,7 @@ const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
           options={SNIPPET_OPTIONS}
           bind:value={snippetTab}
           size="sm"
-          ariaLabel="รูปแบบโค้ด"
+          ariaLabel={t.snippetFormatAriaLabel}
         />
 
         {#if hasVariable && !isVariableOnly}
@@ -97,18 +102,18 @@ const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
             options={USAGE_MODE_OPTIONS}
             bind:value={usageMode}
             size="sm"
-            ariaLabel="ประเภทฟอนต์"
+            ariaLabel={t.fontKindAriaLabel}
           />
         {/if}
       </div>
 
-      <CodeBlock code={activeSnippetCode} />
+      <CodeBlock {locale} code={activeSnippetCode} />
     </div>
 
     <!-- font-family CSS -->
     <div class="space-y-2">
-      <h3 class="text-sm font-semibold text-ink">ใช้ CSS ด้านล่างนี้เพื่อกำหนดฟอนต์</h3>
-      <CodeBlock code={fontFamilySnippet} />
+      <h3 class="text-sm font-semibold text-ink">{t.fontFamilyHeading}</h3>
+      <CodeBlock {locale} code={fontFamilySnippet} />
     </div>
 
     <!-- Available .woff2 Files -->
@@ -118,8 +123,8 @@ const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
           class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3"
         >
           <h3 class="text-sm font-semibold text-ink">
-            รายชื่อไฟล์ WOFF2 ทั้งหมด
-            <span class="ml-1 font-normal text-ink-muted">({files.length} ไฟล์)</span>
+            {t.filesHeading}
+            <span class="ml-1 font-normal text-ink-muted">{t.filesCount(files.length)}</span>
           </h3>
           <div class="flex flex-wrap items-center gap-2">
             <a
@@ -156,12 +161,12 @@ const fontFamilySnippet = $derived(`font-family: '${title}', sans-serif;`);
               </a>
               <CopyButton
                 value={`${cdnBase}/${namespace}/${file}`}
-                label="คัดลอก URL"
-                copiedLabel="คัดลอกแล้ว"
+                label={t.copyUrl}
+                copiedLabel={t.copiedUrl}
                 hideLabelOnMobile
                 variant="compact"
-                ariaLabel={`คัดลอก URL ของ ${file}`}
-                title="คัดลอก URL"
+                ariaLabel={t.copyUrlAria(file)}
+                title={t.copyUrl}
               />
             </div>
           {/each}

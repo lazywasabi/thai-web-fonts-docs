@@ -1,0 +1,28 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import type { Locale } from '../../i18n/ui';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { replaceVersionPlaceholders } from '../../lib/fonts';
+
+interface Props {
+  entry: CollectionEntry<'docs'>;
+  locale: Locale;
+}
+
+const { entry, locale } = Astro.props;
+const { Content, headings } = await render(entry);
+const slug = entry.id.replace(/^en\//, '');
+const renderedHtml = entry.rendered?.html
+  ? replaceVersionPlaceholders(entry.rendered.html)
+  : null;
+---
+
+<DocsLayout
+  locale={locale}
+  title={entry.data.title}
+  description={entry.data.description}
+  headings={entry.data.toc ? headings : []}
+  currentSlug={slug}
+>
+  {renderedHtml ? <Fragment set:html={renderedHtml} /> : <Content />}
+</DocsLayout>

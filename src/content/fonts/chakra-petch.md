@@ -14,7 +14,9 @@ font:
   thaifaces: https://thaifaces.com/specimen/chakra-petch/
   website: https://cadsondemak.github.io/Chakra-Petch/
   source: https://github.com/cadsondemak/Chakra-Petch
-  license: '[SIL Open Font License, version 1.1](https://github.com/cadsondemak/Chakra-Petch/blob/master/OFL.txt)'
+  license:
+    text: 'SIL Open Font License, version 1.1'
+    url: https://github.com/cadsondemak/Chakra-Petch/blob/master/OFL.txt
   weight:
     weight: [200, 300, 400, 500, 600, 700]
 ---

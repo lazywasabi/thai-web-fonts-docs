@@ -1,5 +1,6 @@
 <script lang="ts">
 import { ChevronLeft, ChevronRight, Search } from '@lucide/svelte';
+import { type Locale, UI_TEXT } from '../../i18n/ui';
 import BottomSheet from '../BottomSheet.svelte';
 import CopyButton from '../CopyButton.svelte';
 import WeightSlider from '../WeightSlider.svelte';
@@ -16,6 +17,7 @@ interface Props {
   weightLabels: Record<number, string>;
   previewFontFamily: string;
   active: boolean;
+  locale?: Locale;
 }
 
 let {
@@ -26,22 +28,27 @@ let {
   weightLabels,
   previewFontFamily,
   active,
+  locale = 'th',
 }: Props = $props();
 
+const t = $derived(UI_TEXT[locale].glyphs);
+
+type GroupId = keyof typeof UI_TEXT.th.glyphs.groups;
+
 interface GlyphGroup {
-  id: string;
+  id: GroupId;
   label: string;
   items: number[];
 }
 
-const GROUP_META: { id: string; label: string }[] = [
-  { id: 'thai', label: 'อักษรไทย (Thai)' },
-  { id: 'latin', label: 'ละตินพื้นฐาน (Basic Latin)' },
-  { id: 'numbers', label: 'ตัวเลข (Numbers)' },
-  { id: 'punctuation', label: 'เครื่องหมายวรรคตอน (Punctuation)' },
-  { id: 'latin-ext', label: 'ละตินเพิ่มเติม (Latin Extended)' },
-  { id: 'symbols', label: 'สัญลักษณ์ (Symbols)' },
-  { id: 'other', label: 'อื่น ๆ (Other)' },
+const GROUP_IDS: GroupId[] = [
+  'thai',
+  'latin',
+  'numbers',
+  'punctuation',
+  'latin-ext',
+  'symbols',
+  'other',
 ];
 
 let glyphsLoading = $state(false);
@@ -61,8 +68,7 @@ async function loadGlyphs() {
     const data = (await res.json()) as { codepoints: number[] };
     codepoints = data.codepoints;
   } catch (err) {
-    glyphsError =
-      err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลอักขระได้';
+    glyphsError = err instanceof Error ? err.message : t.loadErrorFallback;
   } finally {
     glyphsLoading = false;
   }
@@ -119,10 +125,10 @@ const groupedGlyphs = $derived.by((): GlyphGroup[] => {
     buckets[cat].push(cp);
   }
 
-  return GROUP_META.filter((g) => buckets[g.id]?.length).map((g) => ({
-    id: g.id,
-    label: g.label,
-    items: buckets[g.id],
+  return GROUP_IDS.filter((id) => buckets[id]?.length).map((id) => ({
+    id,
+    label: t.groups[id],
+    items: buckets[id],
   }));
 });
 
@@ -136,8 +142,8 @@ const canGoNext = $derived(
 );
 const selectedCategoryLabel = $derived.by(() => {
   if (selectedGlyph === null) return '';
-  const cat = getUnicodeCategory(selectedGlyph);
-  return GROUP_META.find((g) => g.id === cat)?.label ?? '';
+  const cat = getUnicodeCategory(selectedGlyph) as GroupId;
+  return t.groups[cat] ?? '';
 });
 
 function formatHex(cp: number): string {
@@ -202,28 +208,28 @@ function handleKeydown(e: KeyboardEvent) {
         <input
           type="search"
           bind:value={glyphSearch}
-          placeholder="ค้นหาอักขระหรือรหัส (เช่น ก, 0E01, U+0E01)..."
+          placeholder={t.searchPlaceholder}
           class="w-full rounded-xl border border-line bg-surface py-2 pr-3.5 pl-10 text-sm text-ink placeholder-ink-subtle focus:border-line-strong focus:outline-none"
         />
       </div>
       {#if codepoints}
         <span class="text-xs text-ink-muted">
-          รองรับทั้งหมด <strong class="text-ink">{codepoints.length}</strong> อักขระ
+          {t.totalCountPrefix} <strong class="text-ink">{codepoints.length}</strong> {t.totalCountSuffix}
         </span>
       {/if}
     </div>
 
     {#if glyphsLoading}
       <div class="min-h-screen py-12 text-center text-sm text-ink-muted">
-        กำลังโหลดตารางอักขระ...
+        {t.loading}
       </div>
     {:else if glyphsError}
       <div class="rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger-ink">
-        เกิดข้อผิดพลาด: {glyphsError}
+        {t.errorPrefix} {glyphsError}
       </div>
     {:else if groupedGlyphs.length === 0}
       <div class="py-12 text-center text-sm text-ink-muted">
-        ไม่พบอักขระที่ตรงกับคำค้นหา
+        {t.empty}
       </div>
     {:else}
       <div class="space-y-8">
@@ -272,11 +278,12 @@ function handleKeydown(e: KeyboardEvent) {
       {@const cssEscape = formatCssEscape(selectedGlyph)}
 
       <BottomSheet
+        {locale}
         open={true}
         onClose={closeModal}
         variant="floating"
-        ariaLabel="รายละเอียดอักขระ"
-        closeAriaLabel="ปิดรายละเอียดอักขระ"
+        ariaLabel={t.detailAriaLabel}
+        closeAriaLabel={t.closeDetailAriaLabel}
         bodyClass="flex flex-col gap-4 p-4 pb-5 sm:flex-row sm:items-stretch sm:p-5"
       >
         {#snippet header()}
@@ -312,8 +319,8 @@ function handleKeydown(e: KeyboardEvent) {
                 type="button"
                 onclick={goPrev}
                 disabled={!canGoPrev}
-                aria-label="อักขระก่อนหน้า"
-                title="อักขระก่อนหน้า (←)"
+                aria-label={t.prevGlyph}
+                title={`${t.prevGlyph} (←)`}
                 class="absolute left-2 z-10 rounded-full border border-line bg-surface/90 p-1.5 text-ink-muted shadow-xs backdrop-blur-xs transition-colors hover:border-line-strong hover:text-ink disabled:pointer-events-none disabled:opacity-30"
               >
                 <ChevronLeft class="h-4 w-4" />
@@ -330,8 +337,8 @@ function handleKeydown(e: KeyboardEvent) {
                 type="button"
                 onclick={goNext}
                 disabled={!canGoNext}
-                aria-label="อักขระถัดไป"
-                title="อักขระถัดไป (→)"
+                aria-label={t.nextGlyph}
+                title={`${t.nextGlyph} (→)`}
                 class="absolute right-2 z-10 rounded-full border border-line bg-surface/90 p-1.5 text-ink-muted shadow-xs backdrop-blur-xs transition-colors hover:border-line-strong hover:text-ink disabled:pointer-events-none disabled:opacity-30"
               >
                 <ChevronRight class="h-4 w-4" />
@@ -351,6 +358,7 @@ function handleKeydown(e: KeyboardEvent) {
               <div class="space-y-3">
                 {#if showWeightSlider}
                   <WeightSlider
+                    {locale}
                     id="glyph-weight-slider"
                     bind:value={previewWeight}
                     {weights}
@@ -410,8 +418,8 @@ function handleKeydown(e: KeyboardEvent) {
 
               <CopyButton
                 value={char}
-                label="คัดลอกตัวอักษร"
-                copiedLabel={`คัดลอกตัวอักษร "${char}" แล้ว`}
+                label={t.copyChar}
+                copiedLabel={t.copiedChar(char)}
                 variant="primary"
               />
             </div>

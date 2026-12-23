@@ -14,7 +14,9 @@ font:
   thaifaces: https://thaifaces.com/specimen/koho/
   website: https://cadsondemak.github.io/Koho
   source: https://github.com/cadsondemak/Koho
-  license: '[SIL Open Font License, version 1.1](https://github.com/cadsondemak/Koho/blob/master/OFL.txt)'
+  license:
+    text: 'SIL Open Font License, version 1.1'
+    url: https://github.com/cadsondemak/Koho/blob/master/OFL.txt
   weight:
     weight: [200, 300, 400, 500, 600, 700]
 ---

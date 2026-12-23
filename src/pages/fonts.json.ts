@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { getLocalizedAuthor, getLocalizedLicenseText } from '../i18n/metadata';
 import {
   CDN_BASE,
   getDownloadUrl,
@@ -34,8 +35,13 @@ export const GET: APIRoute = async ({ site }) => {
         type: f.type,
         loop: f.loop,
         category: f.category,
-        author: f.author,
-        license: parseMarkdownLink(f.license),
+        author: getLocalizedAuthor(f.author, 'en'),
+        license: f.license
+          ? {
+              label: getLocalizedLicenseText(f.license, 'en'),
+              url: f.license.url,
+            }
+          : null,
         website: parseMarkdownLink(f.website)?.url ?? null,
         source: f.source ?? null,
         thaifaces: f.thaifaces ?? null,

@@ -29,7 +29,25 @@ const hastExternalLinks = defineHastPlugin({
 export default defineConfig({
   site: SITE_URL,
   output: 'static',
-  integrations: [svelte(), sitemap()],
+  i18n: {
+    defaultLocale: 'th',
+    locales: ['th', 'en'],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
+  integrations: [
+    svelte(),
+    sitemap({
+      i18n: {
+        defaultLocale: 'th',
+        locales: {
+          th: 'th',
+          en: 'en',
+        },
+      },
+    }),
+  ],
   markdown: {
     shikiConfig: {
       themes: {

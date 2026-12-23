@@ -9,6 +9,7 @@ import {
   X,
 } from '@lucide/astro';
 import type { MarkdownHeading } from 'astro';
+import { type Locale, localizePath, UI_TEXT } from '../i18n/ui';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -16,15 +17,28 @@ interface Props {
   description?: string;
   headings?: MarkdownHeading[];
   currentSlug: string;
+  locale?: Locale;
 }
 
-const { title, description, headings = [], currentSlug } = Astro.props;
+const {
+  title,
+  description,
+  headings = [],
+  currentSlug,
+  locale = 'th',
+} = Astro.props;
+
+const t = UI_TEXT[locale].docs;
+const homeT = UI_TEXT[locale].home;
 
 const allDocs = await getCollection('docs');
 const docNav = allDocs
+  .filter((entry) =>
+    locale === 'en' ? entry.id.startsWith('en/') : !entry.id.startsWith('en/'),
+  )
   .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999))
   .map((entry) => ({
-    slug: entry.id,
+    slug: entry.id.replace(/^en\//, ''),
     title: entry.data.title,
   }));
 
@@ -51,8 +65,8 @@ const docsJsonLd = {
     {
       '@type': 'ListItem',
       position: 1,
-      name: 'หน้าแรก',
-      item: new URL('/', Astro.site).toString(),
+      name: homeT.breadcrumbHome,
+      item: new URL(localizePath(locale, '/'), Astro.site).toString(),
     },
     {
       '@type': 'ListItem',
@@ -65,6 +79,7 @@ const docsJsonLd = {
 ---
 
 <BaseLayout
+  locale={locale}
   title={title}
   description={description}
   markdownAlternate={`/docs/${currentSlug}.md`}
@@ -79,7 +94,7 @@ const docsJsonLd = {
           type="button"
           aria-expanded="false"
           aria-controls="docs-mobile-drawer"
-          aria-label="เปิดเมนูเอกสาร"
+          aria-label={t.openNav}
           class="inline-flex min-w-0 items-center gap-2 rounded-lg py-1 pr-2 text-sm font-medium text-ink transition-colors hover:text-accent"
         >
           <PanelLeft class="h-4 w-4 shrink-0 text-ink-muted" />
@@ -95,7 +110,7 @@ const docsJsonLd = {
             class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
           >
             <List class="h-3.5 w-3.5 text-ink-muted" />
-            <span class="translate-y-px">สารบัญ</span>
+            <span class="translate-y-px">{t.toc}</span>
             <ChevronDown
               class="h-3.5 w-3.5 text-ink-muted transition-transform duration-150"
               data-toc-chevron
@@ -115,7 +130,7 @@ const docsJsonLd = {
       >
         <div class="mx-auto max-w-7xl">
           <div class="mb-2 text-xs font-semibold tracking-wider text-ink-muted uppercase">
-            เนื้อหาในหน้านี้
+            {t.onThisPage}
           </div>
           <ul class="space-y-1 text-sm">
             {tocHeadings.map((h) => (
@@ -145,7 +160,7 @@ const docsJsonLd = {
     aria-hidden="true"
     role="dialog"
     aria-modal="true"
-    aria-label="เมนูเอกสาร"
+    aria-label={t.navDialogLabel}
     class="pointer-events-none invisible fixed inset-0 z-50 lg:hidden"
   >
     <div
@@ -157,22 +172,22 @@ const docsJsonLd = {
       class="relative flex h-full w-72 max-w-[85vw] -translate-x-full flex-col border-r border-line bg-canvas shadow-2xl transition-transform duration-200 ease-out"
     >
       <div class="flex h-14 items-center justify-between border-b border-line px-4">
-        <span class="text-sm font-semibold text-ink">คู่มือการใช้งาน</span>
+        <span class="text-sm font-semibold text-ink">{t.navTitle}</span>
         <button
           id="docs-drawer-close"
           type="button"
-          aria-label="ปิดเมนูเอกสาร"
+          aria-label={t.closeNav}
           class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
         >
           <X class="h-4 w-4" />
         </button>
       </div>
-      <nav aria-label="เอกสารประกอบ" class="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav aria-label={t.sidebarAriaLabel} class="flex-1 space-y-1 overflow-y-auto p-3">
         {docNav.map((item) => {
           const active = currentSlug === item.slug;
           return (
             <a
-              href={`/docs/${item.slug}/`}
+              href={localizePath(locale, `/docs/${item.slug}/`)}
               aria-current={active ? 'page' : undefined}
               class:list={[
                 'block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
@@ -195,14 +210,14 @@ const docsJsonLd = {
       <div class="hidden lg:sticky lg:top-24 lg:col-span-3 lg:block lg:max-h-[calc(100vh-7rem)] lg:space-y-6 lg:overflow-y-auto lg:pr-2 [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin] xl:contents">
         <aside class="xl:sticky xl:top-24 xl:order-1 xl:col-span-3">
           <nav
-            aria-label="เอกสารประกอบ"
+            aria-label={t.sidebarAriaLabel}
             class="space-y-1 rounded-2xl border border-line bg-surface-subtle/70 p-3"
           >
             {docNav.map((item) => {
               const active = currentSlug === item.slug;
               return (
                 <a
-                  href={`/docs/${item.slug}/`}
+                  href={localizePath(locale, `/docs/${item.slug}/`)}
                   aria-current={active ? 'page' : undefined}
                   class:list={[
                     'block rounded-xl px-3 py-2 text-sm font-medium transition-colors',
@@ -222,7 +237,7 @@ const docsJsonLd = {
           <aside class="xl:sticky xl:top-24 xl:order-3 xl:col-span-2 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:pr-2 [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin]">
             <div class="space-y-2.5 border-l border-line pl-4">
               <div class="text-sm font-semibold tracking-wider text-ink-muted uppercase">
-                สารบัญ
+                {t.toc}
               </div>
               <ul class="space-y-2 text-sm">
                 {tocHeadings.map((h) => (
@@ -250,6 +265,9 @@ const docsJsonLd = {
 
         <div
           id="docs-prose"
+          data-copy-label={t.copy}
+          data-copied-label={t.copied}
+          data-copy-code-label={t.copyCode}
           class="prose prose-zinc max-w-none prose-headings:scroll-mt-28 lg:prose-headings:scroll-mt-24 prose-a:text-accent prose-a:[overflow-wrap:anywhere] prose-code:before:content-none prose-code:after:content-none [&_:not(pre)>code]:[overflow-wrap:anywhere] dark:prose-invert"
         >
           <slot />
@@ -257,17 +275,17 @@ const docsJsonLd = {
 
         {(prevDoc || nextDoc) && (
           <nav
-            aria-label="เปลี่ยนหน้าเอกสาร"
+            aria-label={t.pagerAriaLabel}
             class="mt-12 grid grid-cols-2 gap-4 border-t border-line pt-6"
           >
             {prevDoc && (
               <a
-                href={`/docs/${prevDoc.slug}/`}
+                href={localizePath(locale, `/docs/${prevDoc.slug}/`)}
                 class="group flex min-w-0 flex-col items-start gap-1 py-1 text-left"
               >
                 <span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                   <ArrowLeft class="h-3.5 w-3.5 shrink-0" />
-                  ก่อนหน้า
+                  {t.prev}
                 </span>
                 <span
                   class="w-full truncate text-sm font-semibold text-ink transition-colors group-hover:text-accent"
@@ -279,14 +297,14 @@ const docsJsonLd = {
             )}
             {nextDoc && (
               <a
-                href={`/docs/${nextDoc.slug}/`}
+                href={localizePath(locale, `/docs/${nextDoc.slug}/`)}
                 class:list={[
                   'group flex min-w-0 flex-col items-end gap-1 py-1 text-right',
                   !prevDoc && 'col-start-2',
                 ]}
               >
                 <span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                  ถัดไป
+                  {t.next}
                   <ArrowRight class="h-3.5 w-3.5 shrink-0" />
                 </span>
                 <span
@@ -498,13 +516,16 @@ const docsJsonLd = {
         const checkIcon =
           '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-success" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
-        const copyHtml = `${copyIcon}<span>คัดลอก</span>`;
-        const copiedHtml = `${checkIcon}<span class="text-success">คัดลอกแล้ว</span>`;
+        const copyLabel = prose.dataset.copyLabel ?? 'Copy';
+        const copiedLabel = prose.dataset.copiedLabel ?? 'Copied';
+        const copyCodeLabel = prose.dataset.copyCodeLabel ?? 'Copy code';
+        const copyHtml = `${copyIcon}<span>${copyLabel}</span>`;
+        const copiedHtml = `${checkIcon}<span class="text-success">${copiedLabel}</span>`;
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.setAttribute('aria-label', 'คัดลอกโค้ด');
-        btn.title = 'คัดลอกโค้ด';
+        btn.setAttribute('aria-label', copyCodeLabel);
+        btn.title = copyCodeLabel;
         btn.innerHTML = copyHtml;
         btn.className =
           'inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-white/15 dark:bg-white/10 dark:text-zinc-100 dark:hover:bg-white/20';
@@ -513,10 +534,10 @@ const docsJsonLd = {
           try {
             await navigator.clipboard.writeText(code.trim());
             btn.innerHTML = copiedHtml;
-            btn.setAttribute('aria-label', 'คัดลอกแล้ว');
+            btn.setAttribute('aria-label', copiedLabel);
             setTimeout(() => {
               btn.innerHTML = copyHtml;
-              btn.setAttribute('aria-label', 'คัดลอกโค้ด');
+              btn.setAttribute('aria-label', copyCodeLabel);
             }, 1500);
           } catch {}
         });

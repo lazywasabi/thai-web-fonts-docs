@@ -14,7 +14,9 @@ font:
   thaifaces: https://thaifaces.com/specimen/playpen-sans-thai/
   website: https://www.type-together.com/playpen-sans-font
   source: https://github.com/TypeTogether/Playpen-Sans
-  license: '[SIL Open Font License, version 1.1](https://github.com/TypeTogether/Playpen-Sans/blob/main/OFL.txt)'
+  license:
+    text: 'SIL Open Font License, version 1.1'
+    url: https://github.com/TypeTogether/Playpen-Sans/blob/main/OFL.txt
   weight:
     weight: [100, 200, 300, 400, 500, 600, 700, 800]
   variable:

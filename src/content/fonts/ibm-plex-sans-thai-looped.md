@@ -13,7 +13,9 @@ font:
   author: IBM
   website: https://www.ibm.com/plex/
   source: https://github.com/IBM/plex
-  license: '[SIL Open Font License, version 1.1](https://github.com/IBM/plex/blob/master/LICENSE.txt)'
+  license:
+    text: 'SIL Open Font License, version 1.1'
+    url: https://github.com/IBM/plex/blob/master/LICENSE.txt
   weight:
     weight: [100, 200, 300, 400, 500, 600, 700]
 ---

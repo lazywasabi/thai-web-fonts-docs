@@ -11,7 +11,9 @@ font:
   loop: loopless
   category: [body, heading]
   author: Google
-  license: '[SIL Open Font License, version 1.1](https://github.com/google/fonts/blob/main/ofl/googlesansthailoopless/OFL.txt)'
+  license:
+    text: 'SIL Open Font License, version 1.1'
+    url: https://github.com/google/fonts/blob/main/ofl/googlesansthailoopless/OFL.txt
   weight:
     weight: [400, 500, 600, 700]
   variable:

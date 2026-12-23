@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onMount } from 'svelte';
+import { type Locale, UI_TEXT } from '../i18n/ui';
 import {
   getRandomThai,
   loadStoredPreview,
@@ -22,15 +23,15 @@ import {
 
 interface Props {
   fonts: DirectoryFontItem[];
+  locale?: Locale;
 }
 
-let { fonts }: Props = $props();
+let { fonts, locale = 'th' }: Props = $props();
+const t = $derived(UI_TEXT[locale].directory);
 
 const DEFAULT_PREVIEW_TEXT = PREVIEW_THAI[0];
 const MAX_PREVIEW_LENGTH = 100;
-const validCategorySet = new Set<string>(
-  CATEGORY_OPTIONS.map((opt) => opt.value),
-);
+const validCategorySet = new Set<string>(CATEGORY_OPTIONS);
 const validTypeSet = new Set<string>(TYPE_OPTIONS.map((opt) => opt.value));
 
 let searchQuery = $state('');
@@ -336,6 +337,7 @@ onMount(() => {
 
 <div>
   <DirectoryToolbar
+    {locale}
     bind:searchQuery
     bind:selectedPreset
     bind:previewText
@@ -364,20 +366,21 @@ onMount(() => {
       <div
         class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong py-16 text-center"
       >
-        <p class="text-base font-medium text-ink">ไม่พบฟอนต์ที่ตรงกับเงื่อนไข</p>
-        <p class="mt-1 text-sm text-ink-muted">ลองเปลี่ยนคำค้นหาหรือล้างตัวกรอง</p>
+        <p class="text-base font-medium text-ink">{t.noResultsTitle}</p>
+        <p class="mt-1 text-sm text-ink-muted">{t.noResultsSubtitle}</p>
         <button
           type="button"
           onclick={resetFilters}
           class="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover"
         >
-          แสดงฟอนต์ทั้งหมด
+          {t.showAllFonts}
         </button>
       </div>
     {:else if viewMode === 'grid'}
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {#each filteredFonts as font (font.slug)}
           <FontCard
+            {locale}
             {font}
             viewMode="grid"
             previewText={effectivePreviewText}
@@ -391,6 +394,7 @@ onMount(() => {
       <div class="flex flex-col gap-3">
         {#each filteredFonts as font (font.slug)}
           <FontCard
+            {locale}
             {font}
             viewMode="list"
             previewText={effectivePreviewText}

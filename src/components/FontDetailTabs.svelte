@@ -1,6 +1,7 @@
 <script lang="ts">
 import { CaseSensitive, CodeXml, Eye } from '@lucide/svelte';
 import { onMount, type Snippet, tick } from 'svelte';
+import { type Locale, UI_TEXT } from '../i18n/ui';
 import GlyphsTab from './font-detail/GlyphsTab.svelte';
 import SpecimenTab from './font-detail/SpecimenTab.svelte';
 import UsageTab from './font-detail/UsageTab.svelte';
@@ -24,6 +25,7 @@ export interface FontDetailProps {
   variableFontFaceCss: string;
   weightLabels: Record<number, string>;
   usageExtra?: Snippet;
+  locale?: Locale;
 }
 
 let {
@@ -41,7 +43,10 @@ let {
   variableFontFaceCss,
   weightLabels,
   usageExtra,
+  locale = 'th',
 }: FontDetailProps = $props();
+
+const t = $derived(UI_TEXT[locale].fontDetail);
 
 type MainTab = 'specimen' | 'glyphs' | 'usage';
 let activeTab = $state<MainTab>('specimen');
@@ -111,7 +116,7 @@ onMount(() => {
   <!-- Full-Bleed Sticky Main Tabs Bar (docks seamlessly under Navbar) -->
   <div
     role="tablist"
-    aria-label="มุมมองข้อมูลฟอนต์"
+    aria-label={t.tabsAriaLabel}
     class="sticky top-14 z-30 border-b border-line/80 bg-canvas/85 backdrop-blur-md md:top-16"
   >
     <div class="mx-auto flex max-w-7xl flex-nowrap items-center gap-1 px-4 sm:gap-2 sm:px-6 lg:px-8">
@@ -126,7 +131,7 @@ onMount(() => {
           : 'border-transparent text-ink-muted hover:text-ink'}"
       >
         <Eye class="h-4 w-4 shrink-0" />
-        <span>ตัวอย่าง</span>
+        <span>{t.tabSpecimen}</span>
       </button>
 
       <button
@@ -140,7 +145,7 @@ onMount(() => {
           : 'border-transparent text-ink-muted hover:text-ink'}"
       >
         <CaseSensitive class="h-4 w-4 shrink-0" />
-        <span>อักขระ</span>
+        <span>{t.tabGlyphs}</span>
       </button>
 
       <button
@@ -154,7 +159,7 @@ onMount(() => {
           : 'border-transparent text-ink-muted hover:text-ink'}"
       >
         <CodeXml class="h-4 w-4 shrink-0" />
-        <span>การใช้งาน</span>
+        <span>{t.tabUsage}</span>
       </button>
     </div>
   </div>
@@ -163,6 +168,7 @@ onMount(() => {
     <!-- Tab 1: Specimen -->
   <div class:hidden={activeTab !== 'specimen'}>
     <SpecimenTab
+      {locale}
       {weights}
       {defaultWeight}
       {variable}
@@ -173,6 +179,7 @@ onMount(() => {
 
   <!-- Tab 2: Glyphs -->
   <GlyphsTab
+    {locale}
     {namespace}
     {weights}
     {defaultWeight}
@@ -185,6 +192,7 @@ onMount(() => {
     <!-- Tab 3: Usage -->
     {#if activeTab === 'usage'}
       <UsageTab
+        {locale}
         {title}
         {namespace}
         {variable}

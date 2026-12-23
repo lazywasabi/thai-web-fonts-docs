@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Check, ChevronDown, Type } from '@lucide/svelte';
+import { type Locale, UI_TEXT } from '../i18n/ui';
 import {
   PREVIEW_PRESETS,
   type PreviewPresetSelection,
@@ -12,6 +13,7 @@ interface Props {
   variant?: 'button' | 'embedded';
   align?: 'left' | 'right';
   open?: boolean;
+  locale?: Locale;
 }
 
 let {
@@ -20,11 +22,14 @@ let {
   variant = 'button',
   align = 'left',
   open = $bindable(false),
+  locale = 'th',
 }: Props = $props();
 
+const t = $derived(UI_TEXT[locale].presets);
+
 const activeLabel = $derived.by(() => {
-  if (value === 'custom') return 'กำหนดเอง';
-  return PREVIEW_PRESETS.find((p) => p.id === value)?.label ?? 'ภาษาไทย';
+  if (value === 'custom') return t.custom;
+  return t[value] ?? t.thai;
 });
 
 function selectPreset(presetId: PreviewPresetSelection) {
@@ -37,7 +42,7 @@ function selectPreset(presetId: PreviewPresetSelection) {
   bind:open
   {align}
   panelRole="listbox"
-  panelLabel="ชุดข้อความตัวอย่าง"
+  panelLabel={t.label}
   panelClass="w-48 p-1.5"
   class={variant === 'button'
     ? 'min-w-0 flex-1 max-w-48 sm:w-36 sm:flex-none'
@@ -49,7 +54,7 @@ function selectPreset(presetId: PreviewPresetSelection) {
       onclick={toggle}
       aria-haspopup="listbox"
       aria-expanded={open}
-      aria-label="เลือกชุดข้อความตัวอย่าง"
+      aria-label={t.selectAriaLabel}
       class={variant === 'embedded'
         ? 'inline-flex items-center gap-1 rounded-l-xl px-3 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink'
         : 'inline-flex h-9 w-full items-center justify-between gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis'}
@@ -78,7 +83,7 @@ function selectPreset(presetId: PreviewPresetSelection) {
           ? 'bg-accent-soft text-accent-ink'
           : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'}"
       >
-        <span>{preset.label}</span>
+        <span>{t[preset.id]}</span>
         {#if active}
           <Check class="h-3.5 w-3.5 shrink-0" />
         {/if}
@@ -97,7 +102,7 @@ function selectPreset(presetId: PreviewPresetSelection) {
         ? 'bg-accent-soft text-accent-ink'
         : 'text-ink-secondary hover:bg-surface-muted hover:text-ink'}"
     >
-      <span>กำหนดเอง</span>
+      <span>{t.custom}</span>
       {#if value === 'custom'}
         <Check class="h-3.5 w-3.5 shrink-0" />
       {/if}

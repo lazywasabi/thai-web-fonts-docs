@@ -1,0 +1,55 @@
+---
+import { Globe } from '@lucide/astro';
+import {
+  getAlternateLocale,
+  type Locale,
+  localizePath,
+  UI_TEXT,
+} from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+}
+
+const { locale, pathname } = Astro.props;
+const altLocale = getAlternateLocale(locale);
+const href = localizePath(altLocale, pathname);
+const t = UI_TEXT[locale].nav;
+---
+
+<a
+  href={href}
+  hreflang={altLocale}
+  lang={altLocale}
+  data-lang-switcher
+  aria-label={t.switchLanguageLabel}
+  title={t.switchLanguageLabel}
+  class="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface-muted/60 px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink"
+>
+  <Globe class="h-3.5 w-3.5 shrink-0 opacity-75" />
+  <span>{t.switchLanguageShort}</span>
+</a>
+
+<script>
+  document
+    .querySelectorAll<HTMLAnchorElement>('[data-lang-switcher]')
+    .forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey ||
+          e.button !== 0
+        ) {
+          return;
+        }
+        const search = window.location.search;
+        const hash = window.location.hash;
+        if (!search && !hash) return;
+        const base = link.getAttribute('href') ?? '/';
+        link.href = `${base.split(/[?#]/)[0]}${search}${hash}`;
+      });
+    });
+</script>

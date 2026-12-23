@@ -19,7 +19,13 @@ const fonts = defineCollection({
       thaifaces: z.string().optional(),
       website: z.string().optional(),
       source: z.string().optional(),
-      license: z.string().optional(),
+      license: z
+        .object({
+          text: z.string(),
+          textEn: z.string().optional(),
+          url: z.string(),
+        })
+        .optional(),
       download: z.string().optional(),
       external: z.boolean().optional(),
       previewUrl: z.union([z.string(), z.array(z.string()).min(1)]).optional(),
@@ -63,6 +69,11 @@ const fonts = defineCollection({
   }),
 });
 
+const fontsEn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/fonts-en' }),
+  schema: z.object({}),
+});
+
 const docs = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/docs' }),
   schema: z.object({
@@ -73,4 +84,4 @@ const docs = defineCollection({
   }),
 });
 
-export const collections = { fonts, docs };
+export const collections = { fonts, fontsEn, docs };

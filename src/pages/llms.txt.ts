@@ -11,9 +11,9 @@ export const GET: APIRoute = async ({ site }) => {
   const origin =
     site?.toString().replace(/\/$/, '') ?? 'https://fonts.wayla.app';
   const fonts = await getCollection('fonts');
-  const docs = (await getCollection('docs')).sort(
-    (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99),
-  );
+  const docs = (await getCollection('docs'))
+    .filter((entry) => entry.id.startsWith('en/'))
+    .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 
   const sortedFonts = [...fonts].sort((a, b) => {
     const diff =
@@ -43,10 +43,10 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '## Documentation',
     '',
-    ...docs.map(
-      (doc) =>
-        `- [${doc.data.title}](${origin}/docs/${doc.id}.md)${doc.data.description ? `: ${doc.data.description}` : ''}`,
-    ),
+    ...docs.map((doc) => {
+      const slug = doc.id.replace(/^en\//, '');
+      return `- [${doc.data.title}](${origin}/docs/${slug}.md)${doc.data.description ? `: ${doc.data.description}` : ''}`;
+    }),
     '',
     '## Fonts (Markdown Twins)',
     '',

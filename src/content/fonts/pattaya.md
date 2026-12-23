@@ -14,7 +14,9 @@ font:
   thaifaces: https://thaifaces.com/specimen/pattaya/
   website: https://cadsondemak.github.io/pattaya/
   source: https://github.com/cadsondemak/pattaya
-  license: '[SIL Open Font License, version 1.1](https://github.com/cadsondemak/pattaya/blob/master/OFL.txt)'
+  license:
+    text: 'SIL Open Font License, version 1.1'
+    url: https://github.com/cadsondemak/pattaya/blob/master/OFL.txt
   weight:
     weight: [400]
 ---

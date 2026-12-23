@@ -1,56 +1,34 @@
 ---
-import { Monitor, Moon, Sun } from '@lucide/astro';
+import { Moon, Sun, SunMoon } from '@lucide/astro';
+import { type Locale, UI_TEXT } from '../i18n/ui';
 
-const THEME_OPTIONS = [
-  {
-    value: 'light',
-    Icon: Sun,
-    title: 'โหมดสว่าง (Light)',
-    ariaLabel: 'โหมดสว่าง',
-  },
-  {
-    value: 'system',
-    Icon: Monitor,
-    title: 'ตามระบบ (System)',
-    ariaLabel: 'ตามระบบ',
-  },
-  {
-    value: 'dark',
-    Icon: Moon,
-    title: 'โหมดมืด (Dark)',
-    ariaLabel: 'โหมดมืด',
-  },
-] as const;
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'th' } = Astro.props;
+const t = UI_TEXT[locale].theme;
 ---
 
-<div
+<button
+  type="button"
   data-theme-toggle
-  class="relative inline-flex items-center rounded-lg border border-line bg-surface-muted p-0.5"
-  role="group"
-  aria-label="ธีมสี"
+  data-label-light={t.light}
+  data-label-dark={t.dark}
+  data-label-system={t.system}
+  data-locale={locale}
+  aria-label={t.groupLabel}
+  title={t.groupLabel}
+  class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-muted/60 text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink"
 >
-  <div
-    data-theme-indicator
-    aria-hidden="true"
-    class="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-md bg-canvas opacity-0 shadow-sm motion-reduce:transition-none"
-  ></div>
-
-  {THEME_OPTIONS.map(({ value, Icon, title, ariaLabel }) => (
-    <button
-      type="button"
-      data-theme-option={value}
-      aria-pressed="false"
-      aria-label={ariaLabel}
-      title={title}
-      class="relative z-10 inline-flex items-center rounded-md p-1.5 font-medium text-ink-muted transition-colors hover:text-ink"
-    >
-      <Icon class="h-4 w-4" />
-    </button>
-  ))}
-</div>
+  <Sun class="hidden h-4 w-4" data-theme-icon="light" />
+  <Moon class="hidden h-4 w-4" data-theme-icon="dark" />
+  <SunMoon class="h-4 w-4" data-theme-icon="system" />
+</button>
 
 <script>
   type Theme = 'light' | 'dark' | 'system';
+  const CYCLE_ORDER: Theme[] = ['light', 'dark', 'system'];
 
   function getSavedTheme(): Theme {
     try {
@@ -70,68 +48,50 @@ const THEME_OPTIONS = [
     document.documentElement.classList.toggle('dark', isDark);
   }
 
-  function syncThemeToggles(theme: Theme, animate = true) {
+  function getNextTheme(theme: Theme): Theme {
+    const idx = CYCLE_ORDER.indexOf(theme);
+    return CYCLE_ORDER[(idx + 1) % CYCLE_ORDER.length];
+  }
+
+  function syncThemeToggles(theme: Theme) {
+    const next = getNextTheme(theme);
     document
-      .querySelectorAll<HTMLElement>('[data-theme-toggle]')
-      .forEach((toggle) => {
-        const indicator = toggle.querySelector<HTMLElement>(
-          '[data-theme-indicator]',
-        );
-        let activeBtn: HTMLButtonElement | null = null;
-
-        toggle
-          .querySelectorAll<HTMLButtonElement>('[data-theme-option]')
-          .forEach((btn) => {
-            const isActive = btn.dataset.themeOption === theme;
-            btn.setAttribute('aria-pressed', String(isActive));
-            btn.classList.toggle('text-ink', isActive);
-            btn.classList.toggle('text-ink-muted', !isActive);
-            btn.classList.toggle('hover:text-ink', !isActive);
-            if (isActive) activeBtn = btn;
-          });
-
-        if (indicator && activeBtn && (activeBtn as HTMLButtonElement).offsetWidth > 0) {
-          const btnEl = activeBtn as HTMLButtonElement;
-          if (animate) {
-            indicator.classList.add(
-              'transition-[transform,width]',
-              'duration-200',
-              'ease-out',
-            );
-          }
-          indicator.style.width = `${btnEl.offsetWidth}px`;
-          indicator.style.transform = `translateX(${btnEl.offsetLeft}px)`;
-          indicator.classList.remove('opacity-0');
-        }
+      .querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')
+      .forEach((btn) => {
+        btn.querySelectorAll<HTMLElement>('[data-theme-icon]').forEach((el) => {
+          el.classList.toggle('hidden', el.dataset.themeIcon !== theme);
+        });
+        const labels: Record<Theme, string> = {
+          light: btn.dataset.labelLight ?? 'Light',
+          dark: btn.dataset.labelDark ?? 'Dark',
+          system: btn.dataset.labelSystem ?? 'System',
+        };
+        const currentLabel = labels[theme];
+        const nextLabel = labels[next];
+        const title =
+          btn.dataset.locale === 'en'
+            ? `Theme: ${currentLabel} (click to switch to ${nextLabel})`
+            : `ธีม: ${currentLabel} (คลิกเพื่อเปลี่ยนเป็น${nextLabel})`;
+        btn.title = title;
+        btn.setAttribute('aria-label', title);
       });
   }
 
   let currentTheme = getSavedTheme();
   applyTheme(currentTheme);
-  syncThemeToggles(currentTheme, false);
+  syncThemeToggles(currentTheme);
 
   document
-    .querySelectorAll<HTMLElement>('[data-theme-toggle]')
-    .forEach((toggle) => {
-      const resizeObserver = new ResizeObserver(() => {
-        syncThemeToggles(currentTheme, false);
+    .querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')
+    .forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTheme = getNextTheme(currentTheme);
+        try {
+          localStorage.setItem('theme', currentTheme);
+        } catch {}
+        applyTheme(currentTheme);
+        syncThemeToggles(currentTheme);
       });
-      resizeObserver.observe(toggle);
-
-      toggle
-        .querySelectorAll<HTMLButtonElement>('[data-theme-option]')
-        .forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const next = btn.dataset.themeOption as Theme | undefined;
-            if (!next) return;
-            currentTheme = next;
-            try {
-              localStorage.setItem('theme', next);
-            } catch {}
-            applyTheme(next);
-            syncThemeToggles(next, true);
-          });
-        });
     });
 
   window

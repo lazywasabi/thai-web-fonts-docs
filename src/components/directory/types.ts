@@ -1,5 +1,6 @@
 export interface FontBadge {
   text: string;
+  key?: 'new';
   variant?: 'accent' | 'success' | 'warning' | 'danger' | 'neutral';
 }
 
@@ -38,11 +39,11 @@ export const BADGE_VARIANT_CLASSES: Record<
   neutral: 'bg-surface-muted text-ink-muted',
 };
 
-export const CATEGORY_OPTIONS: { value: FontCategory; label: string }[] = [
-  { value: 'body', label: 'เนื้อหา' },
-  { value: 'heading', label: 'หัวเรื่อง' },
-  { value: 'display', label: 'ดิสเพลย์' },
-  { value: 'handwriting', label: 'ลายมือ' },
+export const CATEGORY_OPTIONS: readonly FontCategory[] = [
+  'body',
+  'heading',
+  'display',
+  'handwriting',
 ];
 
 export const TYPE_OPTIONS = [
@@ -52,14 +53,14 @@ export const TYPE_OPTIONS = [
   { value: 'cursive', label: 'Cursive' },
 ] as const;
 
-export const LOOP_OPTIONS: { value: LoopStyle; label: string }[] = [
-  { value: 'all', label: 'ทั้งหมด' },
-  { value: 'looped', label: 'มีหัว' },
-  { value: 'loopless', label: 'ไม่มีหัว' },
-];
+export const LOOP_OPTIONS: readonly LoopStyle[] = ['all', 'looped', 'loopless'];
 
 export function isNewFont(font: Pick<DirectoryFontItem, 'badge'>): boolean {
-  return font.badge?.text === 'ใหม่';
+  return (
+    font.badge?.key === 'new' ||
+    font.badge?.text === 'ใหม่' ||
+    font.badge?.text === 'New'
+  );
 }
 
 export function sortDirectoryFonts(

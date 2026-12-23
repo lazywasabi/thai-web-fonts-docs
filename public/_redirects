@@ -1,3 +1,8 @@
 /fonts / 301
 /fonts/ / 301
 /fonts/noto-sans-thai-ui/ /fonts/noto-sans-thai/ 301
+/en/fonts /en/ 301
+/en/fonts/ /en/ 301
+/en/fonts/noto-sans-thai-ui/ /en/fonts/noto-sans-thai/ 301
+/en/fonts/:slug.md /fonts/:slug.md 301
+/en/docs/:slug.md /docs/:slug.md 301

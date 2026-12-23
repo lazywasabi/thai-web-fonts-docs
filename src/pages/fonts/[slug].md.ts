@@ -1,7 +1,11 @@
-import { type CollectionEntry, getCollection } from 'astro:content';
+import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
 import type { APIRoute } from 'astro';
 import {
-  CATEGORY_LABELS,
+  getLocalizedAuthor,
+  getLocalizedLicenseText,
+} from '../../i18n/metadata';
+import { getCategoryLabel } from '../../i18n/ui';
+import {
   getDownloadUrl,
   getFontCdnFileUrl,
   getFontFiles,
@@ -9,7 +13,6 @@ import {
   getStaticFontFaceCss,
   getVariableCssUrl,
   getVariableFontFaceCss,
-  parseMarkdownLink,
   TYPE_LABELS,
 } from '../../lib/fonts';
 
@@ -28,13 +31,21 @@ export const GET: APIRoute = async ({ props, site }) => {
   const f = entry.data.font;
   const files = getFontFiles(f.namespace);
   const downloadUrl = getDownloadUrl(f.namespace, f.download);
-  const licenseLink = parseMarkdownLink(f.license);
   const hasVarWidth = Boolean(f.variable?.width);
   const typeLabel = TYPE_LABELS[f.type] ?? f.type;
-  const loopLabel = f.loop === 'looped' ? 'Looped (มีหัว)' : 'Loopless (ไม่มีหัว)';
+  const loopLabel = f.loop === 'looped' ? 'Looped' : 'Loopless';
   const categoryLabel = f.category
-    .map((c) => `${c} (${CATEGORY_LABELS[c] ?? c})`)
+    .map((c) => getCategoryLabel(c, 'en'))
     .join(', ');
+  const authorEn = getLocalizedAuthor(f.author, 'en');
+  const hasEntryBody = Boolean(entry.body && entry.body.trim().length > 0);
+  const enNoteEntry = hasEntryBody
+    ? await getEntry('fontsEn', entry.id)
+    : undefined;
+  const noteBody =
+    enNoteEntry?.body && enNoteEntry.body.trim().length > 0
+      ? enNoteEntry.body.trim()
+      : entry.body?.trim();
 
   const lines: string[] = [
     `# ${f.title} (${f.titleThai})`,
@@ -44,7 +55,7 @@ export const GET: APIRoute = async ({ props, site }) => {
     `- **Type:** ${typeLabel}`,
     `- **Loop:** ${loopLabel}`,
     `- **Category:** ${categoryLabel}`,
-    `- **Author:** ${f.author}`,
+    `- **Author:** ${authorEn}${authorEn !== f.author ? ` (${f.author})` : ''}`,
     `- **Weights:** ${f.weight.weight.join(', ')} (default: ${f.weight.default ?? 400})`,
     `- **Variable Font:** ${
       f.variable
@@ -61,13 +72,16 @@ export const GET: APIRoute = async ({ props, site }) => {
             .join(', ')})`
         : 'No'
     }`,
-    `- **External:** ${f.external ? 'Yes (not hosted on Thai Web Fonts jsDelivr CDN)' : 'No'}`,
+    `- **External:** ${f.external ? 'Yes (no jsDelivr CDN link)' : 'No'}`,
     `- **Download:** ${downloadUrl}`,
-    `- **HTML Page:** ${origin}/fonts/${entry.id}/`,
+    `- **HTML Page (TH):** ${origin}/fonts/${entry.id}/`,
+    `- **HTML Page (EN):** ${origin}/en/fonts/${entry.id}/`,
   ];
 
-  if (licenseLink) {
-    lines.push(`- **License:** [${licenseLink.label}](${licenseLink.url})`);
+  if (f.license) {
+    lines.push(
+      `- **License:** [${getLocalizedLicenseText(f.license, 'en')}](${f.license.url})`,
+    );
   }
   if (f.website) lines.push(`- **Website:** ${f.website}`);
   if (f.source) lines.push(`- **Source:** ${f.source}`);
@@ -77,7 +91,7 @@ export const GET: APIRoute = async ({ props, site }) => {
 
   if (f.external) {
     lines.push(
-      'This font is externally hosted and does not use the Thai Web Fonts jsDelivr CDN.',
+      'This font is externally hosted and has no jsDelivr CDN link.',
       '',
     );
   } else {
@@ -139,8 +153,8 @@ export const GET: APIRoute = async ({ props, site }) => {
     );
   }
 
-  if (entry.body && entry.body.trim().length > 0) {
-    lines.push('## Notes', '', entry.body.trim(), '');
+  if (noteBody) {
+    lines.push('## Notes', '', noteBody, '');
   }
 
   if (files.length > 0) {

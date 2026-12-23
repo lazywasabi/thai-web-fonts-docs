@@ -1,0 +1,195 @@
+---
+import { getCollection } from 'astro:content';
+import { getLocalizedAuthor, getLocalizedBadgeText } from '../../i18n/metadata';
+import { type Locale, localizePath, UI_TEXT } from '../../i18n/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  getFontPopularityScore,
+  getPreviewWoff2Urls,
+  TWF_VERSION,
+} from '../../lib/fonts';
+import {
+  type DirectoryFontItem,
+  isNewFont,
+  sortDirectoryFonts,
+} from '../directory/types';
+import FontDirectory from '../FontDirectory.svelte';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI_TEXT[locale].home;
+const fontEntries = await getCollection('fonts');
+
+const fonts: DirectoryFontItem[] = sortDirectoryFonts(
+  fontEntries.map((entry) => {
+    const f = entry.data.font;
+    const badge = entry.data.badge;
+    return {
+      slug: entry.id,
+      title: f.title,
+      titleThai: f.titleThai,
+      namespace: f.namespace,
+      type: f.type,
+      loop: f.loop,
+      category: f.category,
+      author: getLocalizedAuthor(f.author, locale),
+      weightsCount: f.weight.weight.length,
+      defaultWeight: f.weight.default ?? 400,
+      isVariable: Boolean(f.variable),
+      external: Boolean(f.external),
+      previewUrls: getPreviewWoff2Urls(f.namespace, f.external, f.previewUrl),
+      popularityScore: getFontPopularityScore(f.namespace),
+      badge: badge
+        ? {
+            text: getLocalizedBadgeText(badge.text, locale),
+            key: badge.text === 'ใหม่' ? 'new' : undefined,
+            variant: badge.variant,
+          }
+        : undefined,
+    };
+  }),
+  'popular',
+  true,
+);
+
+const newFontsCount = fonts.filter(isNewFont).length;
+const pageTitle = t.pageTitle(fonts.length);
+const pageDescription = t.pageDescription(fonts.length);
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Thai Web Fonts',
+  alternateName: t.alternateName,
+  url: new URL(localizePath(locale, '/'), Astro.site).toString(),
+  inLanguage: locale,
+  description: pageDescription,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  fullTitle={pageTitle}
+  description={pageDescription}
+  jsonLd={homeJsonLd}
+>
+  <section class="py-8 sm:py-10">
+    <div class="mx-auto mb-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-2.5 flex flex-wrap items-center gap-2">
+        <a
+          href={localizePath(locale, '/docs/changelog/')}
+          class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink"
+        >
+          <span>v{TWF_VERSION}</span>
+        </a>
+        <a
+          id="jsdelivr-hits-badge"
+          href="https://www.jsdelivr.com/package/gh/lazywasabi/thai-web-fonts?tab=stats"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-hits-label={t.hitsPerMonth('{count}')}
+          data-hits-title={t.hitsTitle('{count}')}
+          class="hidden items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink"
+        >
+          <span id="jsdelivr-hits"></span>
+        </a>
+        {
+          newFontsCount > 0 && (
+            <button
+              id="new-fonts-badge"
+              type="button"
+              title={t.newFontsTitle}
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-accent-line bg-accent-soft px-3 py-1 text-xs font-medium text-accent-ink transition-colors hover:border-accent"
+            >
+              <span>{t.newFontsCount(newFontsCount)}</span>
+            </button>
+          )
+        }
+      </div>
+      <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        {t.heading}
+      </h1>
+      <p class="mt-2 text-base text-ink-muted">
+        {t.subtitle}
+      </p>
+    </div>
+
+    <FontDirectory client:load locale={locale} fonts={fonts} />
+  </section>
+</BaseLayout>
+
+<script>
+  const JSDELIVR_STATS_URL =
+    'https://data.jsdelivr.com/v1/stats/packages/gh/lazywasabi/thai-web-fonts?period=month';
+
+  async function loadMonthlyHits() {
+    const badgeEl = document.getElementById('jsdelivr-hits-badge');
+    const hitsEl = document.getElementById('jsdelivr-hits');
+    if (!badgeEl || !hitsEl) return;
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+
+    try {
+      const res = await fetch(JSDELIVR_STATS_URL, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) return;
+
+      const data: unknown = await res.json();
+      const total =
+        typeof data === 'object' &&
+        data !== null &&
+        'hits' in data &&
+        typeof data.hits === 'object' &&
+        data.hits !== null &&
+        'total' in data.hits &&
+        typeof data.hits.total === 'number'
+          ? data.hits.total
+          : null;
+
+      if (total === null || !Number.isFinite(total) || total <= 0) return;
+
+      const compact = new Intl.NumberFormat('en', {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+      }).format(total);
+
+      const labelTemplate = badgeEl.dataset.hitsLabel ?? '{count} hits/mo';
+      const titleTemplate =
+        badgeEl.dataset.hitsTitle ?? '{count} hits/month on jsDelivr';
+      hitsEl.textContent = labelTemplate.replace('{count}', compact);
+      badgeEl.title = titleTemplate.replace(
+        '{count}',
+        total.toLocaleString('en'),
+      );
+      badgeEl.classList.remove('hidden');
+      badgeEl.classList.add('inline-flex');
+    } catch {
+      // Silently ignore network/timeout errors so the badge remains clean
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+  }
+
+  const newFontsBadgeEl = document.getElementById('new-fonts-badge');
+  newFontsBadgeEl?.addEventListener('click', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('pinNew', '1');
+    window.history.replaceState(null, '', url.toString());
+    window.dispatchEvent(new CustomEvent('twf:pin-new'));
+  });
+
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(() => {
+      void loadMonthlyHits();
+    });
+  } else {
+    setTimeout(() => {
+      void loadMonthlyHits();
+    }, 0);
+  }
+</script>

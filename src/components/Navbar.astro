@@ -1,10 +1,22 @@
 ---
 import { BookOpen, BookType, ExternalLink, Menu, X } from '@lucide/astro';
+import { type Locale, localizePath, UI_TEXT } from '../i18n/ui';
+import LanguageSwitcher from './LanguageSwitcher.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'th' } = Astro.props;
+const t = UI_TEXT[locale].nav;
+
 const pathname = Astro.url.pathname;
-const isFonts = pathname === '/' || pathname.startsWith('/fonts');
-const isDocs = pathname.startsWith('/docs');
+const normalizedPath = pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+const isFonts = normalizedPath === '/' || normalizedPath.startsWith('/fonts');
+const isDocs = normalizedPath.startsWith('/docs');
+const homeHref = localizePath(locale, '/');
+const docsHref = localizePath(locale, '/docs/getting-started/');
 ---
 
 <header class="sticky top-0 z-40">
@@ -12,15 +24,15 @@ const isDocs = pathname.startsWith('/docs');
     <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 md:h-16 lg:px-8">
     <div class="flex items-center gap-6">
       <a
-        href="/"
+        href={homeHref}
         class="flex shrink-0 items-center whitespace-nowrap text-lg leading-none font-bold tracking-tight text-ink"
       >
         <span class="translate-y-px">Thai Web Fonts</span>
       </a>
 
-      <nav class="hidden items-center gap-1 md:flex" aria-label="เมนูหลัก">
+      <nav class="hidden items-center gap-1 md:flex" aria-label={t.mainAriaLabel}>
         <a
-          href="/"
+          href={homeHref}
           class:list={[
             'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
             isFonts
@@ -29,10 +41,10 @@ const isDocs = pathname.startsWith('/docs');
           ]}
         >
           <BookType class="h-4 w-4" />
-          ฟอนต์
+          {t.fonts}
         </a>
         <a
-          href="/docs/getting-started/"
+          href={docsHref}
           class:list={[
             'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
             isDocs
@@ -41,12 +53,12 @@ const isDocs = pathname.startsWith('/docs');
           ]}
         >
           <BookOpen class="h-4 w-4" />
-          คู่มือการใช้งาน
+          {t.docs}
         </a>
       </nav>
     </div>
 
-    <div class="flex items-center gap-2 sm:gap-3">
+    <div class="flex items-center gap-2 sm:gap-2.5">
       <div class="hidden items-center gap-1 sm:flex">
         <a
           href="https://github.com/lazywasabi/thai-web-fonts"
@@ -68,14 +80,17 @@ const isDocs = pathname.startsWith('/docs');
         </a>
       </div>
 
-      <div class="hidden md:block">
-        <ThemeToggle />
+      <div class="hidden items-center gap-2 md:flex">
+        <LanguageSwitcher locale={locale} pathname={pathname} />
+        <ThemeToggle locale={locale} />
       </div>
 
       <button
         id="mobile-menu-btn"
         type="button"
-        aria-label="เปิดเมนู"
+        aria-label={t.openMenu}
+        data-open-label={t.openMenu}
+        data-close-label={t.closeMenu}
         aria-expanded="false"
         aria-controls="mobile-menu"
         class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink md:hidden"
@@ -94,9 +109,9 @@ const isDocs = pathname.startsWith('/docs');
     aria-hidden="true"
     class="pointer-events-none invisible absolute inset-x-0 top-full z-0 -translate-y-1.5 border-b border-line/80 bg-canvas/85 px-4 py-3 opacity-0 shadow-lg backdrop-blur-md transition-[opacity,translate,visibility] duration-150 ease-out md:hidden"
   >
-    <nav class="flex flex-col gap-1" aria-label="เมนูมือถือ">
+    <nav class="flex flex-col gap-1" aria-label={t.mobileAriaLabel}>
       <a
-        href="/"
+        href={homeHref}
         class:list={[
           'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium',
           isFonts
@@ -105,10 +120,10 @@ const isDocs = pathname.startsWith('/docs');
         ]}
       >
         <BookType class="h-4 w-4" />
-        ฟอนต์
+        {t.fonts}
       </a>
       <a
-        href="/docs/getting-started/"
+        href={docsHref}
         class:list={[
           'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium',
           isDocs
@@ -117,7 +132,7 @@ const isDocs = pathname.startsWith('/docs');
         ]}
       >
         <BookOpen class="h-4 w-4" />
-        คู่มือการใช้งาน
+        {t.docs}
       </a>
       <div class="my-1 border-t border-line"></div>
       <a
@@ -139,9 +154,12 @@ const isDocs = pathname.startsWith('/docs');
         <ExternalLink class="h-4 w-4 opacity-60" />
       </a>
       <div class="my-1 border-t border-line"></div>
-      <div class="flex items-center justify-between px-3 py-1.5">
-        <span class="text-sm font-medium text-ink-secondary">ธีมสี</span>
-        <ThemeToggle />
+      <div class="flex items-center justify-between gap-2 px-3 py-1.5">
+        <span class="text-sm font-medium text-ink-secondary">{t.languageLabel} / {t.themeLabel}</span>
+        <div class="flex items-center gap-2">
+          <LanguageSwitcher locale={locale} pathname={pathname} />
+          <ThemeToggle locale={locale} />
+        </div>
       </div>
     </nav>
   </div>
@@ -155,7 +173,12 @@ const isDocs = pathname.startsWith('/docs');
 
   function setMenuOpen(open: boolean) {
     btn?.setAttribute('aria-expanded', String(open));
-    btn?.setAttribute('aria-label', open ? 'ปิดเมนู' : 'เปิดเมนู');
+    btn?.setAttribute(
+      'aria-label',
+      open
+        ? (btn.dataset.closeLabel ?? 'Close menu')
+        : (btn.dataset.openLabel ?? 'Open menu'),
+    );
 
     if (menu) {
       menu.inert = !open;

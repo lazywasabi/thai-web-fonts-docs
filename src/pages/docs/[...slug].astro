@@ -1,12 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
-import DocsLayout from '../../layouts/DocsLayout.astro';
-import { replaceVersionPlaceholders } from '../../lib/fonts';
+import { getCollection } from 'astro:content';
+import DocPage from '../../components/pages/DocPage.astro';
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs');
   return docs
-    .filter((entry) => entry.id !== 'changelog')
+    .filter((entry) => !entry.id.startsWith('en/') && entry.id !== 'changelog')
     .map((entry) => ({
       params: { slug: entry.id },
       props: { entry },
@@ -14,17 +13,6 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
-const renderedHtml = entry.rendered?.html
-  ? replaceVersionPlaceholders(entry.rendered.html)
-  : null;
 ---
 
-<DocsLayout
-  title={entry.data.title}
-  description={entry.data.description}
-  headings={entry.data.toc ? headings : []}
-  currentSlug={entry.id}
->
-  {renderedHtml ? <Fragment set:html={renderedHtml} /> : <Content />}
-</DocsLayout>
+<DocPage locale="th" entry={entry} />

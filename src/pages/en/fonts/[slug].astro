@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import FontDetailPage from '../../../components/pages/FontDetailPage.astro';
+
+export async function getStaticPaths() {
+  const fonts = await getCollection('fonts');
+  return fonts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<FontDetailPage locale="en" entry={entry} />

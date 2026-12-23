@@ -7,6 +7,7 @@ import {
   SlidersHorizontal,
 } from '@lucide/svelte';
 import { onMount } from 'svelte';
+import { type Locale, UI_TEXT } from '../../i18n/ui';
 import {
   type ArticleLanguage,
   getArticleText,
@@ -35,6 +36,7 @@ interface Props {
   };
   weightLabels: Record<number, string>;
   previewFontFamily: string;
+  locale?: Locale;
 }
 
 let {
@@ -43,7 +45,10 @@ let {
   variable,
   weightLabels,
   previewFontFamily,
+  locale = 'th',
 }: Props = $props();
+
+const t = $derived(UI_TEXT[locale].specimen);
 
 type SpecimenMode = 'editor' | 'article';
 
@@ -54,10 +59,10 @@ const DEFAULT_EDITOR_LINE_HEIGHT = 1.7;
 const DEFAULT_ARTICLE_SIZE = 18;
 const DEFAULT_ARTICLE_LINE_HEIGHT = 1.6;
 
-const MODE_OPTIONS: ToggleOption<SpecimenMode>[] = [
-  { value: 'editor', label: 'ทดลองพิมพ์', icon: PenLine },
-  { value: 'article', label: 'บทความ', icon: BookOpen },
-];
+const MODE_OPTIONS = $derived<ToggleOption<SpecimenMode>[]>([
+  { value: 'editor', label: t.modeEditor, icon: PenLine },
+  { value: 'article', label: t.modeArticle, icon: BookOpen },
+]);
 
 let activeMode = $state<SpecimenMode>('editor');
 
@@ -327,7 +332,7 @@ onMount(() => {
     <!-- Editor Font Size (12-120px) -->
     <RangeSlider
       id="{idPrefix}-size"
-      label="ขนาด"
+      label={t.size}
       size={sliderSize}
       bind:value={editorSize}
       displayValue={`${editorSize}px`}
@@ -337,6 +342,7 @@ onMount(() => {
 
     <!-- Editor Weight -->
     <WeightSlider
+      {locale}
       id="{idPrefix}-weight"
       size={sliderSize}
       bind:value={editorWeight}
@@ -351,7 +357,7 @@ onMount(() => {
     {#if hasVarWidth && variable?.width}
       <RangeSlider
         id="{idPrefix}-width"
-        label="ความกว้าง"
+        label={t.width}
         size={sliderSize}
         bind:value={editorWidth}
         displayValue={`${editorWidth}%`}
@@ -364,7 +370,7 @@ onMount(() => {
     <!-- Editor Line Height -->
     <RangeSlider
       id="{idPrefix}-line-height"
-      label="ระยะบรรทัด"
+      label={t.lineHeight}
       size={sliderSize}
       bind:value={editorLineHeight}
       displayValue={editorLineHeight.toFixed(2)}
@@ -376,7 +382,7 @@ onMount(() => {
     <!-- Article Font Size (12-36px) -->
     <RangeSlider
       id="{idPrefix}-article-size"
-      label="ขนาด"
+      label={t.size}
       size={sliderSize}
       bind:value={articleSize}
       displayValue={`${articleSize}px`}
@@ -386,6 +392,7 @@ onMount(() => {
 
     <!-- Article Weight -->
     <WeightSlider
+      {locale}
       id="{idPrefix}-article-weight"
       size={sliderSize}
       bind:value={articleWeight}
@@ -400,7 +407,7 @@ onMount(() => {
     {#if hasVarWidth && variable?.width}
       <RangeSlider
         id="{idPrefix}-article-width"
-        label="ความกว้าง"
+        label={t.width}
         size={sliderSize}
         bind:value={articleWidth}
         displayValue={`${articleWidth}%`}
@@ -413,7 +420,7 @@ onMount(() => {
     <!-- Article Line Height -->
     <RangeSlider
       id="{idPrefix}-article-line-height"
-      label="ระยะบรรทัด"
+      label={t.lineHeight}
       size={sliderSize}
       bind:value={articleLineHeight}
       displayValue={articleLineHeight.toFixed(2)}
@@ -440,7 +447,7 @@ onMount(() => {
             rounded="lg"
             bordered={true}
             class="h-8"
-            ariaLabel="โหมดการแสดงผล"
+            ariaLabel={t.modeAriaLabel}
           />
         </div>
 
@@ -451,6 +458,7 @@ onMount(() => {
           <div class="flex min-w-0 items-center gap-1.5">
             {#if activeMode === 'editor'}
               <PreviewPresetDropdown
+                {locale}
                 value={selectedPreset}
                 onSelect={handlePresetSelect}
                 variant="button"
@@ -460,16 +468,17 @@ onMount(() => {
                 type="button"
                 onclick={handleShuffleSpecimen}
                 disabled={!canShufflePreset}
-                aria-label="สุ่มข้อความตัวอย่าง"
+                aria-label={t.shuffleTitle}
                 title={canShufflePreset
-                  ? 'สุ่มข้อความตัวอย่าง'
-                  : 'ชุดข้อความนี้ไม่สามารถสุ่มได้'}
+                  ? t.shuffleTitle
+                  : t.shuffleDisabledTitle}
                 class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink-secondary dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis dark:disabled:hover:bg-surface-muted"
               >
                 <Shuffle class="h-3.5 w-3.5" />
               </button>
             {:else}
               <ArticleLanguageDropdown
+                {locale}
                 value={articleLanguage}
                 onSelect={handleArticleLanguageChange}
                 align="left"
@@ -485,7 +494,7 @@ onMount(() => {
             class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis"
           >
             <SlidersHorizontal class="h-3.5 w-3.5 shrink-0" />
-            <span>ปรับรูปแบบ</span>
+            <span>{t.format}</span>
           </button>
         </div>
       </div>
@@ -501,12 +510,13 @@ onMount(() => {
             rounded="lg"
             bordered={true}
             class="h-9"
-            ariaLabel="โหมดการแสดงผล"
+            ariaLabel={t.modeAriaLabel}
           />
 
           <div class="flex items-center gap-1.5">
             {#if activeMode === 'editor'}
               <PreviewPresetDropdown
+                {locale}
                 value={selectedPreset}
                 onSelect={handlePresetSelect}
                 variant="button"
@@ -517,15 +527,16 @@ onMount(() => {
                 onclick={handleShuffleSpecimen}
                 disabled={!canShufflePreset}
                 title={canShufflePreset
-                  ? 'สุ่มข้อความตัวอย่าง'
-                  : 'ชุดข้อความนี้ไม่สามารถสุ่มได้'}
+                  ? t.shuffleTitle
+                  : t.shuffleDisabledTitle}
                 class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink-secondary dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis dark:disabled:hover:bg-surface-muted"
               >
                 <Shuffle class="h-3.5 w-3.5 shrink-0" />
-                <span>สุ่ม</span>
+                <span>{t.shuffle}</span>
               </button>
             {:else}
               <ArticleLanguageDropdown
+                {locale}
                 value={articleLanguage}
                 onSelect={handleArticleLanguageChange}
                 align="right"
@@ -549,11 +560,11 @@ onMount(() => {
           <button
             type="button"
             onclick={handleReset}
-            title="รีเซ็ตค่าตัวอักษร"
+            title={t.resetTitle}
             class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis"
           >
             <RotateCcw class="h-3.5 w-3.5 shrink-0" />
-            <span>รีเซ็ต</span>
+            <span>{t.reset}</span>
           </button>
         </div>
       </div>
@@ -570,8 +581,8 @@ onMount(() => {
         }}
         rows="1"
         spellcheck={false}
-        aria-label="ทดลองพิมพ์ข้อความ"
-        placeholder="พิมพ์ข้อความที่นี่..."
+        aria-label={t.textareaAriaLabel}
+        placeholder={t.textareaPlaceholder}
         class="block min-h-48 max-h-[calc(100svh-11rem)] w-full resize-none overflow-y-hidden rounded-b-2xl scroll-py-4 bg-transparent p-4 text-ink placeholder-ink-subtle focus:outline-none [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin] sm:scroll-py-6 sm:p-6 md:max-h-[calc(100svh-12rem)] lg:scroll-py-7 lg:p-7"
         style="font-family: {previewFontFamily}; font-size: {editorSize}px; font-weight: {renderedWeight}; font-stretch: {hasVarWidth ? `${editorWidth}%` : 'normal'}; line-height: {editorLineHeight};"
       ></textarea>
@@ -592,7 +603,7 @@ onMount(() => {
   <!-- Waterfall & Weights -->
   <div class="space-y-4">
     <h3 class="text-base font-semibold text-ink">
-      เปรียบเทียบขนาด
+      {t.waterfallTitle}
     </h3>
     <div class="divide-y divide-line rounded-2xl border border-line bg-surface">
       {#each WATERFALL_SIZES as sz}
@@ -612,7 +623,7 @@ onMount(() => {
   {#if weights.length > 1}
     <div class="space-y-4">
       <h3 class="text-base font-semibold text-ink">
-        เปรียบเทียบน้ำหนัก ({weights.length} น้ำหนัก)
+        {t.weightsTitle(weights.length)}
       </h3>
       <div class="divide-y divide-line rounded-2xl border border-line bg-surface">
         {#each weights as w}
@@ -640,20 +651,21 @@ onMount(() => {
 
 <!-- Mobile Format Bottom Sheet (< md) -->
 <BottomSheet
+  {locale}
   open={mobileSheetOpen}
   onClose={() => (mobileSheetOpen = false)}
   id="specimen-format-sheet"
   variant="modal"
-  ariaLabel="ปรับรูปแบบตัวอักษร"
-  backdropAriaLabel="ปิดหน้าต่างปรับรูปแบบ"
+  ariaLabel={t.formatAriaLabel}
+  backdropAriaLabel={t.closeFormat}
   bodyClass="max-h-[65vh] space-y-4 overflow-y-auto px-5 pt-5 pb-7"
 >
   {#snippet header()}
-    <span class="text-sm font-semibold text-ink">ปรับรูปแบบ</span>
+    <span class="text-sm font-semibold text-ink">{t.format}</span>
     <span
       class="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
     >
-      {activeMode === 'article' ? 'บทความ' : 'ทดลองพิมพ์'}
+      {activeMode === 'article' ? t.modeArticle : t.modeEditor}
     </span>
   {/snippet}
 
@@ -664,7 +676,7 @@ onMount(() => {
       class="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink dark:border-line-strong dark:bg-surface-muted dark:hover:bg-surface-emphasis"
     >
       <RotateCcw class="h-3 w-3 shrink-0" />
-      <span>รีเซ็ต</span>
+      <span>{t.reset}</span>
     </button>
   {/snippet}
 

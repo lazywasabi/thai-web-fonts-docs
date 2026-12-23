@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Navbar from '../components/Navbar.astro';
+import { type Locale, localizePath, UI_TEXT } from '../i18n/ui';
 
 interface Props {
   title?: string;
@@ -10,12 +11,14 @@ interface Props {
   noindex?: boolean;
   markdownAlternate?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  locale?: Locale;
 }
 
 const {
+  locale = 'th',
   title = 'Thai Web Fonts',
   fullTitle,
-  description = 'รวมฟอนต์ภาษาไทยใช้ฟรี พร้อมลิงก์ CDN ผ่าน jsDelivr และดาวน์โหลดไฟล์ฟอนต์ ทดลองพิมพ์ได้ทันที ใช้เชิงพาณิชย์ได้ฟรีไม่มีค่าใช้จ่าย',
+  description = UI_TEXT[locale].siteDescription,
   noindex = false,
   markdownAlternate,
   jsonLd,
@@ -28,10 +31,21 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const markdownAlternateUrl = markdownAlternate
   ? new URL(markdownAlternate, Astro.site).toString()
   : null;
+
+const thUrl = new URL(
+  localizePath('th', Astro.url.pathname),
+  Astro.site,
+).toString();
+const enUrl = new URL(
+  localizePath('en', Astro.url.pathname),
+  Astro.site,
+).toString();
+const ogLocale = locale === 'th' ? 'th_TH' : 'en_US';
+const ogLocaleAlt = locale === 'th' ? 'en_US' : 'th_TH';
 ---
 
 <!doctype html>
-<html lang="th">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -41,7 +55,12 @@ const markdownAlternateUrl = markdownAlternate
     {noindex ? (
       <meta name="robots" content="noindex, nofollow" />
     ) : (
-      <link rel="canonical" href={canonicalUrl} />
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <link rel="alternate" hreflang="th" href={thUrl} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={thUrl} />
+      </>
     )}
     {markdownAlternateUrl && (
       <link rel="alternate" type="text/markdown" href={markdownAlternateUrl} />
@@ -53,7 +72,8 @@ const markdownAlternateUrl = markdownAlternate
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     {!noindex && <meta property="og:url" content={canonicalUrl} />}
-    <meta property="og:locale" content="th_TH" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlt} />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary" />
@@ -97,10 +117,10 @@ const markdownAlternateUrl = markdownAlternate
     ></script>
   </head>
   <body class="flex min-h-screen flex-col bg-canvas text-ink">
-    <Navbar />
+    <Navbar locale={locale} />
     <main class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} />
   </body>
 </html>

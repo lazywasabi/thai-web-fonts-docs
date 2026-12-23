@@ -14,7 +14,9 @@ font:
   thaifaces: https://thaifaces.com/specimen/noto-serif-thai/
   website: https://fonts.google.com/noto/specimen/Noto+Serif+Thai
   source: https://github.com/notofonts/thai
-  license: '[SIL Open Font License, version 1.1](https://github.com/notofonts/thai/blob/main/OFL.txt)'
+  license:
+    text: 'SIL Open Font License, version 1.1'
+    url: https://github.com/notofonts/thai/blob/main/OFL.txt
   weight:
     weight: [100, 200, 300, 400, 500, 600, 700, 800, 900]
   variable:

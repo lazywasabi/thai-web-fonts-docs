@@ -3,6 +3,7 @@ import { X } from '@lucide/svelte';
 import type { Snippet } from 'svelte';
 import { cubicOut } from 'svelte/easing';
 import { fade, fly } from 'svelte/transition';
+import { type Locale, UI_TEXT } from '../i18n/ui';
 
 interface Props {
   open: boolean;
@@ -18,6 +19,7 @@ interface Props {
   header: Snippet;
   headerActions?: Snippet;
   children: Snippet;
+  locale?: Locale;
 }
 
 let {
@@ -25,8 +27,9 @@ let {
   onClose,
   id,
   ariaLabel,
-  closeAriaLabel = 'ปิด',
-  backdropAriaLabel = 'ปิดหน้าต่าง',
+  locale = 'th',
+  closeAriaLabel = UI_TEXT[locale].common.close,
+  backdropAriaLabel = UI_TEXT[locale].common.closeDialog,
   variant = 'modal',
   mobileOnly = variant === 'modal',
   headerClass = '',

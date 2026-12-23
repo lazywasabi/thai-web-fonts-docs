@@ -5,13 +5,13 @@ Documentation and directory website for **Thai Web Fonts** (`https://fonts.wayla
 ## Tech Stack
 
 - **Framework**: Astro (`output: 'static'`, Content Collections with Zod schemas)
-- **Markdown**: `@astrojs/markdown-satteri` with `hast-external-links` (adds `target="_blank" rel="noopener noreferrer"` to external links) and Shiki dual light/dark themes (`defaultColor: false`)
-- **Interactive Islands**: Svelte 5 (`@astrojs/svelte`)
-- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`, `@tailwindcss/typography`, class-based dark mode via `@custom-variant dark`) — **do not use daisyUI**
-- **Icons**: `@lucide/svelte` (Svelte) and `@lucide/astro` (Astro)
+- **Markdown**: `@astrojs/markdown-satteri` with `hast-external-links` (adds `target="_blank" rel="noopener noreferrer"` to external links) and Shiki dual light/dark themes
+- **Interactive Islands**: Svelte 5
+- **Styling**: Tailwind CSS v4 (class-based dark mode via `@custom-variant dark`) — **do not use daisyUI**
+- **Icons**: `@lucide/svelte` and `@lucide/astro`
 - **Package Manager**: `pnpm` (never `npm`; keep `pnpm-lock.yaml` committed)
 - **Linter & Formatter**: Biome (`biome.json`, ignores `dist`, `public`, `src/data/fonts-meta.json`, and `**/*.md`)
-- **Font Sync Script**: Node.js with `fontkit` (`pnpm sync:fonts` / `node scripts/sync-fonts.mjs`)
+- **Font Sync Script**: Node.js with `fontkit` (`pnpm sync:fonts`)
 
 ## Commands
 
@@ -31,21 +31,24 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 
 ## Repository Layout
 
-- `src/content.config.ts` — Zod schemas for `fonts` and `docs` collections
-- `src/content/fonts/*.md` — Font metadata entries and optional custom notes (schema in `src/content.config.ts`)
-- `src/content/docs/*.md` — Documentation pages
+- `src/content.config.ts` — Zod schemas for `fonts`, `fontsEn` (optional English note overrides), and `docs` collections
+- `src/content/fonts/*.md` — Font metadata entries (structured `font.license: { text, textEn?, url }`) and optional Thai notes (schema in `src/content.config.ts`)
+- `src/content/fonts-en/*.md` — Optional English Markdown note overrides for fonts that have body text
+- `src/content/docs/*.md` & `src/content/docs/en/*.md` — Thai (default) and English documentation pages
+- `src/i18n/` — UI translation dictionary (`ui.ts`), path helpers (`localizePath`), and centralized author/badge/donate English maps (`metadata.ts`)
 - `src/data/fonts-meta.json` — Machine-generated version numbers (`twfVersion`, `twfVersionMinor`, `twfVersionMajor`) and `.woff2` file lists per namespace
 - `src/data/fonts-popularity.json` — Machine-generated monthly jsDelivr popularity scores and ranks per namespace
 - `public/data/glyphs/<Namespace>.json` — Machine-generated Unicode codepoints per font (lazy-loaded by the Glyphs tab)
 - `src/lib/` — CDN URL builders, weight mappings, `fonts-meta.json` helpers, preview specimen texts, and Svelte actions
+- `src/components/pages/` — Shared localized page view components (`HomePage`, `FontDetailPage`, `DocPage`, `ChangelogPage`, `NotFoundPage`)
 - `src/components/FontDirectory.svelte` — Home page directory state, URL sync, and lazy `@font-face` loading (subcomponents in `src/components/directory/`)
 - `src/components/FontDetailTabs.svelte` — Font detail tab shell, URL sync, and `@font-face` injection (tab panels in `src/components/font-detail/`)
-- `src/pages/fonts/[slug].astro` & `[slug].md.ts` — Static HTML and Markdown routes for all fonts (`/fonts/<slug>/`, `/fonts/<slug>.md`)
-- `src/pages/docs/[...slug].astro` & `[...slug].md.ts` — Static HTML and Markdown routes for documentation pages (`/docs/<slug>/`, `/docs/<slug>.md`)
+- `src/pages/` & `src/pages/en/` — Thin Thai (unprefixed) and English (`/en/`) route wrappers
+- `src/pages/fonts/[slug].md.ts` & `src/pages/docs/[...slug].md.ts` — Canonical English-first Markdown routes for AI agents (`/fonts/<slug>.md`, `/docs/<slug>.md`)
 - `src/pages/fonts.json.ts` — Static JSON catalog of all fonts, weights, CDN URLs, and `.woff2` file lists (`/fonts.json`)
-- `src/pages/llms.txt.ts` — Static `llms.txt` index (`/llms.txt`)
+- `src/pages/llms.txt.ts` — Static English `llms.txt` index (`/llms.txt`)
 - `public/.well-known/agent-skills/` — Agent Skill (`SKILL.md`, mirrored from [`lazywasabi/thai-web-fonts`](https://github.com/lazywasabi/thai-web-fonts/blob/main/skills/thai-web-fonts/SKILL.md)) and `index.json` discovery endpoint (update the `sha256` digest in `index.json` whenever `SKILL.md` changes)
-- `public/_redirects` & `public/_headers` — Cloudflare Workers Static Assets 301 redirects and custom response headers
+- `public/_redirects` & `public/_headers` — Cloudflare Workers Static Assets 301 redirects (including `/en/fonts/:slug.md` and `/en/docs/:slug.md` to canonical `.md` URLs) and custom response headers
 - `scripts/sync-fonts.mjs` — Syncs `.woff2` file lists from `~/Projects/thai-web-fonts` (or shallow-clones from GitHub into a temporary directory if not present locally) and extracts glyph codepoints
 - `scripts/sync-popularity.mjs` — Fetches top 5 jsDelivr versions' monthly `.woff2` stats and writes `src/data/fonts-popularity.json`
 - `cloudflare.config.ts` — Cloudflare Workers configuration (`cf` CLI, static assets with `404-page` handling)
@@ -53,6 +56,8 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 
 ## Project Conventions & Gotchas
 
+- **Internationalization (i18n)**: Astro built-in i18n with `defaultLocale: 'th'`, `locales: ['th', 'en']`, `prefixDefaultLocale: false`. Thai pages live at `/`, English pages at `/en/`. Preview specimen text stays Thai by default on both locales.
+- **Canonical AI/data endpoints**: `/fonts/<slug>.md`, `/docs/<slug>.md`, `/fonts.json`, and `/llms.txt` are English-first and not duplicated under `/en/`. Both TH and EN HTML pages point their `rel="alternate" type="text/markdown"` link to the single canonical `.md` URL.
 - **Committed generated data**: `~/Projects/thai-web-fonts` is a separate local repository and is not checked out in GitHub Actions CI. Always run `pnpm sync:fonts` locally and commit `src/data/fonts-meta.json` and `public/data/glyphs/*.json` whenever fonts or versions change.
 - **External fonts (`MiSansThai`)**: Marked `external: true` with `contentPlacement: usage` and custom weights (`150–700`, default `330`). It has no jsDelivr CDN files; preview and glyph extraction pair `MiSansThaiVF.woff2` with `MiSansLatinVF.woff2`, and its usage notes render inside the Usage tab via the `usageExtra` slot.
 - **Variable-only fonts**: Fonts with `variable.only: true` only show Variable CSS snippets in the Usage tab.

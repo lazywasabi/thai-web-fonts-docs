@@ -1,4 +1,5 @@
 <script lang="ts">
+import { type Locale, UI_TEXT } from '../i18n/ui';
 import RangeSlider from './RangeSlider.svelte';
 
 interface Props {
@@ -13,11 +14,13 @@ interface Props {
   size?: 'sm' | 'md';
   onPrefetchStatic?: () => void;
   class?: string;
+  locale?: Locale;
 }
 
 let {
   id,
-  label = 'น้ำหนัก',
+  locale = 'th',
+  label = UI_TEXT[locale].specimen.weight,
   value = $bindable(),
   weights,
   defaultWeight,

@@ -9,7 +9,9 @@ font:
   category: [body]
   author: Google
   thaifaces: https://thaifaces.com/specimen/droid-sans-thai/
-  license: '[Apache License, version 2.0](https://fonts.gstatic.com/ea/droidsansthai/v4/LICENSE.txt)'
+  license:
+    text: 'Apache License, version 2.0'
+    url: https://fonts.gstatic.com/ea/droidsansthai/v4/LICENSE.txt
   weight:
     weight: [400, 700]
 ---

@@ -14,7 +14,9 @@ font:
   thaifaces: https://thaifaces.com/specimen/google-sans/
   website: https://fonts.google.com/specimen/Google+Sans?preview.script=Thai
   source: https://github.com/googlefonts/googlesans
-  license: '[SIL Open Font License, version 1.1](https://github.com/googlefonts/googlesans/blob/main/OFL.txt)'
+  license:
+    text: 'SIL Open Font License, version 1.1'
+    url: https://github.com/googlefonts/googlesans/blob/main/OFL.txt
   weight:
     weight: [400, 500, 600, 700]
   variable:

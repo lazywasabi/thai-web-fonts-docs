@@ -1,5 +1,13 @@
 ---
+import { type Locale, localizePath, UI_TEXT } from '../i18n/ui';
 import { TWF_VERSION } from '../lib/fonts';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'th' } = Astro.props;
+const t = UI_TEXT[locale].footer;
 ---
 
 <footer class="border-t border-line bg-surface-subtle/70 py-6 text-sm text-ink-muted sm:py-8">
@@ -7,7 +15,7 @@ import { TWF_VERSION } from '../lib/fonts';
     <div class="flex items-center gap-2 font-semibold text-ink">
       <span>Thai Web Fonts</span>
       <a
-        href="/docs/changelog/"
+        href={localizePath(locale, '/docs/changelog/')}
         class="rounded-full bg-surface-emphasis/80 px-2 py-0.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-emphasis"
       >
         v{TWF_VERSION}
@@ -20,7 +28,7 @@ import { TWF_VERSION } from '../lib/fonts';
       rel="noopener noreferrer"
       class="shrink-0 text-xs text-ink-subtle transition-colors hover:text-ink-muted"
     >
-      ซอร์สโค้ดเว็บนี้
+      {t.sourceCode}
     </a>
   </div>
 </footer>

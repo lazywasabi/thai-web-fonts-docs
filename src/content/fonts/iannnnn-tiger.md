@@ -10,7 +10,10 @@ font:
   author: iannnnn
   website: https://www.f0nt.com/release/iannnnn-tiger/
   download: https://www.f0nt.com/release/iannnnn-tiger/
-  license: '[สัญญาอนุญาตฟอนต์.คอม (ได้รับอนุญาตให้ดัดแปลงเป็นเว็บฟอนต์และเผยแพร่จากผู้พัฒนา)](https://www.f0nt.com/about/license/)'
+  license:
+    text: สัญญาอนุญาตฟอนต์.คอม (ได้รับอนุญาตให้ดัดแปลงเป็นเว็บฟอนต์และเผยแพร่จากผู้พัฒนา)
+    textEn: f0nt.com License (permission granted by the author to convert and distribute as a web font)
+    url: https://www.f0nt.com/about/license/
   weight:
     weight: [100, 400, 700, 900]
 badge:

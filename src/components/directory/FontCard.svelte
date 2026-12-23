@@ -1,4 +1,5 @@
 <script lang="ts">
+import { type Locale, localizePath, UI_TEXT } from '../../i18n/ui';
 import { clampLines } from '../../lib/clamp-lines';
 import {
   BADGE_VARIANT_CLASSES,
@@ -16,6 +17,7 @@ interface Props {
     node: HTMLElement,
     item: DirectoryFontItem,
   ) => { destroy: () => void };
+  locale?: Locale;
 }
 
 let {
@@ -25,12 +27,16 @@ let {
   fontSize,
   fontLoadTick,
   observeCard,
+  locale = 'th',
 }: Props = $props();
+
+const t = $derived(UI_TEXT[locale].directory);
+const fontHref = $derived(localizePath(locale, `/fonts/${font.slug}/`));
 </script>
 
 {#if viewMode === 'grid'}
   <a
-    href={`/fonts/${font.slug}/`}
+    href={fontHref}
     use:observeCard={font}
     class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-all hover:border-line-strong hover:shadow-md"
     style="content-visibility: auto; contain-intrinsic-size: auto 220px;"
@@ -87,7 +93,7 @@ let {
 
     <div class="mt-auto flex items-center justify-between gap-2 pt-4">
       <p class="min-w-0 truncate text-xs text-ink-muted">
-        โดย {font.author}
+        {t.by} {font.author}
       </p>
 
       <div class="flex shrink-0 items-center gap-1.5">
@@ -101,14 +107,14 @@ let {
         <span
           class="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
         >
-          {font.weightsCount} น้ำหนัก
+          {t.weights(font.weightsCount)}
         </span>
       </div>
     </div>
   </a>
 {:else}
   <a
-    href={`/fonts/${font.slug}/`}
+    href={fontHref}
     use:observeCard={font}
     class="group flex flex-col gap-1.5 overflow-hidden rounded-2xl border border-line bg-surface px-5 py-4 transition-all hover:border-line-strong hover:shadow-md sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-baseline sm:gap-x-2.5 sm:gap-y-2"
     style="content-visibility: auto; contain-intrinsic-size: auto 110px;"
@@ -133,7 +139,7 @@ let {
 
     <div class="hidden sm:col-start-2 sm:row-start-1 sm:flex sm:min-w-0 sm:items-baseline sm:justify-between sm:gap-2">
       <span class="min-w-0 truncate text-xs text-ink-subtle">
-        โดย {font.author}
+        {t.by} {font.author}
       </span>
 
       <div class="flex shrink-0 items-center gap-1.5">
@@ -154,7 +160,7 @@ let {
         <span
           class="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
         >
-          {font.weightsCount} น้ำหนัก
+          {t.weights(font.weightsCount)}
         </span>
       </div>
     </div>

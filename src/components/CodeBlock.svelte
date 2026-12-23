@@ -1,10 +1,12 @@
 <script lang="ts">
+import { type Locale, UI_TEXT } from '../i18n/ui';
 import CopyButton from './CopyButton.svelte';
 
 interface Props {
   code: string;
   label?: string;
   lang?: 'html' | 'css' | 'auto';
+  locale?: Locale;
 }
 
 interface Token {
@@ -12,7 +14,13 @@ interface Token {
   cls?: string;
 }
 
-let { code, label = 'คัดลอกโค้ด', lang = 'auto' }: Props = $props();
+let {
+  code,
+  locale = 'th',
+  label = UI_TEXT[locale].common.copyCode,
+  lang = 'auto',
+}: Props = $props();
+const t = $derived(UI_TEXT[locale].common);
 
 function tokenizeHtml(input: string): Token[] {
   const tokens: Token[] = [];
@@ -126,8 +134,8 @@ const tokens = $derived(
     <span class="font-mono text-xs text-ink-muted dark:text-zinc-400">{resolvedLang}</span>
     <CopyButton
       value={code}
-      label="คัดลอก"
-      copiedLabel="คัดลอกแล้ว"
+      label={t.copy}
+      copiedLabel={t.copied}
       ariaLabel={label}
       duration={1800}
     />
