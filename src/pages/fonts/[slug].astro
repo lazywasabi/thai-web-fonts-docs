@@ -198,24 +198,36 @@ const fontJsonLd = [
           <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
             {f.weight.weight.length} น้ำหนัก
           </span>
-          <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
+          <a
+            href={`/?type=${f.type}`}
+            class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-emphasis hover:text-ink"
+          >
             {TYPE_LABELS[f.type] ?? f.type}
-          </span>
-          <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
+          </a>
+          <a
+            href={`/?loop=${f.loop}`}
+            class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-emphasis hover:text-ink"
+          >
             {loopLabel}
-          </span>
+          </a>
           {
             f.category.length < 4 &&
               f.category.map((cat) => (
-                <span class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
+                <a
+                  href={`/?category=${cat}`}
+                  class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-emphasis hover:text-ink"
+                >
                   {CATEGORY_LABELS[cat] ?? cat}
-                </span>
+                </a>
               ))
           }
           {f.variable && (
-            <span class="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent-ink">
+            <a
+              href="/?variable=1"
+              class="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent-ink transition-colors hover:bg-accent-line/60"
+            >
               Variable Font
-            </span>
+            </a>
           )}
         </div>
 
