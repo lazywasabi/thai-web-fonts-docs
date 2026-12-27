@@ -52,7 +52,6 @@ const fonts: DirectoryFontItem[] = sortDirectoryFonts(
     };
   }),
   'popular',
-  true,
 );
 
 const newFontsCount = fonts.filter(isNewFont).length;
@@ -178,9 +177,14 @@ const homeJsonLd = {
   const newFontsBadgeEl = document.getElementById('new-fonts-badge');
   newFontsBadgeEl?.addEventListener('click', () => {
     const url = new URL(window.location.href);
-    url.searchParams.set('pinNew', '1');
+    url.searchParams.delete('q');
+    url.searchParams.delete('category');
+    url.searchParams.delete('type');
+    url.searchParams.delete('loop');
+    url.searchParams.delete('variable');
+    url.searchParams.set('new', '1');
     window.history.replaceState(null, '', url.toString());
-    window.dispatchEvent(new CustomEvent('twf:pin-new'));
+    window.dispatchEvent(new CustomEvent('twf:filter-new'));
   });
 
   if (typeof window.requestIdleCallback === 'function') {

@@ -66,17 +66,8 @@ export function isNewFont(font: Pick<DirectoryFontItem, 'badge'>): boolean {
 export function sortDirectoryFonts(
   list: DirectoryFontItem[],
   sortMode: SortMode,
-  pinNew: boolean,
 ): DirectoryFontItem[] {
   return [...list].sort((a, b) => {
-    if (pinNew) {
-      const aNew = isNewFont(a) ? 1 : 0;
-      const bNew = isNewFont(b) ? 1 : 0;
-      if (bNew !== aNew) {
-        return bNew - aNew;
-      }
-    }
-
     if (sortMode === 'az') {
       return a.title.localeCompare(b.title);
     }

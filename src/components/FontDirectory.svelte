@@ -43,8 +43,7 @@ let selectedCategories = $state<string[]>([]);
 let selectedTypes = $state<string[]>([]);
 let selectedLoop = $state<LoopStyle>('all');
 let variableOnly = $state(false);
-let pinNew = $state(false);
-let highlightDisplayButton = $state(false);
+let onlyNew = $state(false);
 let sortMode = $state<SortMode>('popular');
 let viewMode = $state<ViewMode>('grid');
 let initializedFromUrl = $state(false);
@@ -134,6 +133,7 @@ const filteredFonts = $derived.by(() => {
       return false;
     if (selectedLoop !== 'all' && f.loop !== selectedLoop) return false;
     if (variableOnly && !f.isVariable) return false;
+    if (onlyNew && !isNewFont(f)) return false;
     if (q) {
       const match =
         f.title.toLowerCase().includes(q) ||
@@ -145,14 +145,15 @@ const filteredFonts = $derived.by(() => {
     return true;
   });
 
-  return sortDirectoryFonts(list, sortMode, pinNew);
+  return sortDirectoryFonts(list, sortMode);
 });
 
 const activeFilterCount = $derived(
   selectedCategories.length +
     selectedTypes.length +
     (selectedLoop !== 'all' ? 1 : 0) +
-    (variableOnly ? 1 : 0),
+    (variableOnly ? 1 : 0) +
+    (onlyNew ? 1 : 0),
 );
 
 const hasActiveFilters = $derived(
@@ -171,6 +172,7 @@ function resetFilters() {
   selectedTypes = [];
   selectedLoop = 'all';
   variableOnly = false;
+  onlyNew = false;
 }
 
 // Sync URL query params whenever search/filter/view changes
@@ -185,7 +187,7 @@ $effect(() => {
   if (selectedTypes.length > 0) params.set('type', selectedTypes.join(','));
   if (selectedLoop !== 'all') params.set('loop', selectedLoop);
   if (variableOnly) params.set('variable', '1');
-  if (pinNew) params.set('pinNew', '1');
+  if (onlyNew) params.set('new', '1');
   if (sortMode !== 'popular') params.set('sort', sortMode);
   if (viewMode !== 'grid') params.set('view', viewMode);
 
@@ -260,9 +262,9 @@ onMount(() => {
     variableOnly = true;
   }
 
-  const pinNewParam = params.get('pinNew');
-  if (pinNewParam === '1' || pinNewParam === 'true') {
-    pinNew = true;
+  const newParam = params.get('new');
+  if ((newParam === '1' || newParam === 'true') && hasNewFonts) {
+    onlyNew = true;
   }
 
   const sortParam = params.get('sort');
@@ -308,29 +310,20 @@ onMount(() => {
     }
   };
 
-  let highlightTimer: number | undefined;
-  const handlePinNew = () => {
-    pinNew = true;
-    highlightDisplayButton = true;
-    if (highlightTimer !== undefined) {
-      window.clearTimeout(highlightTimer);
+  const handleFilterNew = () => {
+    resetFilters();
+    if (hasNewFonts) {
+      onlyNew = true;
     }
-    highlightTimer = window.setTimeout(() => {
-      highlightDisplayButton = false;
-      highlightTimer = undefined;
-    }, 800);
   };
-  window.addEventListener('twf:pin-new', handlePinNew);
+  window.addEventListener('twf:filter-new', handleFilterNew);
 
   document.fonts?.addEventListener('loadingdone', handleFontLoad);
   return () => {
     cardObserver?.disconnect();
     cardObserver = null;
     document.fonts?.removeEventListener('loadingdone', handleFontLoad);
-    window.removeEventListener('twf:pin-new', handlePinNew);
-    if (highlightTimer !== undefined) {
-      window.clearTimeout(highlightTimer);
-    }
+    window.removeEventListener('twf:filter-new', handleFilterNew);
   };
 });
 </script>
@@ -347,7 +340,7 @@ onMount(() => {
     bind:selectedTypes
     bind:selectedLoop
     bind:variableOnly
-    bind:pinNew
+    bind:onlyNew
     bind:sortMode
     bind:viewMode
     totalCount={fonts.length}
@@ -355,8 +348,6 @@ onMount(() => {
     maxPreviewLength={MAX_PREVIEW_LENGTH}
     {activeFilterCount}
     {hasActiveFilters}
-    {hasNewFonts}
-    {highlightDisplayButton}
     onResetFilters={resetFilters}
   />
 

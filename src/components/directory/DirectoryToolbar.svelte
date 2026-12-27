@@ -5,7 +5,6 @@ import {
   Funnel,
   LayoutGrid,
   List,
-  Pin,
   Search,
   Shuffle,
   SlidersHorizontal,
@@ -46,7 +45,7 @@ interface Props {
   selectedTypes: string[];
   selectedLoop: LoopStyle;
   variableOnly: boolean;
-  pinNew: boolean;
+  onlyNew: boolean;
   sortMode: SortMode;
   viewMode: ViewMode;
   totalCount: number;
@@ -54,8 +53,6 @@ interface Props {
   maxPreviewLength: number;
   activeFilterCount: number;
   hasActiveFilters: boolean;
-  hasNewFonts: boolean;
-  highlightDisplayButton?: boolean;
   onResetFilters: () => void;
   locale?: Locale;
 }
@@ -70,7 +67,7 @@ let {
   selectedTypes = $bindable(),
   selectedLoop = $bindable(),
   variableOnly = $bindable(),
-  pinNew = $bindable(),
+  onlyNew = $bindable(),
   sortMode = $bindable(),
   viewMode = $bindable(),
   totalCount,
@@ -78,8 +75,6 @@ let {
   maxPreviewLength,
   activeFilterCount,
   hasActiveFilters,
-  hasNewFonts,
-  highlightDisplayButton = false,
   onResetFilters,
   locale = 'th',
 }: Props = $props();
@@ -298,8 +293,8 @@ onMount(() => {
         aria-expanded={mobilePanel === 'display'}
         aria-label={t.display}
         title={t.display}
-        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors duration-300 {mobilePanel ===
-          'display' || highlightDisplayButton
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors {mobilePanel ===
+        'display'
           ? 'border-accent bg-accent-soft text-accent-ink'
           : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
       >
@@ -413,29 +408,6 @@ onMount(() => {
           max={72}
           class="pb-2 lg:col-span-3 lg:pb-0"
         />
-
-        <!-- Pin New Fonts Toggle (Mobile Display Panel) -->
-        {#if hasNewFonts}
-          <div class="flex items-center justify-between gap-3 pt-1 lg:hidden">
-            <span class="text-sm font-medium text-ink-secondary">{t.pinNew}</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={pinNew}
-              aria-label={t.pinNew}
-              onclick={() => (pinNew = !pinNew)}
-              class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors {pinNew
-                ? 'bg-accent'
-                : 'bg-line-strong'}"
-            >
-              <span
-                class="inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform {pinNew
-                  ? 'translate-x-4.5'
-                  : 'translate-x-1'}"
-              ></span>
-            </button>
-          </div>
-        {/if}
 
         <!-- Sort Mode Toggle (Mobile Display Panel) -->
         <div class="flex items-center justify-between gap-3 pt-1 lg:hidden">
@@ -624,6 +596,20 @@ onMount(() => {
               ></span>
             </span>
           </button>
+
+          <!-- Temporary New Fonts Filter Chip (only shown when active) -->
+          {#if onlyNew}
+            <button
+              type="button"
+              onclick={() => (onlyNew = false)}
+              title={t.clearNewFilter}
+              aria-label={t.clearNewFilter}
+              class="flex w-full items-center justify-between gap-1.5 rounded-xl border border-accent bg-accent-soft px-3.5 py-2 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-soft/80 lg:inline-flex lg:w-auto lg:px-3 lg:py-1.5"
+            >
+              <span>{t.newOnly}</span>
+              <X class="h-3.5 w-3.5 shrink-0" />
+            </button>
+          {/if}
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-0.5 text-sm text-ink-muted lg:justify-start lg:pt-0">
@@ -639,22 +625,6 @@ onMount(() => {
           <span class="ml-auto lg:ml-0">
             {t.showingPrefix} <strong class="font-semibold text-ink">{filteredCount}</strong> {t.showingMid} {totalCount} {t.showingSuffix}
           </span>
-
-          <!-- Desktop Pin New Fonts Toggle -->
-          {#if hasNewFonts}
-            <button
-              type="button"
-              onclick={() => (pinNew = !pinNew)}
-              aria-pressed={pinNew}
-              title={t.pinNewTitle}
-              class="hidden items-center gap-1.5 rounded-xl border px-2.5 py-1 text-sm font-medium transition-colors lg:inline-flex {pinNew
-                ? 'border-accent bg-accent-soft text-accent-ink'
-                : 'border-line bg-surface-subtle text-ink-secondary hover:bg-surface-muted'}"
-            >
-              <Pin class="h-3.5 w-3.5" />
-              <span>{t.pinNew}</span>
-            </button>
-          {/if}
 
           <!-- Desktop Sort Mode Toggle -->
           <div class="hidden lg:inline-flex">
