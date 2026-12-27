@@ -1,5 +1,5 @@
 <script lang="ts">
-import { onMount } from 'svelte';
+import { onMount, tick } from 'svelte';
 import { type Locale, UI_TEXT } from '../i18n/ui';
 import {
   createPreviewFontLoader,
@@ -19,7 +19,9 @@ import {
   type DirectoryFontItem,
   isNewFont,
   type LoopStyle,
+  loadStoredDirectoryPrefs,
   type SortMode,
+  saveStoredDirectoryPrefs,
   sortDirectoryFonts,
   TYPE_OPTIONS,
   type ViewMode,
@@ -56,6 +58,8 @@ let initialUnmodifiedState: {
   preset: PreviewPresetSelection;
   text: string;
 } | null = null;
+let urlSortOverride = $state<SortMode | null>(null);
+let urlViewOverride = $state<ViewMode | null>(null);
 
 let fontStatuses = $state<Record<string, PreviewFontStatus>>({});
 const fontLoader = createPreviewFontLoader((namespace, status) => {
@@ -120,7 +124,7 @@ function resetFilters() {
   onlyNew = false;
 }
 
-// Sync URL query params whenever search/filter/view changes
+// Sync URL query params whenever search/filter changes (preserve explicit ?sort/?view until user changes them)
 $effect(() => {
   if (!initializedFromUrl) return;
 
@@ -133,8 +137,8 @@ $effect(() => {
   if (selectedLoop !== 'all') params.set('loop', selectedLoop);
   if (variableOnly) params.set('variable', '1');
   if (onlyNew) params.set('new', '1');
-  if (sortMode !== 'popular') params.set('sort', sortMode);
-  if (viewMode !== 'grid') params.set('view', viewMode);
+  if (urlSortOverride !== null) params.set('sort', urlSortOverride);
+  if (urlViewOverride !== null) params.set('view', urlViewOverride);
 
   const qs = params.toString();
   const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
@@ -145,7 +149,7 @@ $effect(() => {
   }
 });
 
-// Sync preview preset & text to sessionStorage after user changes them
+// Sync preview preset & text to localStorage after user changes them
 $effect(() => {
   if (!initializedStorage) return;
   const preset = selectedPreset;
@@ -160,6 +164,27 @@ $effect(() => {
   }
   initialUnmodifiedState = null;
   saveStoredPreview({ preset, text, customText: savedCustom });
+});
+
+// Sync sortMode & viewMode to localStorage (without overwriting when overridden by URL)
+$effect(() => {
+  if (!initializedFromUrl) return;
+  const sort = sortMode;
+  if (urlSortOverride !== null) {
+    if (sort === urlSortOverride) return;
+    urlSortOverride = null;
+  }
+  saveStoredDirectoryPrefs({ sortMode: sort });
+});
+
+$effect(() => {
+  if (!initializedFromUrl) return;
+  const view = viewMode;
+  if (urlViewOverride !== null) {
+    if (view === urlViewOverride) return;
+    urlViewOverride = null;
+  }
+  saveStoredDirectoryPrefs({ viewMode: view });
 });
 
 onMount(() => {
@@ -212,14 +237,22 @@ onMount(() => {
     onlyNew = true;
   }
 
+  const storedPrefs = loadStoredDirectoryPrefs();
+
   const sortParam = params.get('sort');
   if (sortParam === 'az' || sortParam === 'popular') {
     sortMode = sortParam;
+    urlSortOverride = sortParam;
+  } else if (storedPrefs.sortMode) {
+    sortMode = storedPrefs.sortMode;
   }
 
   const viewParam = params.get('view');
   if (viewParam === 'list' || viewParam === 'grid') {
     viewMode = viewParam;
+    urlViewOverride = viewParam;
+  } else if (storedPrefs.viewMode) {
+    viewMode = storedPrefs.viewMode;
   }
 
   initializedFromUrl = true;
@@ -238,6 +271,10 @@ onMount(() => {
   initializedStorage = true;
   // Preload first 6 visible fonts immediately for instant above-the-fold rendering
   filteredFonts.slice(0, 6).forEach(fontLoader.load);
+
+  void tick().then(() => {
+    delete document.documentElement.dataset.directoryPending;
+  });
 
   const handleFilterNew = () => {
     resetFilters();
@@ -278,7 +315,7 @@ onMount(() => {
   />
 
   <!-- Font Cards Container (max-w-7xl) -->
-  <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+  <div data-directory-list class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
     {#if filteredFonts.length === 0}
       <div
         class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong py-16 text-center"

@@ -266,9 +266,9 @@ function isValidPresetSelection(
 }
 
 export function loadStoredPreview(): StoredPreviewState | null {
-  if (typeof sessionStorage === 'undefined') return null;
+  if (typeof localStorage === 'undefined') return null;
   try {
-    const raw = sessionStorage.getItem(PREVIEW_STORAGE_KEY);
+    const raw = localStorage.getItem(PREVIEW_STORAGE_KEY);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (
@@ -295,12 +295,12 @@ export function loadStoredPreview(): StoredPreviewState | null {
 }
 
 export function saveStoredPreview(state: StoredPreviewState): void {
-  if (typeof sessionStorage === 'undefined') return;
+  if (typeof localStorage === 'undefined') return;
   try {
     const customText = state.customText ?? '';
     if (!state.text.trim()) {
       if (customText.trim()) {
-        sessionStorage.setItem(
+        localStorage.setItem(
           PREVIEW_STORAGE_KEY,
           JSON.stringify({
             preset: state.preset,
@@ -309,7 +309,7 @@ export function saveStoredPreview(state: StoredPreviewState): void {
           }),
         );
       } else {
-        sessionStorage.removeItem(PREVIEW_STORAGE_KEY);
+        localStorage.removeItem(PREVIEW_STORAGE_KEY);
       }
       return;
     }
@@ -318,7 +318,7 @@ export function saveStoredPreview(state: StoredPreviewState): void {
       text: state.text,
       ...(customText ? { customText } : {}),
     };
-    sessionStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(payload));
+    localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // Ignore storage quota or access errors
   }

@@ -28,6 +28,53 @@ export type LoopStyle = 'all' | 'looped' | 'loopless';
 export type SortMode = 'popular' | 'az';
 export type ViewMode = 'grid' | 'list';
 
+export const DIRECTORY_PREFS_STORAGE_KEY = 'twf:directory-prefs';
+
+export interface StoredDirectoryPrefs {
+  sortMode?: SortMode;
+  viewMode?: ViewMode;
+}
+
+export function loadStoredDirectoryPrefs(): StoredDirectoryPrefs {
+  if (typeof localStorage === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(DIRECTORY_PREFS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    const result: StoredDirectoryPrefs = {};
+    if (
+      'sortMode' in parsed &&
+      (parsed.sortMode === 'popular' || parsed.sortMode === 'az')
+    ) {
+      result.sortMode = parsed.sortMode;
+    }
+    if (
+      'viewMode' in parsed &&
+      (parsed.viewMode === 'grid' || parsed.viewMode === 'list')
+    ) {
+      result.viewMode = parsed.viewMode;
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+export function saveStoredDirectoryPrefs(prefs: StoredDirectoryPrefs): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    const current = loadStoredDirectoryPrefs();
+    const next: StoredDirectoryPrefs = {
+      ...current,
+      ...prefs,
+    };
+    localStorage.setItem(DIRECTORY_PREFS_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota or access errors
+  }
+}
+
 export const BADGE_VARIANT_CLASSES: Record<
   NonNullable<FontBadge['variant']>,
   string

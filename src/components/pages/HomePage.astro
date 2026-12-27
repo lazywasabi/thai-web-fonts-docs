@@ -74,6 +74,57 @@ const homeJsonLd = {
   description={pageDescription}
   jsonLd={homeJsonLd}
 >
+  <script is:inline slot="head">
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var hasQueryDiff =
+          Boolean(params.get('q')) ||
+          Boolean(params.get('category')) ||
+          Boolean(params.get('type')) ||
+          params.get('loop') === 'looped' ||
+          params.get('loop') === 'loopless' ||
+          params.get('variable') === '1' ||
+          params.get('variable') === 'true' ||
+          params.get('new') === '1' ||
+          params.get('new') === 'true' ||
+          params.get('sort') === 'az' ||
+          params.get('view') === 'list';
+
+        var hasStoredDiff = false;
+        if (!hasQueryDiff) {
+          var raw = localStorage.getItem('twf:directory-prefs');
+          if (raw) {
+            var prefs = JSON.parse(raw);
+            var sortParam = params.get('sort');
+            var viewParam = params.get('view');
+            var effectiveSort =
+              sortParam === 'az' || sortParam === 'popular'
+                ? sortParam
+                : prefs && prefs.sortMode === 'az'
+                  ? 'az'
+                  : 'popular';
+            var effectiveView =
+              viewParam === 'list' || viewParam === 'grid'
+                ? viewParam
+                : prefs && prefs.viewMode === 'list'
+                  ? 'list'
+                  : 'grid';
+            hasStoredDiff =
+              effectiveSort !== 'popular' || effectiveView !== 'grid';
+          }
+        }
+
+        if (hasQueryDiff || hasStoredDiff) {
+          document.documentElement.dataset.directoryPending = 'true';
+          window.setTimeout(function () {
+            delete document.documentElement.dataset.directoryPending;
+          }, 2000);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <section class="py-8 sm:py-10">
     <div class="mx-auto mb-8 max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="mb-2.5 flex flex-wrap items-center gap-2">
