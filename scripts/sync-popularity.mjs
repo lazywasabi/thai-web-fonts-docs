@@ -9,7 +9,7 @@ const OUTPUT_PATH = path.join(ROOT_DIR, 'src/data/fonts-popularity.json');
 
 const JSDELIVR_PACKAGE = 'gh/lazywasabi/thai-web-fonts';
 const PERIOD = 'month';
-const TOP_VERSIONS_COUNT = 5;
+const TOP_VERSIONS_COUNT = 10;
 const PAGE_LIMIT = 100;
 const MAX_PAGES_PER_VERSION = 10;
 const MAX_RETRIES = 3;
@@ -55,12 +55,30 @@ async function fetchVersionFiles(version) {
   return files;
 }
 
-function extractWoff2Namespace(filePath) {
+function parseWoff2File(filePath) {
   if (!filePath.endsWith('.woff2')) return null;
-  const match = /^\/fonts\/([^/]+)\//.exec(filePath);
+  const match = /^\/fonts\/([^/]+)\/(.+)$/.exec(filePath);
   if (!match) return null;
   const rawNamespace = match[1];
-  return NAMESPACE_ALIASES[rawNamespace] ?? rawNamespace;
+  const namespace = NAMESPACE_ALIASES[rawNamespace] ?? rawNamespace;
+  const relPath = match[2];
+
+  if (relPath.startsWith('var/')) {
+    // Group upright & italic of the same axis (e.g. [wght]) together via max,
+    // while summing across distinct axes (e.g. [wght] vs [wdth,wght]).
+    const axisMatch = /\[([^\]]+)\]\.woff2$/.exec(relPath);
+    return {
+      namespace,
+      mode: 'variable',
+      axis: axisMatch ? axisMatch[1] : 'default',
+    };
+  }
+
+  return {
+    namespace,
+    mode: 'static',
+    axis: null,
+  };
 }
 
 async function main() {
@@ -90,28 +108,64 @@ async function main() {
   }
 
   const totalScores = new Map();
+  const scoreBreakdowns = new Map();
   for (const ns of knownNamespaces) {
     totalScores.set(ns, 0);
+    scoreBreakdowns.set(ns, { static: 0, variable: 0 });
   }
 
   const versionSummaries = [];
 
   for (const ver of topVersions) {
     const files = await fetchVersionFiles(ver.version);
-    const maxHitsInVersion = new Map();
+    // Within each version, estimate pageviews per mutually-exclusive delivery mode:
+    // - Static: max hits across weights/styles (sites typically load multiple weights together)
+    // - Variable: max hits per axis (upright + italic load together), summed across distinct axes
+    // Then sum static + variable because a site uses either static or variable, not both.
+    const staticMaxInVersion = new Map();
+    const variableAxisMaxInVersion = new Map();
 
     for (const file of files) {
-      const ns = extractWoff2Namespace(file?.name ?? '');
-      if (!ns || !knownNamespaces.has(ns)) continue;
+      const parsed = parseWoff2File(file?.name ?? '');
+      if (!parsed || !knownNamespaces.has(parsed.namespace)) continue;
       const hits = typeof file?.hits?.total === 'number' ? file.hits.total : 0;
-      const prev = maxHitsInVersion.get(ns) ?? 0;
-      if (hits > prev) {
-        maxHitsInVersion.set(ns, hits);
+
+      if (parsed.mode === 'static') {
+        const prev = staticMaxInVersion.get(parsed.namespace) ?? 0;
+        if (hits > prev) {
+          staticMaxInVersion.set(parsed.namespace, hits);
+        }
+      } else {
+        let axisMap = variableAxisMaxInVersion.get(parsed.namespace);
+        if (!axisMap) {
+          axisMap = new Map();
+          variableAxisMaxInVersion.set(parsed.namespace, axisMap);
+        }
+        const prev = axisMap.get(parsed.axis) ?? 0;
+        if (hits > prev) {
+          axisMap.set(parsed.axis, hits);
+        }
       }
     }
 
-    for (const [ns, hits] of maxHitsInVersion) {
-      totalScores.set(ns, (totalScores.get(ns) ?? 0) + hits);
+    for (const ns of knownNamespaces) {
+      const staticHits = staticMaxInVersion.get(ns) ?? 0;
+      let variableHits = 0;
+      const axisMap = variableAxisMaxInVersion.get(ns);
+      if (axisMap) {
+        for (const hits of axisMap.values()) {
+          variableHits += hits;
+        }
+      }
+      if (staticHits > 0 || variableHits > 0) {
+        totalScores.set(
+          ns,
+          (totalScores.get(ns) ?? 0) + staticHits + variableHits,
+        );
+        const breakdown = scoreBreakdowns.get(ns);
+        breakdown.static += staticHits;
+        breakdown.variable += variableHits;
+      }
     }
 
     versionSummaries.push({
@@ -160,7 +214,14 @@ async function main() {
   );
   console.log('Top 10:');
   for (const [ns, score] of rankedEntries.slice(0, 10)) {
-    console.log(`  #${fontsOutput[ns].rank} ${ns}: ${score.toLocaleString()}`);
+    const { static: s, variable: v } = scoreBreakdowns.get(ns);
+    const detail =
+      v > 0
+        ? ` (static: ${s.toLocaleString()}, var: ${v.toLocaleString()})`
+        : '';
+    console.log(
+      `  #${fontsOutput[ns].rank} ${ns}: ${score.toLocaleString()}${detail}`,
+    );
   }
 }
 

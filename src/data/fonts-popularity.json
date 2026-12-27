@@ -1,245 +1,330 @@
 {
   "period": "month",
-  "updatedAt": "2026-12-15T08:42:08.300Z",
+  "updatedAt": "2026-12-27T04:21:15.407Z",
   "versions": [
     {
       "version": "7.6.0",
-      "hits": 2859598,
-      "filesScanned": 444
+      "hits": 2070011,
+      "filesScanned": 458
     },
     {
       "version": "6.1.1",
-      "hits": 1223776,
-      "filesScanned": 198
+      "hits": 1270041,
+      "filesScanned": 242
+    },
+    {
+      "version": "7.11.0",
+      "hits": 383064,
+      "filesScanned": 444
+    },
+    {
+      "version": "7.10.0",
+      "hits": 247543,
+      "filesScanned": 348
     },
     {
       "version": "7.3.0",
-      "hits": 106435,
-      "filesScanned": 532
+      "hits": 156866,
+      "filesScanned": 535
+    },
+    {
+      "version": "7.7.1",
+      "hits": 149558,
+      "filesScanned": 575
+    },
+    {
+      "version": "7.8.0",
+      "hits": 112930,
+      "filesScanned": 353
+    },
+    {
+      "version": "7.9.0",
+      "hits": 89206,
+      "filesScanned": 248
     },
     {
       "version": "7.5.0",
-      "hits": 76805,
-      "filesScanned": 115
+      "hits": 71137,
+      "filesScanned": 123
     },
     {
       "version": "5.1.0",
-      "hits": 47435,
-      "filesScanned": 5
+      "hits": 39163,
+      "filesScanned": 6
     }
   ],
   "fonts": {
     "NotoSansThai": {
-      "score": 709445,
+      "score": 739240,
       "rank": 1
     },
     "LINESeedSansTH": {
-      "score": 292821,
+      "score": 418245,
       "rank": 2
     },
-    "Kanit": {
-      "score": 107259,
+    "BoonJot": {
+      "score": 72043,
       "rank": 3
     },
-    "BoonJot": {
-      "score": 72471,
+    "Prompt": {
+      "score": 64063,
       "rank": 4
     },
-    "Prompt": {
-      "score": 37988,
+    "Kanit": {
+      "score": 58425,
       "rank": 5
     },
     "Anuphan": {
-      "score": 36593,
+      "score": 38553,
       "rank": 6
     },
-    "Sarabun": {
-      "score": 27504,
+    "ChulabhornLikitText": {
+      "score": 30531,
       "rank": 7
     },
-    "Anakotmai": {
-      "score": 22038,
+    "Sarabun": {
+      "score": 23036,
       "rank": 8
     },
-    "IBMPlexSansThai": {
-      "score": 8814,
+    "Anakotmai": {
+      "score": 17378,
       "rank": 9
     },
-    "ChulabhornLikitText": {
-      "score": 6143,
+    "IBMPlexSansThai": {
+      "score": 9431,
       "rank": 10
     },
     "TlwgTypist": {
-      "score": 3666,
+      "score": 4515,
       "rank": 11
     },
-    "NotoSansThaiLooped": {
-      "score": 2345,
+    "Boon": {
+      "score": 3075,
       "rank": 12
     },
-    "Loma": {
-      "score": 1141,
+    "NotoSansThaiLooped": {
+      "score": 2828,
       "rank": 13
     },
-    "IBMPlexSansThaiLooped": {
-      "score": 1099,
+    "Kinnari": {
+      "score": 2449,
       "rank": 14
     },
-    "Umpush": {
-      "score": 989,
+    "Purisa": {
+      "score": 2072,
       "rank": 15
     },
-    "K2D": {
-      "score": 958,
+    "BoonTook": {
+      "score": 1581,
       "rank": 16
     },
-    "ChulabhornLikitDisplay": {
-      "score": 846,
+    "Umpush": {
+      "score": 1372,
       "rank": 17
     },
-    "Mitr": {
-      "score": 772,
+    "Loma": {
+      "score": 1304,
       "rank": 18
     },
-    "Garuda": {
-      "score": 768,
+    "IBMPlexSansThaiLooped": {
+      "score": 1282,
       "rank": 19
     },
-    "Boon": {
-      "score": 749,
+    "ChulabhornLikitDisplay": {
+      "score": 1175,
       "rank": 20
     },
-    "Itim": {
-      "score": 731,
+    "K2D": {
+      "score": 1108,
       "rank": 21
     },
-    "TlwgTypewriter": {
-      "score": 725,
+    "Garuda": {
+      "score": 1006,
       "rank": 22
     },
-    "Srisakdi": {
-      "score": 713,
+    "TlwgTypewriter": {
+      "score": 986,
       "rank": 23
     },
-    "DroidSansThai": {
-      "score": 703,
+    "Mitr": {
+      "score": 946,
       "rank": 24
     },
-    "BoonTook": {
-      "score": 693,
+    "ChakraPetch": {
+      "score": 924,
       "rank": 25
     },
-    "Mali": {
-      "score": 681,
+    "Itim": {
+      "score": 913,
       "rank": 26
     },
-    "BaiJamjuree": {
-      "score": 678,
+    "Srisakdi": {
+      "score": 908,
       "rank": 27
     },
-    "Sriracha": {
-      "score": 678,
+    "PlaypenSansThai": {
+      "score": 880,
       "rank": 28
     },
-    "Niramit": {
-      "score": 674,
+    "DroidSansThai": {
+      "score": 876,
       "rank": 29
     },
-    "Purisa": {
-      "score": 671,
+    "BaiJamjuree": {
+      "score": 864,
       "rank": 30
     },
-    "Sawasdee": {
-      "score": 666,
+    "BoonTookMon": {
+      "score": 858,
       "rank": 31
     },
-    "BoonTookMon": {
-      "score": 664,
+    "Mali": {
+      "score": 856,
       "rank": 32
     },
-    "Pridi": {
-      "score": 660,
+    "NotoSerifThai": {
+      "score": 850,
       "rank": 33
     },
-    "Taviraj": {
-      "score": 658,
+    "Sriracha": {
+      "score": 841,
       "rank": 34
     },
-    "Thasadith": {
-      "score": 658,
+    "Pridi": {
+      "score": 840,
       "rank": 35
     },
-    "Trirong": {
-      "score": 656,
+    "Athiti": {
+      "score": 833,
       "rank": 36
     },
-    "Pattaya": {
-      "score": 654,
+    "Sawasdee": {
+      "score": 829,
       "rank": 37
     },
-    "Athiti": {
-      "score": 651,
+    "Charmonman": {
+      "score": 799,
       "rank": 38
     },
-    "Kinnari": {
-      "score": 651,
+    "Norasi": {
+      "score": 793,
       "rank": 39
     },
-    "Norasi": {
-      "score": 651,
+    "Niramit": {
+      "score": 792,
       "rank": 40
     },
-    "PlaypenSansThai": {
-      "score": 651,
+    "Taviraj": {
+      "score": 789,
       "rank": 41
     },
-    "Charmonman": {
-      "score": 650,
+    "Trirong": {
+      "score": 789,
       "rank": 42
     },
     "Fahkwang": {
-      "score": 649,
+      "score": 780,
       "rank": 43
     },
-    "ChakraPetch": {
-      "score": 648,
+    "Thasadith": {
+      "score": 780,
       "rank": 44
     },
     "Charm": {
-      "score": 647,
+      "score": 776,
       "rank": 45
     },
-    "Krub": {
-      "score": 646,
+    "Pattaya": {
+      "score": 772,
       "rank": 46
     },
-    "NotoSerifThai": {
-      "score": 646,
+    "Chonburi": {
+      "score": 770,
       "rank": 47
     },
-    "Maitree": {
-      "score": 644,
+    "Krub": {
+      "score": 769,
       "rank": 48
     },
-    "Chonburi": {
-      "score": 643,
+    "Maitree": {
+      "score": 768,
       "rank": 49
     },
-    "Kodchasan": {
-      "score": 640,
+    "KoHo": {
+      "score": 759,
       "rank": 50
     },
-    "KoHo": {
-      "score": 638,
+    "Kodchasan": {
+      "score": 758,
       "rank": 51
     },
-    "GoogleSansThai": {
-      "score": 0,
-      "rank": null
-    },
     "GoogleSansThaiLoopless": {
-      "score": 0,
-      "rank": null
+      "score": 558,
+      "rank": 52
+    },
+    "GoogleSansThai": {
+      "score": 551,
+      "rank": 53
+    },
+    "iannnnn-BAT": {
+      "score": 357,
+      "rank": 54
+    },
+    "iannnnn-HEN": {
+      "score": 294,
+      "rank": 55
+    },
+    "EkkamaiVibe": {
+      "score": 291,
+      "rank": 56
+    },
+    "iannnnn-DOG": {
+      "score": 283,
+      "rank": 57
+    },
+    "iannnnn-OWL": {
+      "score": 270,
+      "rank": 58
+    },
+    "iannnnn-MONKEY": {
+      "score": 266,
+      "rank": 59
+    },
+    "InterThaiLooped": {
+      "score": 249,
+      "rank": 60
+    },
+    "InterThaiLoopless": {
+      "score": 208,
+      "rank": 61
+    },
+    "iannnnn-COW": {
+      "score": 203,
+      "rank": 62
+    },
+    "iannnnn-DUCK": {
+      "score": 203,
+      "rank": 63
+    },
+    "iannnnn-GOOSE": {
+      "score": 199,
+      "rank": 64
+    },
+    "iannnnn-RABBIT": {
+      "score": 195,
+      "rank": 65
+    },
+    "iannnnn-TIGER": {
+      "score": 194,
+      "rank": 66
+    },
+    "Plaimanas07": {
+      "score": 116,
+      "rank": 67
+    },
+    "Kasalongkham": {
+      "score": 75,
+      "rank": 68
     },
     "MiSansThai": {
       "score": 0,

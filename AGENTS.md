@@ -50,7 +50,7 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 - `public/.well-known/agent-skills/` — Agent Skill (`SKILL.md`, mirrored from [`lazywasabi/thai-web-fonts`](https://github.com/lazywasabi/thai-web-fonts/blob/main/skills/thai-web-fonts/SKILL.md)) and `index.json` discovery endpoint (update the `sha256` digest in `index.json` whenever `SKILL.md` changes)
 - `public/_redirects` & `public/_headers` — Cloudflare Workers Static Assets 301 redirects (including `/en/fonts/:slug.md` and `/en/docs/:slug.md` to canonical `.md` URLs) and custom response headers
 - `scripts/sync-fonts.mjs` — Syncs `.woff2` file lists from `~/Projects/thai-web-fonts` (or shallow-clones from GitHub into a temporary directory if not present locally) and extracts glyph codepoints
-- `scripts/sync-popularity.mjs` — Fetches top 5 jsDelivr versions' monthly `.woff2` stats and writes `src/data/fonts-popularity.json`
+- `scripts/sync-popularity.mjs` — Fetches top 10 jsDelivr versions' monthly `.woff2` stats (combining static max + per-axis variable max) and writes `src/data/fonts-popularity.json`
 - `cloudflare.config.ts` — Cloudflare Workers configuration (`cf` CLI, static assets with `404-page` handling)
 - `.github/workflows/deploy.yml` — CI checks (`pnpm check && pnpm lint`, `cf build`, `cf deploy --prebuilt --dry-run`) and deploys on push to `main` unless the commit message contains `[skip deploy]`
 
