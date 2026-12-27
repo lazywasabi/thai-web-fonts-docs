@@ -1,5 +1,10 @@
 ---
-import { type CollectionEntry, getEntry, render } from 'astro:content';
+import {
+  type CollectionEntry,
+  getCollection,
+  getEntry,
+  render,
+} from 'astro:content';
 import { CodeXml, Download, ExternalLink, Heart } from '@lucide/astro';
 import {
   getLocalizedAuthor,
@@ -27,7 +32,9 @@ import {
   TYPE_LABELS,
   WEIGHT_NAMES,
 } from '../../lib/fonts';
+import { getRelatedFonts } from '../../lib/related-fonts';
 import FontDetailTabs from '../FontDetailTabs.svelte';
+import RelatedFonts from '../font-detail/RelatedFonts.svelte';
 
 interface Props {
   entry: CollectionEntry<'fonts'>;
@@ -37,6 +44,12 @@ interface Props {
 const { entry, locale } = Astro.props;
 const t = UI_TEXT[locale].fontDetail;
 const homeT = UI_TEXT[locale].home;
+const allFontEntries = await getCollection('fonts');
+const { sameAuthorSections, similar } = getRelatedFonts(
+  entry,
+  allFontEntries,
+  locale,
+);
 
 const hasEntryBody = Boolean(entry.body && entry.body.trim().length > 0);
 const enBodyEntry =
@@ -392,6 +405,16 @@ const fontJsonLd = [
         </div>
       )}
     </FontDetailTabs>
+
+    <RelatedFonts
+      client:load
+      locale={locale}
+      fontType={f.type}
+      fontLoop={f.loop}
+      fontCategories={f.category}
+      sameAuthorSections={sameAuthorSections}
+      similar={similar}
+    />
   </article>
   <script>
     document.querySelector('[data-open-usage]')?.addEventListener('click', () => {

@@ -218,6 +218,38 @@ export function getPreviewPresetText(
 }
 
 const PREVIEW_STORAGE_KEY = 'twf:preview';
+const PREVIEW_CHANGE_EVENT = 'twf:preview-change';
+
+let currentLivePreviewText: string | null = null;
+
+export function emitLivePreviewText(text: string): void {
+  const normalized = text.replace(/[\r\n]+/g, ' ').trim();
+  currentLivePreviewText = normalized;
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent<{ text: string }>(PREVIEW_CHANGE_EVENT, {
+      detail: { text: normalized },
+    }),
+  );
+}
+
+export function getLivePreviewText(): string | null {
+  return currentLivePreviewText;
+}
+
+export function onLivePreviewChange(
+  handler: (text: string) => void,
+): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const listener = (event: Event) => {
+    const detail = (event as CustomEvent<{ text?: string }>).detail;
+    if (typeof detail?.text === 'string') {
+      handler(detail.text);
+    }
+  };
+  window.addEventListener(PREVIEW_CHANGE_EVENT, listener);
+  return () => window.removeEventListener(PREVIEW_CHANGE_EVENT, listener);
+}
 
 export interface StoredPreviewState {
   preset: PreviewPresetSelection;

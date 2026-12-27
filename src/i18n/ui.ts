@@ -203,6 +203,10 @@ export const UI_TEXT = {
       tabSpecimen: 'ตัวอย่าง',
       tabGlyphs: 'อักขระ',
       tabUsage: 'การใช้งาน',
+      moreFromAuthor: (author: string) => `ฟอนต์อื่นโดย ${author}`,
+      viewAll: 'ดูทั้งหมด',
+      viewAllByAuthor: (count: number) => `ดูทั้งหมด (${count} ฟอนต์)`,
+      similarFonts: 'ฟอนต์ที่คล้ายกัน',
     },
     specimen: {
       modeAriaLabel: 'โหมดการแสดงผล',
@@ -438,6 +442,10 @@ export const UI_TEXT = {
       tabSpecimen: 'Specimen',
       tabGlyphs: 'Glyphs',
       tabUsage: 'Usage',
+      moreFromAuthor: (author: string) => `More by ${author}`,
+      viewAll: 'View all',
+      viewAllByAuthor: (count: number) => `View all (${count} fonts)`,
+      similarFonts: 'Similar Fonts',
     },
     specimen: {
       modeAriaLabel: 'Display mode',

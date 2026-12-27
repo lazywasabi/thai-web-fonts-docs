@@ -10,6 +10,7 @@ import { onMount } from 'svelte';
 import { type Locale, UI_TEXT } from '../../i18n/ui';
 import {
   type ArticleLanguage,
+  emitLivePreviewText,
   getArticleText,
   getPreviewPresetText,
   getRandomThai,
@@ -231,6 +232,11 @@ function handleReset() {
     editorWidth = 100;
   }
 }
+
+$effect(() => {
+  if (!initializedStorage) return;
+  emitLivePreviewText(singleLineSpecimen);
+});
 
 $effect(() => {
   if (!initializedStorage) return;
