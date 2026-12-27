@@ -69,20 +69,29 @@ export function computeFontSimilarity(
   return score;
 }
 
+/** FNV-1a 32-bit hash for deterministic, build-stable tie-breaking. */
+function hashPair(sourceSlug: string, candidateSlug: string): number {
+  const input = `${sourceSlug}:${candidateSlug}`;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
 function sortBySimilarity(
-  source: CollectionEntry<'fonts'>['data']['font'],
+  source: CollectionEntry<'fonts'>,
   entries: CollectionEntry<'fonts'>[],
 ): CollectionEntry<'fonts'>[] {
   return [...entries].sort((a, b) => {
     const scoreDiff =
-      computeFontSimilarity(source, b.data.font) -
-      computeFontSimilarity(source, a.data.font);
+      computeFontSimilarity(source.data.font, b.data.font) -
+      computeFontSimilarity(source.data.font, a.data.font);
     if (scoreDiff !== 0) return scoreDiff;
 
-    const popDiff =
-      getFontPopularityScore(b.data.font.namespace) -
-      getFontPopularityScore(a.data.font.namespace);
-    if (popDiff !== 0) return popDiff;
+    const hashDiff = hashPair(source.id, a.id) - hashPair(source.id, b.id);
+    if (hashDiff !== 0) return hashDiff;
 
     return a.data.font.title.localeCompare(b.data.font.title);
   });
@@ -125,10 +134,7 @@ export function getRelatedFonts(
     );
     if (matchingEntries.length === 0) continue;
 
-    const picked = sortBySimilarity(sourceFont, matchingEntries).slice(
-      0,
-      limit,
-    );
+    const picked = sortBySimilarity(current, matchingEntries).slice(0, limit);
     for (const entry of picked) {
       shownIds.add(entry.id);
     }
@@ -141,7 +147,7 @@ export function getRelatedFonts(
   }
 
   const similarCandidates = others.filter((entry) => !shownIds.has(entry.id));
-  const similarPicked = sortBySimilarity(sourceFont, similarCandidates).slice(
+  const similarPicked = sortBySimilarity(current, similarCandidates).slice(
     0,
     limit,
   );
