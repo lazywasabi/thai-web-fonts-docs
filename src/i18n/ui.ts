@@ -328,7 +328,8 @@ export const UI_TEXT = {
       alternateName: 'Free Thai Fonts',
       heading: 'Free Thai Fonts',
       subtitle: 'Free for commercial use • Ready-to-use CDN • Direct downloads',
-      newFontsCount: (count: number) => `${count} new`,
+      newFontsCount: (count: number) =>
+        `${count} new ${count === 1 ? 'font' : 'fonts'}`,
       newFontsTitle: 'Pin new fonts to the top',
       hitsPerMonth: (compact: string) => `${compact} hits/mo`,
       hitsTitle: (full: string) => `${full} hits/month on jsDelivr`,
