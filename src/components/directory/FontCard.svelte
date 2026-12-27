@@ -52,7 +52,7 @@ const skeletonPulseClass = $derived(isFontError ? '' : 'animate-pulse');
     <div class="min-w-0">
       <div class="flex flex-wrap items-center gap-2">
         <h2
-          class="text-lg font-semibold leading-snug text-ink group-hover:text-accent"
+          class="text-lg font-semibold leading-snug text-ink transition-colors group-hover:text-accent"
         >
           {font.title}
         </h2>
@@ -129,7 +129,7 @@ const skeletonPulseClass = $derived(isFontError ? '' : 'animate-pulse');
     <div class="flex min-w-0 items-center justify-between gap-2 sm:col-start-1 sm:row-start-1 sm:justify-start">
       <div class="flex min-w-0 items-baseline gap-2 sm:gap-2.5">
         <h2
-          class="shrink-0 text-base font-semibold leading-snug text-ink group-hover:text-accent sm:text-lg"
+          class="shrink-0 text-base font-semibold leading-snug text-ink transition-colors group-hover:text-accent sm:text-lg"
         >
           {font.title}
         </h2>
