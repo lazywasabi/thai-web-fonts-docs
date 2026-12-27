@@ -35,7 +35,6 @@ function countRangeLines(rects: DOMRectList, fontSizePx: number): number {
 export interface ClampLinesParams {
   text: string;
   size: number;
-  tick: number;
 }
 
 interface ClampController {
@@ -181,11 +180,7 @@ export function clampLines(node: HTMLElement, params: ClampLinesParams) {
 
   return {
     update(next: ClampLinesParams) {
-      if (
-        next.text === current.text &&
-        next.size === current.size &&
-        next.tick === current.tick
-      ) {
+      if (next.text === current.text && next.size === current.size) {
         return;
       }
       const textChanged = next.text !== current.text;

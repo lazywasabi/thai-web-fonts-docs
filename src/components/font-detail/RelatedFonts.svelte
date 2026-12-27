@@ -3,6 +3,10 @@ import { ArrowRight } from '@lucide/svelte';
 import { onMount } from 'svelte';
 import { type Locale, localizePath, UI_TEXT } from '../../i18n/ui';
 import {
+  createPreviewFontLoader,
+  type PreviewFontStatus,
+} from '../../lib/preview-font-loader';
+import {
   getLivePreviewText,
   loadStoredPreview,
   onLivePreviewChange,
@@ -52,69 +56,11 @@ const effectivePreviewText = $derived(
   !initialized ? '' : previewText.trim() || DEFAULT_PREVIEW_TEXT,
 );
 
-const injectedStyles = new Set<string>();
-const observedCards = new WeakMap<Element, DirectoryFontItem>();
-let cardObserver: IntersectionObserver | null = null;
-let fontLoadTicks = $state<Record<string, number>>({});
-
-function loadFontFace(item: DirectoryFontItem) {
-  if (injectedStyles.has(item.namespace) || item.previewUrls.length === 0) {
-    return;
-  }
-  injectedStyles.add(item.namespace);
-
-  const style = document.createElement('style');
-  const weightDecl = item.isVariable
-    ? '100 900'
-    : String(item.defaultWeight || 400);
-  style.textContent = [...item.previewUrls]
-    .reverse()
-    .map(
-      (url) => `@font-face {
-  font-family: 'TWF-Preview-${item.namespace}';
-  src: url('${url}') format('woff2');
-  font-style: normal;
-  font-weight: ${weightDecl};
-  font-display: swap;
-}`,
-    )
-    .join('\n');
-  document.head.appendChild(style);
-}
-
-function getCardObserver(): IntersectionObserver {
-  if (!cardObserver) {
-    cardObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const item = observedCards.get(entry.target);
-          if (item) {
-            loadFontFace(item);
-            observedCards.delete(entry.target);
-          }
-          cardObserver?.unobserve(entry.target);
-        }
-      },
-      { rootMargin: '200px 0px' },
-    );
-  }
-  return cardObserver;
-}
-
-function observeCard(node: HTMLElement, item: DirectoryFontItem) {
-  if (injectedStyles.has(item.namespace)) {
-    return { destroy() {} };
-  }
-  observedCards.set(node, item);
-  getCardObserver().observe(node);
-  return {
-    destroy() {
-      observedCards.delete(node);
-      cardObserver?.unobserve(node);
-    },
-  };
-}
+let fontStatuses = $state<Record<string, PreviewFontStatus>>({});
+const fontLoader = createPreviewFontLoader((namespace, status) => {
+  fontStatuses[namespace] = status;
+});
+const observeCard = fontLoader.observeCard;
 
 onMount(() => {
   const live = getLivePreviewText();
@@ -130,28 +76,9 @@ onMount(() => {
     previewText = nextText;
   });
 
-  const handleFontLoad = (event: FontFaceSetLoadEvent) => {
-    const next = { ...fontLoadTicks };
-    let changed = false;
-    for (const face of event.fontfaces) {
-      const family = face.family.replace(/^['"]|['"]$/g, '');
-      if (family.startsWith('TWF-Preview-')) {
-        const ns = family.slice('TWF-Preview-'.length);
-        next[ns] = (next[ns] ?? 0) + 1;
-        changed = true;
-      }
-    }
-    if (changed) {
-      fontLoadTicks = next;
-    }
-  };
-
-  document.fonts?.addEventListener('loadingdone', handleFontLoad);
   return () => {
     unsubscribePreview();
-    cardObserver?.disconnect();
-    cardObserver = null;
-    document.fonts?.removeEventListener('loadingdone', handleFontLoad);
+    fontLoader.destroy();
   };
 });
 </script>
@@ -189,7 +116,7 @@ onMount(() => {
                 viewMode="grid"
                 previewText={effectivePreviewText}
                 fontSize={CARD_FONT_SIZE}
-                fontLoadTick={fontLoadTicks[font.namespace] ?? 0}
+                fontStatus={fontStatuses[font.namespace] ?? 'loading'}
                 {observeCard}
               />
             {/each}
@@ -223,7 +150,7 @@ onMount(() => {
                 viewMode="grid"
                 previewText={effectivePreviewText}
                 fontSize={CARD_FONT_SIZE}
-                fontLoadTick={fontLoadTicks[font.namespace] ?? 0}
+                fontStatus={fontStatuses[font.namespace] ?? 'loading'}
                 {observeCard}
               />
             {/each}

@@ -1,6 +1,7 @@
 <script lang="ts">
 import { type Locale, localizePath, UI_TEXT } from '../../i18n/ui';
 import { clampLines } from '../../lib/clamp-lines';
+import type { PreviewFontStatus } from '../../lib/preview-font-loader';
 import {
   BADGE_VARIANT_CLASSES,
   type DirectoryFontItem,
@@ -12,7 +13,7 @@ interface Props {
   viewMode: ViewMode;
   previewText: string;
   fontSize: number;
-  fontLoadTick: number;
+  fontStatus: PreviewFontStatus;
   observeCard: (
     node: HTMLElement,
     item: DirectoryFontItem,
@@ -25,13 +26,20 @@ let {
   viewMode,
   previewText,
   fontSize,
-  fontLoadTick,
+  fontStatus,
   observeCard,
   locale = 'th',
 }: Props = $props();
 
 const t = $derived(UI_TEXT[locale].directory);
 const fontHref = $derived(localizePath(locale, `/fonts/${font.slug}/`));
+const isFontReady = $derived(
+  font.previewUrls.length === 0 || fontStatus === 'loaded',
+);
+const isFontError = $derived(
+  font.previewUrls.length > 0 && fontStatus === 'error',
+);
+const skeletonPulseClass = $derived(isFontError ? '' : 'animate-pulse');
 </script>
 
 {#if viewMode === 'grid'}
@@ -61,12 +69,11 @@ const fontHref = $derived(localizePath(locale, `/fonts/${font.slug}/`));
       </p>
     </div>
 
-    {#if previewText}
+    {#if previewText && isFontReady}
       <div
         use:clampLines={{
           text: previewText,
           size: fontSize,
-          tick: fontLoadTick,
         }}
         class="mt-3 min-h-[3.5rem] overflow-hidden break-words line-clamp-3 py-[0.35em] text-ink"
         style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.75;"
@@ -80,13 +87,13 @@ const fontHref = $derived(localizePath(locale, `/fonts/${font.slug}/`));
         style="font-size: {fontSize}px; line-height: 1.75; min-height: calc(3 * 1.75em + 0.7em);"
       >
         <div class="flex h-[1.8em] items-center">
-          <div class="h-[0.65em] w-full animate-pulse rounded-md bg-surface-muted"></div>
+          <div class="h-[0.65em] w-full rounded-md bg-surface-muted {skeletonPulseClass}"></div>
         </div>
         <div class="flex h-[1.8em] items-center">
-          <div class="h-[0.65em] w-11/12 animate-pulse rounded-md bg-surface-muted"></div>
+          <div class="h-[0.65em] w-11/12 rounded-md bg-surface-muted {skeletonPulseClass}"></div>
         </div>
         <div class="flex h-[1.8em] items-center">
-          <div class="h-[0.65em] w-3/4 animate-pulse rounded-md bg-surface-muted"></div>
+          <div class="h-[0.65em] w-3/4 rounded-md bg-surface-muted {skeletonPulseClass}"></div>
         </div>
       </div>
     {/if}
@@ -165,7 +172,7 @@ const fontHref = $derived(localizePath(locale, `/fonts/${font.slug}/`));
       </div>
     </div>
 
-    {#if previewText}
+    {#if previewText && isFontReady}
       <div
         class="truncate py-[0.25em] text-ink sm:col-span-2 sm:row-start-2"
         style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.7;"
@@ -179,7 +186,7 @@ const fontHref = $derived(localizePath(locale, `/fonts/${font.slug}/`));
         style="font-size: {fontSize}px; line-height: 1.7; min-height: calc(1.7em + 0.5em);"
       >
         <div class="flex h-[1.7em] items-center">
-          <div class="h-[0.65em] w-2/3 max-w-md animate-pulse rounded-md bg-surface-muted"></div>
+          <div class="h-[0.65em] w-2/3 max-w-md rounded-md bg-surface-muted {skeletonPulseClass}"></div>
         </div>
       </div>
     {/if}
