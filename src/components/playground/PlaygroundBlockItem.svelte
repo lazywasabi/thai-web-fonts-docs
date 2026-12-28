@@ -21,6 +21,7 @@ interface Props {
   font: PlaygroundFontItem;
   index: number;
   total: number;
+  isSelected?: boolean;
   fontStatus: PlaygroundFontStatus;
   onSelect: () => void;
   onOpenMobileStyle: () => void;
@@ -38,6 +39,7 @@ let {
   font,
   index,
   total,
+  isSelected = false,
   fontStatus,
   onSelect,
   onOpenMobileStyle,
@@ -106,9 +108,18 @@ $effect(() => {
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
+  data-block-wrapper={block.id}
   onclick={onSelect}
-  class="group relative rounded-xl transition-colors hover:bg-surface-subtle/50 focus-within:ring-1 focus-within:ring-line-strong/80"
+  class="group relative scroll-mt-24 rounded-xl transition-colors duration-150 hover:bg-surface-subtle/50"
 >
+  <!-- Subtle left selection bar flush with editor edge (zero layout shift) -->
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute top-1 bottom-1 -left-3 w-[3px] rounded-r-full bg-accent transition-opacity duration-150 sm:-left-5 lg:-left-7 {isSelected
+      ? 'opacity-80'
+      : 'opacity-0'}"
+  ></span>
+
   <!-- Floating overlay toolbar (takes zero vertical space when hidden) -->
   <div
     class="pointer-events-none absolute -top-3.5 right-2 z-20 flex items-center gap-1 rounded-lg border border-line bg-canvas/95 px-1.5 py-0.5 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"

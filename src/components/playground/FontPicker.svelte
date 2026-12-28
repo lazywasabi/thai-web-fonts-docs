@@ -174,11 +174,20 @@ $effect(() => {
   return () => window.removeEventListener('keydown', onKeydown, true);
 });
 
+function isFinePointer(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  );
+}
+
 function openModal() {
   open = true;
-  queueMicrotask(() => {
-    searchInputEl?.focus();
-  });
+  if (isFinePointer()) {
+    queueMicrotask(() => {
+      searchInputEl?.focus();
+    });
+  }
 }
 
 function closeModal() {
@@ -196,7 +205,9 @@ function clearAllFilters() {
   loopFilter = 'all';
   variableOnly = false;
   categoryFilter = '';
-  searchInputEl?.focus();
+  if (isFinePointer()) {
+    searchInputEl?.focus();
+  }
 }
 </script>
 
@@ -248,7 +259,7 @@ function clearAllFilters() {
     aria-label={t.chooseFont}
     in:fly|global={{ y: 24, duration: motionDuration(220), opacity: 0, easing: cubicOut }}
     out:fly|global={{ y: 16, duration: motionDuration(160), opacity: 0, easing: cubicOut }}
-    class="fixed inset-x-0 bottom-0 z-[70] flex max-h-[88svh] flex-col overflow-hidden rounded-t-2xl border-t border-line bg-canvas pb-[env(safe-area-inset-bottom,0px)] shadow-2xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[82vh] sm:w-[min(94vw,620px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:pb-0"
+    class="fixed inset-x-0 bottom-0 z-[70] flex h-[88dvh] flex-col overflow-hidden rounded-t-2xl border-t border-line bg-canvas pb-[env(safe-area-inset-bottom,0px)] shadow-2xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:h-[min(82vh,680px)] sm:w-[min(94vw,620px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:pb-0"
   >
     <!-- Header -->
     <div

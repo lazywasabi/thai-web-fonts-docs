@@ -54,6 +54,12 @@ const selectedBlock = $derived(
   blocks.find((b) => b.id === selectedBlockId) ?? null,
 );
 
+const selectedBlockFont = $derived(
+  selectedBlock
+    ? (fontByNamespace.get(selectedBlock.fontNamespace) ?? fonts[0])
+    : null,
+);
+
 const usedFonts = $derived.by(() => {
   const seen = new Set<string>();
   const result: PlaygroundFontItem[] = [];
@@ -83,6 +89,24 @@ function focusBlockTextarea(id: string) {
       `textarea[data-block-id="${CSS.escape(id)}"]`,
     );
     el?.focus();
+  });
+}
+
+function openMobileStyleSheet(blockId?: string) {
+  const targetId = blockId ?? selectedBlockId;
+  if (blockId) selectedBlockId = blockId;
+  mobileSheet = 'style';
+  if (!targetId) return;
+  void tick().then(() => {
+    const el = document.querySelector<HTMLElement>(
+      `[data-block-wrapper="${CSS.escape(targetId)}"]`,
+    );
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const visibleBottom = window.innerHeight * 0.45;
+    if (rect.top < 72 || rect.bottom > visibleBottom) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   });
 }
 
@@ -298,7 +322,11 @@ onMount(() => {
 });
 </script>
 
-<div class="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8 lg:pb-12">
+<div
+  class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 lg:pb-12 {mobileSheet === 'style'
+    ? 'pb-[54dvh]'
+    : 'pb-24'}"
+>
   <!-- Main Workspace Grid -->
   <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
     <!-- Left: Notion-like Block Canvas -->
@@ -326,13 +354,14 @@ onMount(() => {
               font={blockFont}
               index={i}
               total={blocks.length}
+              isSelected={block.id === selectedBlockId}
               fontStatus={fontStatuses[block.fontNamespace] ?? 'idle'}
               onSelect={() => {
                 selectedBlockId = block.id;
               }}
               onOpenMobileStyle={() => {
                 if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-                  mobileSheet = 'style';
+                  openMobileStyleSheet(block.id);
                 } else {
                   inspectorTab = 'style';
                 }
@@ -423,7 +452,7 @@ onMount(() => {
   <div class="mx-auto flex max-w-xl items-center gap-2">
     <button
       type="button"
-      onclick={() => (mobileSheet = 'style')}
+      onclick={() => openMobileStyleSheet()}
       disabled={!selectedBlock}
       class="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface-muted disabled:opacity-40"
     >
@@ -457,38 +486,47 @@ onMount(() => {
   </div>
 </div>
 
-<!-- Mobile Style Bottom Sheet (< lg) -->
-<BottomSheet
-  {locale}
-  open={mobileSheet === 'style'}
-  onClose={() => (mobileSheet = null)}
-  mobileOnly={false}
-  id="playground-style-sheet"
-  variant="modal"
-  ariaLabel={t.tabStyle}
-  backdropAriaLabel={t.closeSheet}
-  bodyClass="max-h-[72vh] overflow-y-auto px-5 pt-4 pb-8"
->
-  {#snippet header()}
-    <SlidersHorizontal class="h-4 w-4 text-ink" />
-    <span class="text-sm font-semibold text-ink">{t.tabStyle}</span>
-  {/snippet}
-
-  <BlockStyleInspector
+<!-- Mobile Style Bottom Sheet (< lg, floating so preview stays crisp and scrollable) -->
+<div class="lg:hidden">
+  <BottomSheet
     {locale}
-    block={selectedBlock}
-    {fonts}
-    {usedNamespaces}
-    totalBlocks={blocks.length}
-    onUpdate={(patch) => {
-      if (selectedBlock) updateBlock(selectedBlock.id, patch);
-    }}
-    onResetBlock={resetSelectedBlockStyle}
-    onResetAll={requestResetAll}
-    size="md"
-    idPrefix="mobile-inspector"
-  />
-</BottomSheet>
+    open={mobileSheet === 'style'}
+    onClose={() => (mobileSheet = null)}
+    mobileOnly={false}
+    id="playground-style-sheet"
+    variant="floating"
+    ariaLabel={t.tabStyle}
+    closeAriaLabel={t.closeSheet}
+    bodyClass="max-h-[42dvh] overflow-y-auto px-5 pt-4 pb-6"
+  >
+    {#snippet header()}
+      <SlidersHorizontal class="h-4 w-4 shrink-0 text-ink" />
+      <span class="shrink-0 text-sm font-semibold text-ink">{t.tabStyle}</span>
+      {#if selectedBlockFont}
+        <span
+          class="truncate rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
+        >
+          {selectedBlockFont.title}
+        </span>
+      {/if}
+    {/snippet}
+
+    <BlockStyleInspector
+      {locale}
+      block={selectedBlock}
+      {fonts}
+      {usedNamespaces}
+      totalBlocks={blocks.length}
+      onUpdate={(patch) => {
+        if (selectedBlock) updateBlock(selectedBlock.id, patch);
+      }}
+      onResetBlock={resetSelectedBlockStyle}
+      onResetAll={requestResetAll}
+      size="md"
+      idPrefix="mobile-inspector"
+    />
+  </BottomSheet>
+</div>
 
 <!-- Mobile Font Info Bottom Sheet (< lg) -->
 <BottomSheet
