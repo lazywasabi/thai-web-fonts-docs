@@ -56,7 +56,7 @@ let glyphsError = $state<string | null>(null);
 let codepoints = $state<number[] | null>(null);
 let glyphSearch = $state('');
 let selectedGlyph = $state<number | null>(null);
-let previewWeight = $state(defaultWeight);
+let previewWeight = $derived(defaultWeight);
 
 async function loadGlyphs() {
   if (codepoints !== null || glyphsLoading) return;
@@ -271,11 +271,11 @@ function handleKeydown(e: KeyboardEvent) {
     {/if}
 
     {#if selectedGlyph !== null}
-      {@const char = String.fromCodePoint(selectedGlyph)}
-      {@const hexCode = formatHex(selectedGlyph)}
-      {@const htmlDec = `&#${selectedGlyph};`}
-      {@const htmlHex = `&#x${selectedGlyph.toString(16).toUpperCase()};`}
-      {@const cssEscape = formatCssEscape(selectedGlyph)}
+      {const char = $derived(String.fromCodePoint(selectedGlyph))}
+      {const hexCode = $derived(formatHex(selectedGlyph))}
+      {const htmlDec = $derived(`&#${selectedGlyph};`)}
+      {const htmlHex = $derived(`&#x${selectedGlyph.toString(16).toUpperCase()};`)}
+      {const cssEscape = $derived(formatCssEscape(selectedGlyph))}
 
       <BottomSheet
         {locale}

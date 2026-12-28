@@ -6,7 +6,7 @@ import {
   Shuffle,
   SlidersHorizontal,
 } from '@lucide/svelte';
-import { onMount } from 'svelte';
+import { onMount, untrack } from 'svelte';
 import { type Locale, UI_TEXT } from '../../i18n/ui';
 import {
   type ArticleLanguage,
@@ -72,7 +72,7 @@ let selectedPreset = $state<PreviewPresetSelection>('thai');
 let specimenText = $state('');
 let customText = $state('');
 let editorSize = $state(DEFAULT_EDITOR_SIZE);
-let editorWeight = $state(defaultWeight);
+let editorWeight = $derived(defaultWeight);
 let editorLineHeight = $state(DEFAULT_EDITOR_LINE_HEIGHT);
 let editorWidth = $state(100);
 
@@ -80,16 +80,16 @@ let editorWidth = $state(100);
 let articleLanguage = $state<ArticleLanguage>('thai');
 let articleText = $state(getArticleText('thai'));
 let articleSize = $state(DEFAULT_ARTICLE_SIZE);
-let articleWeight = $state(defaultWeight);
+let articleWeight = $derived(defaultWeight);
 let articleLineHeight = $state(DEFAULT_ARTICLE_LINE_HEIGHT);
 let articleWidth = $state(100);
 
-let renderedWeight = $state(defaultWeight);
+let renderedWeight = $derived(defaultWeight);
 let specimenTextarea = $state<HTMLTextAreaElement | null>(null);
 let mobileSheetOpen = $state(false);
 let initializedStorage = $state(false);
 let visibleWeights = $state<Record<number, boolean>>({});
-const loadedStaticWeights = new Set<number>([defaultWeight]);
+const loadedStaticWeights = new Set<number>([untrack(() => defaultWeight)]);
 let prefetchedStaticWeights = false;
 let weightRequestId = 0;
 
@@ -139,27 +139,27 @@ $effect(() => {
     });
 });
 
-function observeWeightRow(node: HTMLElement, weight: number) {
-  if (hasVarWeight || weight === defaultWeight || visibleWeights[weight]) {
-    return {};
-  }
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          visibleWeights = { ...visibleWeights, [weight]: true };
-          observer.disconnect();
-          break;
+function observeWeightRow(weight: number) {
+  return (node: HTMLElement) => {
+    if (hasVarWeight || weight === defaultWeight || visibleWeights[weight]) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleWeights = { ...visibleWeights, [weight]: true };
+            observer.disconnect();
+            break;
+          }
         }
-      }
-    },
-    { rootMargin: '200px 0px' },
-  );
-  observer.observe(node);
-  return {
-    destroy() {
+      },
+      { rootMargin: '200px 0px' },
+    );
+    observer.observe(node);
+    return () => {
       observer.disconnect();
-    },
+    };
   };
 }
 let initialUnmodifiedState: {
@@ -633,10 +633,11 @@ onMount(() => {
       </h3>
       <div class="divide-y divide-line rounded-2xl border border-line bg-surface">
         {#each weights as w}
-          {@const shouldLoadWeight =
-            hasVarWeight || w === defaultWeight || Boolean(visibleWeights[w])}
+          {const shouldLoadWeight = $derived(
+            hasVarWeight || w === defaultWeight || Boolean(visibleWeights[w]),
+          )}
           <div
-            use:observeWeightRow={w}
+            {@attach observeWeightRow(w)}
             class="flex flex-col gap-1 p-4 sm:flex-row sm:items-baseline sm:gap-6"
           >
             <span class="w-32 shrink-0 text-xs font-medium text-ink-muted">

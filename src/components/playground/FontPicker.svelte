@@ -117,18 +117,17 @@ function toPreviewItem(item: PlaygroundFontItem) {
   };
 }
 
-function observeRow(node: HTMLElement, item: PlaygroundFontItem) {
-  rowElements.set(node, item);
-  let unobserve = loadedPreviewNamespaces.has(item.namespace)
-    ? null
-    : (previewLoader?.observeCard(node, toPreviewItem(item)) ?? null);
+function observeRow(item: PlaygroundFontItem) {
+  return (node: HTMLElement) => {
+    rowElements.set(node, item);
+    const unobserve = loadedPreviewNamespaces.has(item.namespace)
+      ? null
+      : (previewLoader?.observeCard(node, toPreviewItem(item)) ?? null);
 
-  return {
-    destroy() {
+    return () => {
       rowElements.delete(node);
       unobserve?.destroy();
-      unobserve = null;
-    },
+    };
   };
 }
 
@@ -358,15 +357,15 @@ function clearAllFilters() {
 
     <!-- Scrollable Font List -->
     {#snippet fontRow(font: PlaygroundFontItem)}
-      {@const isSelected = font.namespace === value}
-      {@const status = previewStatuses[font.namespace]}
-      {@const isReady = font.previewUrls.length === 0 || status === 'loaded'}
+      {const isSelected = $derived(font.namespace === value)}
+      {const status = $derived(previewStatuses[font.namespace])}
+      {const isReady = $derived(font.previewUrls.length === 0 || status === 'loaded')}
       <button
         type="button"
         role="option"
         aria-selected={isSelected}
         data-font-row={font.namespace}
-        use:observeRow={font}
+        {@attach observeRow(font)}
         onclick={() => handlePick(font.namespace)}
         class="flex w-full items-center justify-between gap-3 border-b border-line px-4 py-3.5 text-left transition-colors last:border-b-0 sm:px-5 {isSelected
           ? 'bg-accent-soft/45'

@@ -18,7 +18,7 @@ Documentation and directory website for **Thai Web Fonts** (`https://fonts.wayla
 ```bash
 pnpm install              # Install Node dependencies
 pnpm dev                  # Start local dev server
-pnpm check                # Run Astro + TypeScript diagnostics
+pnpm check                # Run Astro + Svelte + TypeScript diagnostics
 pnpm lint                 # Run Biome lint + format check
 pnpm lint:fix             # Apply safe Biome fixes and formatting
 pnpm format               # Format files with Biome

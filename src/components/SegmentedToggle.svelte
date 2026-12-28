@@ -1,4 +1,4 @@
-<script lang="ts" generics="T extends string">
+<script module lang="ts">
 import type { Component } from 'svelte';
 
 export interface ToggleOption<T extends string> {
@@ -8,6 +8,9 @@ export interface ToggleOption<T extends string> {
   title?: string;
   ariaLabel?: string;
 }
+</script>
+
+<script lang="ts" generics="T extends string">
 
 interface Props {
   options: ToggleOption<T>[];
@@ -102,8 +105,8 @@ $effect(() => {
   {/if}
 
   {#each options as option, i (option.value)}
-    {@const isActive = value === option.value}
-    {@const Icon = option.icon}
+    {const isActive = $derived(value === option.value)}
+    {const Icon = $derived(option.icon)}
     <button
       bind:this={buttonEls[i]}
       type="button"

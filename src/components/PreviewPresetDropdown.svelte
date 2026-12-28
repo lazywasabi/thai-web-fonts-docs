@@ -73,7 +73,7 @@ function selectPreset(presetId: PreviewPresetSelection) {
 
   <div class="space-y-0.5">
     {#each PREVIEW_PRESETS as preset}
-      {@const active = value === preset.id}
+      {const active = $derived(value === preset.id)}
       <button
         type="button"
         role="option"

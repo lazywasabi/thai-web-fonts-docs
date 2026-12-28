@@ -38,12 +38,12 @@ const isCustom = $derived(
 
   <div class="flex flex-wrap items-center gap-1.5">
     {#each swatches as swatch (swatch.value)}
-      {@const active = value.toLowerCase() === swatch.value.toLowerCase()}
-      {@const swatchLabel = swatch.value
+      {const active = $derived(value.toLowerCase() === swatch.value.toLowerCase())}
+      {const swatchLabel = $derived(swatch.value
         ? locale === 'th'
           ? swatch.labelTh
           : swatch.label
-        : t.colorDefault}
+        : t.colorDefault)}
       <button
         type="button"
         onclick={() => onchange(swatch.value)}

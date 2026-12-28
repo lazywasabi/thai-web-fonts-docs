@@ -59,7 +59,7 @@ const USAGE_MODE_OPTIONS: ToggleOption<UsageMode>[] = [
   { value: 'static', label: 'Static' },
 ];
 
-let usageMode = $state<UsageMode>(variable?.weight ? 'variable' : 'static');
+let usageMode = $derived<UsageMode>(variable?.weight ? 'variable' : 'static');
 let snippetTab = $state<SnippetTab>('link');
 
 const activeSnippetCode = $derived.by(() => {

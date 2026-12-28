@@ -58,7 +58,7 @@ function selectLanguage(lang: ArticleLanguage) {
 
   <div class="space-y-0.5">
     {#each ARTICLE_LANGUAGE_OPTIONS as opt}
-      {@const active = value === opt.id}
+      {const active = $derived(value === opt.id)}
       <button
         type="button"
         role="option"

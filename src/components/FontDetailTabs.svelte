@@ -166,7 +166,7 @@ onMount(() => {
 
   <div class="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6 sm:pb-10 lg:px-8">
     <!-- Tab 1: Specimen -->
-  <div class:hidden={activeTab !== 'specimen'}>
+  <div class={{ hidden: activeTab !== 'specimen' }}>
     <SpecimenTab
       {locale}
       {weights}
@@ -190,7 +190,7 @@ onMount(() => {
   />
 
     <!-- Tab 3: Usage -->
-    <div class:hidden={activeTab !== 'usage'}>
+    <div class={{ hidden: activeTab !== 'usage' }}>
       <UsageTab
         {locale}
         {title}

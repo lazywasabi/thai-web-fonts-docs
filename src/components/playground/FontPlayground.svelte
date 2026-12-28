@@ -354,7 +354,7 @@ onMount(() => {
           </div>
         {:else}
           {#each blocks as block, i (block.id)}
-            {@const blockFont = fontByNamespace.get(block.fontNamespace) ?? fonts[0]}
+            {const blockFont = $derived(fontByNamespace.get(block.fontNamespace) ?? fonts[0])}
             <PlaygroundBlockItem
               {locale}
               {block}

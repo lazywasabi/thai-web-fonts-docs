@@ -503,7 +503,7 @@ onMount(() => {
                 {t.category}
               </div>
               {#each localizedCategoryOptions as opt}
-                {@const checked = selectedCategories.includes(opt.value)}
+                {const checked = $derived(selectedCategories.includes(opt.value))}
                 <button
                   type="button"
                   role="checkbox"
@@ -533,7 +533,7 @@ onMount(() => {
                 {t.type}
               </div>
               {#each TYPE_OPTIONS as opt}
-                {@const checked = selectedTypes.includes(opt.value)}
+                {const checked = $derived(selectedTypes.includes(opt.value))}
                 <button
                   type="button"
                   role="checkbox"

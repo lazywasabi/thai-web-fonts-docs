@@ -1,4 +1,5 @@
 <script lang="ts">
+import { fromAction } from 'svelte/attachments';
 import { type Locale, localizePath, UI_TEXT } from '../../i18n/ui';
 import { clampLines } from '../../lib/clamp-lines';
 import type { PreviewFontStatus } from '../../lib/preview-font-loader';
@@ -45,7 +46,7 @@ const skeletonPulseClass = $derived(isFontError ? '' : 'animate-pulse');
 {#if viewMode === 'grid'}
   <a
     href={fontHref}
-    use:observeCard={font}
+    {@attach fromAction(observeCard, () => font)}
     class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-all hover:border-line-strong hover:shadow-md"
     style="content-visibility: auto; contain-intrinsic-size: auto 220px;"
   >
@@ -71,10 +72,10 @@ const skeletonPulseClass = $derived(isFontError ? '' : 'animate-pulse');
 
     {#if previewText && isFontReady}
       <div
-        use:clampLines={{
+        {@attach fromAction(clampLines, () => ({
           text: previewText,
           size: fontSize,
-        }}
+        }))}
         class="mt-3 min-h-[3.5rem] overflow-hidden break-words line-clamp-3 py-[0.35em] text-ink"
         style="font-family: 'TWF-Preview-{font.namespace}', sans-serif; font-size: {fontSize}px; font-weight: {font.defaultWeight}; line-height: 1.75;"
       >
@@ -122,7 +123,7 @@ const skeletonPulseClass = $derived(isFontError ? '' : 'animate-pulse');
 {:else}
   <a
     href={fontHref}
-    use:observeCard={font}
+    {@attach fromAction(observeCard, () => font)}
     class="group flex flex-col gap-1.5 overflow-hidden rounded-2xl border border-line bg-surface px-5 py-4 transition-all hover:border-line-strong hover:shadow-md sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-baseline sm:gap-x-2.5 sm:gap-y-2"
     style="content-visibility: auto; contain-intrinsic-size: auto 110px;"
   >
