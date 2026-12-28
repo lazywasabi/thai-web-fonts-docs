@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import { type Locale, localizePath, UI_TEXT } from '../../i18n/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  getFontFiles,
+  getFontPopularityScore,
+  getPreviewWoff2Urls,
+  getStaticCssUrl,
+  getVariableCssUrl,
+} from '../../lib/fonts';
+import FontPlayground from '../playground/FontPlayground.svelte';
+import type { PlaygroundFontItem } from '../playground/types';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI_TEXT[locale].playground;
+const fontEntries = await getCollection('fonts');
+
+const fonts: PlaygroundFontItem[] = fontEntries
+  .map((entry) => {
+    const f = entry.data.font;
+    const hasVarWidth = Boolean(f.variable?.width);
+    return {
+      slug: entry.id,
+      title: f.title,
+      titleThai: f.titleThai,
+      namespace: f.namespace,
+      type: f.type,
+      loop: f.loop,
+      category: f.category,
+      weights: f.weight.weight,
+      defaultWeight: f.weight.default ?? 400,
+      variable: f.variable,
+      external: Boolean(f.external),
+      previewUrls: getPreviewWoff2Urls(f.namespace, f.external, f.previewUrl),
+      files: getFontFiles(f.namespace),
+      staticCssUrl: getStaticCssUrl(f.namespace),
+      variableCssUrl: getVariableCssUrl(f.namespace, hasVarWidth),
+      popularityScore: getFontPopularityScore(f.namespace),
+    };
+  })
+  .sort((a, b) => {
+    if (b.popularityScore !== a.popularityScore) {
+      return b.popularityScore - a.popularityScore;
+    }
+    return a.title.localeCompare(b.title);
+  });
+
+const pageUrl = new URL(
+  localizePath(locale, '/playground/'),
+  Astro.site,
+).toString();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${t.pageTitle} — Thai Web Fonts`,
+  description: t.pageDescription,
+  url: pageUrl,
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'Any',
+  inLanguage: locale,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.pageTitle}
+  description={t.pageDescription}
+  jsonLd={jsonLd}
+>
+  <section class="py-8 sm:py-10">
+    <div class="mx-auto mb-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        {t.heading}
+      </h1>
+      <p class="mt-2 text-base text-ink-muted">
+        {t.subtitle}
+      </p>
+    </div>
+
+    <FontPlayground client:load locale={locale} fonts={fonts} />
+  </section>
+</BaseLayout>

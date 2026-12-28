@@ -4,6 +4,7 @@ import type { Snippet } from 'svelte';
 import { cubicOut } from 'svelte/easing';
 import { fade, fly } from 'svelte/transition';
 import { type Locale, UI_TEXT } from '../i18n/ui';
+import { motionDuration } from '../lib/motion';
 
 interface Props {
   open: boolean;
@@ -38,16 +39,6 @@ let {
   headerActions,
   children,
 }: Props = $props();
-
-function motionDuration(ms: number) {
-  if (
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    return 0;
-  }
-  return ms;
-}
 
 function handleKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && open) {

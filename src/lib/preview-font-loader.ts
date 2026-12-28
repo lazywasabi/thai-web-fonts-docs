@@ -1,25 +1,36 @@
-import type { DirectoryFontItem } from '../components/directory/types';
+export interface PreviewFontItem {
+  namespace: string;
+  previewUrls: string[];
+  isVariable: boolean;
+  defaultWeight: number;
+}
 
 export type PreviewFontStatus = 'loading' | 'loaded' | 'error';
 
+export interface PreviewFontLoaderOptions {
+  root?: Element | null;
+  rootMargin?: string;
+}
+
 export interface PreviewFontLoader {
-  load: (item: DirectoryFontItem) => void;
+  load: (item: PreviewFontItem) => void;
   observeCard: (
     node: HTMLElement,
-    item: DirectoryFontItem,
+    item: PreviewFontItem,
   ) => { destroy: () => void };
   destroy: () => void;
 }
 
 export function createPreviewFontLoader(
   onStatusChange: (namespace: string, status: PreviewFontStatus) => void,
+  options?: PreviewFontLoaderOptions,
 ): PreviewFontLoader {
   const startedNamespaces = new Set<string>();
-  const observedCards = new WeakMap<Element, DirectoryFontItem>();
+  const observedCards = new WeakMap<Element, PreviewFontItem>();
   let cardObserver: IntersectionObserver | null = null;
   let destroyed = false;
 
-  function load(item: DirectoryFontItem) {
+  function load(item: PreviewFontItem) {
     if (startedNamespaces.has(item.namespace)) return;
     startedNamespaces.add(item.namespace);
 
@@ -92,13 +103,16 @@ export function createPreviewFontLoader(
             cardObserver?.unobserve(entry.target);
           }
         },
-        { rootMargin: '200px 0px' },
+        {
+          root: options?.root ?? null,
+          rootMargin: options?.rootMargin ?? '200px 0px',
+        },
       );
     }
     return cardObserver;
   }
 
-  function observeCard(node: HTMLElement, item: DirectoryFontItem) {
+  function observeCard(node: HTMLElement, item: PreviewFontItem) {
     if (startedNamespaces.has(item.namespace)) {
       return { destroy() {} };
     }
