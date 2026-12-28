@@ -661,9 +661,10 @@ onMount(() => {
   open={mobileSheetOpen}
   onClose={() => (mobileSheetOpen = false)}
   id="specimen-format-sheet"
-  variant="modal"
+  variant="floating"
+  mobileOnly={true}
   ariaLabel={t.formatAriaLabel}
-  backdropAriaLabel={t.closeFormat}
+  closeAriaLabel={t.closeFormat}
   bodyClass="max-h-[65vh] space-y-4 overflow-y-auto px-5 pt-5 pb-7"
 >
   {#snippet header()}

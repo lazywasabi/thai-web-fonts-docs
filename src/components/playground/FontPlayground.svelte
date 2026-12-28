@@ -427,10 +427,10 @@ onMount(() => {
         <SegmentedToggle
           options={inspectorTabOptions}
           bind:value={inspectorTab}
-          size="xs"
+          size="sm"
           rounded="lg"
           bordered={true}
-          class="grid w-full grid-cols-2"
+          class="grid h-9 w-full grid-cols-2"
           ariaLabel={t.tabStyle}
         />
       </div>
