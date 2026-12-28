@@ -39,10 +39,11 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 - `src/data/fonts-meta.json` — Machine-generated version numbers (`twfVersion`, `twfVersionMinor`, `twfVersionMajor`) and `.woff2` file lists per namespace
 - `src/data/fonts-popularity.json` — Machine-generated monthly jsDelivr popularity scores and ranks per namespace
 - `public/data/glyphs/<Namespace>.json` — Machine-generated Unicode codepoints per font (lazy-loaded by the Glyphs tab)
-- `src/lib/` — CDN URL builders, weight mappings, `fonts-meta.json` helpers, preview specimen texts, and Svelte actions
-- `src/components/pages/` — Shared localized page view components (`HomePage`, `FontDetailPage`, `DocPage`, `ChangelogPage`, `NotFoundPage`)
+- `src/lib/` — CDN URL builders, weight mappings, `fonts-meta.json` helpers, preview/playground font loaders, motion helpers, preview specimen texts, and Svelte actions
+- `src/components/pages/` — Shared localized page view components (`HomePage`, `FontDetailPage`, `PlaygroundPage`, `DocPage`, `ChangelogPage`, `NotFoundPage`)
 - `src/components/FontDirectory.svelte` — Home page directory state, URL sync, and lazy `@font-face` loading (subcomponents in `src/components/directory/`)
 - `src/components/FontDetailTabs.svelte` — Font detail tab shell, URL sync, and `@font-face` injection (tab panels in `src/components/font-detail/`)
+- `src/components/playground/` — Multi-font block Playground editor (`FontPlayground.svelte`, style inspector, font picker, used-fonts panel, and block helpers)
 - `src/pages/` & `src/pages/en/` — Thin Thai (unprefixed) and English (`/en/`) route wrappers
 - `src/pages/fonts/[slug].md.ts` & `src/pages/docs/[...slug].md.ts` — Canonical English-first Markdown routes for AI agents (`/fonts/<slug>.md`, `/docs/<slug>.md`)
 - `src/pages/fonts.json.ts` — Static JSON catalog of all fonts, weights, CDN URLs, and `.woff2` file lists (`/fonts.json`)
@@ -57,7 +58,7 @@ pnpm sync:popularity      # Fetch jsDelivr monthly stats to src/data/fonts-popul
 ## Project Conventions & Gotchas
 
 - **Internationalization (i18n)**: Astro built-in i18n with `defaultLocale: 'th'`, `locales: ['th', 'en']`, `prefixDefaultLocale: false`. Thai pages live at `/`, English pages at `/en/`. Preview specimen text stays Thai by default on both locales.
-- **Canonical AI/data endpoints**: `/fonts/<slug>.md`, `/docs/<slug>.md`, `/fonts.json`, and `/llms.txt` are English-first and not duplicated under `/en/`. Both TH and EN HTML pages point their `rel="alternate" type="text/markdown"` link to the single canonical `.md` URL.
+- **Canonical AI/data endpoints**: `/fonts/<slug>.md`, `/docs/<slug>.md`, `/fonts.json`, and `/llms.txt` are English-first and not duplicated under `/en/`. Both TH and EN HTML pages point their `rel="alternate" type="text/markdown"` link to the single canonical `.md` URL. The interactive `/playground/` page is intentionally excluded from `/llms.txt` and has no `.md` twin.
 - **Committed generated data**: `~/Projects/thai-web-fonts` is a separate local repository and is not checked out in GitHub Actions CI. Always run `pnpm sync:fonts` locally and commit `src/data/fonts-meta.json` and `public/data/glyphs/*.json` whenever fonts or versions change.
 - **External fonts (`MiSansThai`)**: Marked `external: true` with `contentPlacement: usage` and custom weights (`150–700`, default `330`). It has no jsDelivr CDN files; preview and glyph extraction pair `MiSansThaiVF.woff2` with `MiSansLatinVF.woff2`, and its usage notes render inside the Usage tab via the `usageExtra` slot.
 - **Variable-only fonts**: Fonts with `variable.only: true` only show Variable CSS snippets in the Usage tab.
