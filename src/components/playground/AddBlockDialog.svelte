@@ -1,5 +1,13 @@
 <script lang="ts">
-import { FileText, Plus, Rows3, SquarePen, Type, X } from '@lucide/svelte';
+import {
+  Letters,
+  Plus,
+  RectangleHorizontal,
+  SquarePen,
+  SquareText,
+  Type,
+  X,
+} from '@lucide/svelte';
 import { cubicOut } from 'svelte/easing';
 import { fade, fly, scale } from 'svelte/transition';
 import { type Locale, UI_TEXT } from '../../i18n/ui';
@@ -84,16 +92,16 @@ function handleKeydown(e: KeyboardEvent) {
           <p class="text-xs font-medium text-ink-muted">
             {t.addBlockQuickSets}
           </p>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div class="grid grid-cols-2 gap-2">
             <button
               type="button"
               onclick={() => handlePick('article')}
-              class="flex items-start gap-3 rounded-xl border border-line bg-surface p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-muted"
+              class="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-2.5 text-left transition-colors hover:border-line-strong hover:bg-surface-muted sm:gap-3 sm:p-3"
             >
               <div
-                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink sm:h-9 sm:w-9"
               >
-                <FileText class="h-4 w-4" />
+                <SquareText class="h-4 w-4" />
               </div>
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-semibold text-ink">{t.addBlockArticle}</p>
@@ -105,18 +113,54 @@ function handleKeydown(e: KeyboardEvent) {
 
             <button
               type="button"
-              onclick={() => handlePick('compare')}
-              class="flex items-start gap-3 rounded-xl border border-line bg-surface p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-muted"
+              onclick={() => handlePick('articleEn')}
+              class="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-2.5 text-left transition-colors hover:border-line-strong hover:bg-surface-muted sm:gap-3 sm:p-3"
             >
               <div
-                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink sm:h-9 sm:w-9"
               >
-                <Rows3 class="h-4 w-4" />
+                <SquareText class="h-4 w-4" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-ink">{t.addBlockArticleEn}</p>
+                <p class="mt-0.5 text-xs leading-snug text-ink-muted">
+                  {t.addBlockArticleEnDesc}
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onclick={() => handlePick('compare')}
+              class="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-2.5 text-left transition-colors hover:border-line-strong hover:bg-surface-muted sm:gap-3 sm:p-3"
+            >
+              <div
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink sm:h-9 sm:w-9"
+              >
+                <Letters class="h-4 w-4" />
               </div>
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-semibold text-ink">{t.addBlockCompare}</p>
                 <p class="mt-0.5 text-xs leading-snug text-ink-muted">
                   {t.addBlockCompareDesc}
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onclick={() => handlePick('banner')}
+              class="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-2.5 text-left transition-colors hover:border-line-strong hover:bg-surface-muted sm:gap-3 sm:p-3"
+            >
+              <div
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink sm:h-9 sm:w-9"
+              >
+                <RectangleHorizontal class="h-4 w-4" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-ink">{t.addBlockBanner}</p>
+                <p class="mt-0.5 text-xs leading-snug text-ink-muted">
+                  {t.addBlockBannerDesc}
                 </p>
               </div>
             </button>

@@ -41,7 +41,15 @@ export interface PlaygroundBlock {
 export type StylePresetKind =
   'heading' | 'subheading' | 'paragraph' | 'callout';
 export type AddBlockChoice =
-  'blank' | 'thShort' | 'thLong' | 'enShort' | 'enLong' | 'article' | 'compare';
+  | 'blank'
+  | 'thShort'
+  | 'thLong'
+  | 'enShort'
+  | 'enLong'
+  | 'banner'
+  | 'article'
+  | 'articleEn'
+  | 'compare';
 
 export interface ColorSwatch {
   value: string;
@@ -142,6 +150,16 @@ export function clampWeightForFont(
     }
   }
   return closest;
+}
+
+export function getMaxWeightForFont(font: PlaygroundFontItem): number {
+  if (font.variable?.weight) {
+    return clampWeightForFont(font.variable.weight.max, font);
+  }
+  if (font.weights.length > 0) {
+    return Math.max(...font.weights);
+  }
+  return font.defaultWeight;
 }
 
 export function clampWidthForFont(
@@ -246,37 +264,82 @@ export function createBlocksFromChoice(
   fonts: PlaygroundFontItem[],
   baseFontNamespace?: string,
 ): PlaygroundBlock[] {
-  const defaultFont = getDefaultFont(fonts);
+  const existingFont = baseFontNamespace
+    ? fonts.find((f) => f.namespace === baseFontNamespace)
+    : undefined;
+  const font = existingFont ?? getDefaultFont(fonts);
+
+  if (choice === 'banner') {
+    const bgSwatches = BG_COLOR_SWATCHES.filter(
+      (s) => s.value !== '' && s.value !== '#ffffff',
+    );
+    const bgColor =
+      bgSwatches[Math.floor(Math.random() * bgSwatches.length)]?.value ??
+      '#2563eb';
+    const textColor = bgColor === '#facc15' ? '#000000' : '#ffffff';
+
+    return [
+      {
+        ...createNewBlock(fonts, font.namespace),
+        text: 'สวัสดี',
+        fontSize: 64,
+        fontWeight: getMaxWeightForFont(font),
+        textAlign: 'center',
+        textColor,
+        bgColor,
+      },
+    ];
+  }
 
   if (choice === 'article') {
     const longSamples = BLOCK_TEXT_SAMPLES.thLong;
     const headingBlock: PlaygroundBlock = {
-      ...createNewBlock(fonts, defaultFont.namespace),
+      ...createNewBlock(fonts, font.namespace),
       text: pickBlockSample('thShort'),
-      ...getStylePresetPatch('heading', defaultFont),
+      ...getStylePresetPatch('heading', font),
     };
     const paragraphBlock1: PlaygroundBlock = {
-      ...createNewBlock(fonts, defaultFont.namespace),
+      ...createNewBlock(fonts, font.namespace),
       text: longSamples[0] ?? pickBlockSample('thLong'),
-      ...getStylePresetPatch('paragraph', defaultFont),
+      ...getStylePresetPatch('paragraph', font),
     };
     const paragraphBlock2: PlaygroundBlock = {
-      ...createNewBlock(fonts, defaultFont.namespace),
+      ...createNewBlock(fonts, font.namespace),
       text: longSamples[1] ?? pickBlockSample('thLong'),
-      ...getStylePresetPatch('paragraph', defaultFont),
+      ...getStylePresetPatch('paragraph', font),
+    };
+    return [headingBlock, paragraphBlock1, paragraphBlock2];
+  }
+
+  if (choice === 'articleEn') {
+    const longSamples = BLOCK_TEXT_SAMPLES.enLong;
+    const headingBlock: PlaygroundBlock = {
+      ...createNewBlock(fonts, font.namespace),
+      text: pickBlockSample('enShort'),
+      ...getStylePresetPatch('heading', font),
+    };
+    const paragraphBlock1: PlaygroundBlock = {
+      ...createNewBlock(fonts, font.namespace),
+      text: longSamples[0] ?? pickBlockSample('enLong'),
+      ...getStylePresetPatch('paragraph', font),
+    };
+    const paragraphBlock2: PlaygroundBlock = {
+      ...createNewBlock(fonts, font.namespace),
+      text: longSamples[1] ?? pickBlockSample('enLong'),
+      ...getStylePresetPatch('paragraph', font),
     };
     return [headingBlock, paragraphBlock1, paragraphBlock2];
   }
 
   if (choice === 'compare') {
     return Array.from({ length: 3 }, () => ({
-      ...createNewBlock(fonts, defaultFont.namespace),
+      ...createNewBlock(fonts, font.namespace),
       text: COMPARE_SAMPLE_TEXT,
       fontSize: 24,
     }));
   }
 
-  const block = createNewBlock(fonts, baseFontNamespace);
+  const block = createNewBlock(fonts, font.namespace);
   if (choice === 'blank') {
     return [block];
   }
