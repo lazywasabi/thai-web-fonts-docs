@@ -4,8 +4,8 @@ import {
   ArrowUp,
   Copy,
   LoaderCircle,
+  Pencil,
   Plus,
-  SlidersHorizontal,
   Trash2,
 } from '@lucide/svelte';
 import { type Locale, UI_TEXT } from '../../i18n/ui';
@@ -22,8 +22,11 @@ interface Props {
   index: number;
   total: number;
   isSelected?: boolean;
+  isEditing?: boolean;
   fontStatus: PlaygroundFontStatus;
   onSelect: () => void;
+  onStartEdit: () => void;
+  onEndEdit: () => void;
   onOpenMobileStyle: () => void;
   onTextChange: (text: string) => void;
   onAddAfter: () => void;
@@ -40,8 +43,11 @@ let {
   index,
   total,
   isSelected = false,
+  isEditing = false,
   fontStatus,
   onSelect,
+  onStartEdit,
+  onEndEdit,
   onOpenMobileStyle,
   onTextChange,
   onAddAfter,
@@ -64,6 +70,15 @@ const isEmpty = $derived(block.text.length === 0);
 function syncHeight(el: HTMLTextAreaElement) {
   el.style.height = '0px';
   el.style.height = `${Math.max(el.scrollHeight, 28)}px`;
+}
+
+function handleEditClick(e: MouseEvent) {
+  e.stopPropagation();
+  onStartEdit();
+  if (!textareaEl) return;
+  textareaEl.focus();
+  const len = textareaEl.value.length;
+  textareaEl.setSelectionRange(len, len);
 }
 
 $effect(() => {
@@ -122,7 +137,9 @@ $effect(() => {
 
   <!-- Floating overlay toolbar (takes zero vertical space when hidden) -->
   <div
-    class="pointer-events-none absolute -top-3.5 right-2 z-20 flex items-center gap-1 rounded-lg border border-line bg-canvas/95 px-1.5 py-0.5 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+    class="pointer-events-none absolute -top-3.5 right-2 z-20 flex items-center gap-1 rounded-lg border border-line bg-canvas/95 px-1.5 py-0.5 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 {isSelected
+      ? 'max-lg:pointer-events-auto max-lg:opacity-100'
+      : ''}"
   >
     <!-- Font info pill -->
     <button
@@ -152,16 +169,14 @@ $effect(() => {
     <!-- Action buttons -->
     <button
       type="button"
-      onclick={(e) => {
-        e.stopPropagation();
-        onSelect();
-        onOpenMobileStyle();
-      }}
-      aria-label={t.mobileStyleButton}
-      title={t.mobileStyleButton}
-      class="inline-flex h-6 w-6 items-center justify-center rounded text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink lg:hidden"
+      onclick={handleEditClick}
+      aria-label={t.editBlock}
+      title={t.editBlock}
+      class="inline-flex h-6 w-6 items-center justify-center rounded text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink lg:hidden {isEditing
+        ? 'bg-surface-muted text-accent'
+        : ''}"
     >
-      <SlidersHorizontal class="h-3.5 w-3.5" />
+      <Pencil class="h-3.5 w-3.5" />
     </button>
 
     <button
@@ -246,12 +261,17 @@ $effect(() => {
       data-block-id={block.id}
       value={block.text}
       onfocus={onSelect}
+      onblur={() => {
+        if (isEditing) onEndEdit();
+      }}
       oninput={(e) => onTextChange((e.currentTarget as HTMLTextAreaElement).value)}
       rows="1"
       spellcheck={false}
       aria-label={t.blockIndex(index + 1)}
       placeholder={t.blockPlaceholder}
-      class="block w-full resize-none overflow-hidden bg-transparent focus:outline-none {block.textColor
+      class="block w-full resize-none overflow-hidden bg-transparent focus:outline-none {isEditing
+        ? ''
+        : 'max-lg:pointer-events-none'} {block.textColor
         ? 'placeholder:opacity-50'
         : 'text-ink placeholder-ink-subtle'}"
       style="font-family: {fontFamily}; font-size: {block.fontSize}px; font-weight: {block.fontWeight}; font-stretch: {hasVarWidth

@@ -112,12 +112,12 @@ onMount(() => {
 });
 </script>
 
-<div bind:this={tabsRoot} class="scroll-mt-14 md:scroll-mt-16">
+<div bind:this={tabsRoot} class="scroll-mt-14 lg:scroll-mt-16">
   <!-- Full-Bleed Sticky Main Tabs Bar (docks seamlessly under Navbar) -->
   <div
     role="tablist"
     aria-label={t.tabsAriaLabel}
-    class="sticky top-14 z-30 border-b border-line/80 bg-canvas/85 backdrop-blur-md md:top-16"
+    class="sticky top-14 z-30 border-b border-line/80 bg-canvas/85 backdrop-blur-md lg:top-16"
   >
     <div class="mx-auto flex max-w-7xl flex-nowrap items-center gap-1 px-4 sm:gap-2 sm:px-6 lg:px-8">
       <button

@@ -39,6 +39,7 @@ type MobileSheet = null | 'style' | 'fonts';
 
 let blocks = $state<PlaygroundBlock[]>([]);
 let selectedBlockId = $state<string | null>(null);
+let editingBlockId = $state<string | null>(null);
 let inspectorTab = $state<InspectorTab>('style');
 let mobileSheet = $state<MobileSheet>(null);
 let addBlockOpen = $state(false);
@@ -95,6 +96,7 @@ function focusBlockTextarea(id: string) {
 function openMobileStyleSheet(blockId?: string) {
   const targetId = blockId ?? selectedBlockId;
   if (blockId) selectedBlockId = blockId;
+  editingBlockId = null;
   mobileSheet = 'style';
   if (!targetId) return;
   void tick().then(() => {
@@ -142,6 +144,7 @@ function handleAddBlockChoice(choice: AddBlockChoice) {
 
   selectedBlockId = added[0].id;
   if (choice === 'blank') {
+    editingBlockId = added[0].id;
     focusBlockTextarea(added[0].id);
   }
 }
@@ -163,6 +166,9 @@ function deleteBlock(id: string) {
   blocks = next;
   if (selectedBlockId === id) {
     selectedBlockId = next[Math.min(idx, next.length - 1)]?.id ?? null;
+  }
+  if (editingBlockId === id) {
+    editingBlockId = null;
   }
 }
 
@@ -220,6 +226,7 @@ function requestClearAll() {
   if (window.confirm(`${t.confirmTitleClear}\n${t.confirmDescClear}`)) {
     blocks = [];
     selectedBlockId = null;
+    editingBlockId = null;
   }
 }
 
@@ -323,9 +330,9 @@ onMount(() => {
 </script>
 
 <div
-  class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 lg:pb-12 {mobileSheet === 'style'
-    ? 'pb-[54dvh]'
-    : 'pb-24'}"
+  class="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8 lg:pb-12 {mobileSheet === 'style'
+    ? 'max-lg:pb-[50dvh]'
+    : ''}"
 >
   <!-- Main Workspace Grid -->
   <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
@@ -355,9 +362,18 @@ onMount(() => {
               index={i}
               total={blocks.length}
               isSelected={block.id === selectedBlockId}
+              isEditing={block.id === editingBlockId}
               fontStatus={fontStatuses[block.fontNamespace] ?? 'idle'}
               onSelect={() => {
                 selectedBlockId = block.id;
+              }}
+              onStartEdit={() => {
+                selectedBlockId = block.id;
+                editingBlockId = block.id;
+                if (mobileSheet === 'style') mobileSheet = null;
+              }}
+              onEndEdit={() => {
+                if (editingBlockId === block.id) editingBlockId = null;
               }}
               onOpenMobileStyle={() => {
                 if (typeof window !== 'undefined' && window.innerWidth < 1024) {
@@ -445,9 +461,9 @@ onMount(() => {
   </div>
 </div>
 
-<!-- Mobile Floating Bottom Bar (< lg) -->
+<!-- Mobile Sticky Bottom Bar (< lg) -->
 <div
-  class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md lg:hidden"
+  class="sticky bottom-0 z-30 border-t border-line bg-canvas/95 px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md lg:hidden"
 >
   <div class="mx-auto flex max-w-xl items-center gap-2">
     <button
