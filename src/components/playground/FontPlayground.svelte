@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Letters, Plus, SlidersHorizontal, Trash2 } from '@lucide/svelte';
+import { BookType, Plus, SlidersHorizontal, Trash2 } from '@lucide/svelte';
 import { onMount, tick } from 'svelte';
 import { type Locale, UI_TEXT } from '../../i18n/ui';
 import {
@@ -40,6 +40,7 @@ type MobileSheet = null | 'style' | 'fonts';
 let blocks = $state<PlaygroundBlock[]>([]);
 let selectedBlockId = $state<string | null>(null);
 let editingBlockId = $state<string | null>(null);
+let showMobileToolbar = $state(true);
 let inspectorTab = $state<InspectorTab>('style');
 let mobileSheet = $state<MobileSheet>(null);
 let addBlockOpen = $state(false);
@@ -80,7 +81,7 @@ const inspectorTabOptions = $derived<ToggleOption<InspectorTab>[]>([
   {
     value: 'fonts',
     label: `${t.tabFonts} (${usedFonts.length})`,
-    icon: Letters,
+    icon: BookType,
   },
 ]);
 
@@ -143,6 +144,7 @@ function handleAddBlockChoice(choice: AddBlockChoice) {
   }
 
   selectedBlockId = added[0].id;
+  showMobileToolbar = true;
   if (choice === 'blank') {
     editingBlockId = added[0].id;
     focusBlockTextarea(added[0].id);
@@ -157,6 +159,7 @@ function duplicateBlock(id: string) {
   next.splice(idx + 1, 0, copy);
   blocks = next;
   selectedBlockId = copy.id;
+  showMobileToolbar = true;
 }
 
 function deleteBlock(id: string) {
@@ -363,19 +366,31 @@ onMount(() => {
               total={blocks.length}
               isSelected={block.id === selectedBlockId}
               isEditing={block.id === editingBlockId}
+              isEditMode={editingBlockId !== null}
+              showMobileToolbar={showMobileToolbar}
               fontStatus={fontStatuses[block.fontNamespace] ?? 'idle'}
               onSelect={() => {
-                selectedBlockId = block.id;
+                if (selectedBlockId === block.id) {
+                  if (editingBlockId !== block.id) {
+                    showMobileToolbar = !showMobileToolbar;
+                  }
+                } else {
+                  selectedBlockId = block.id;
+                  showMobileToolbar = true;
+                }
               }}
               onStartEdit={() => {
                 selectedBlockId = block.id;
                 editingBlockId = block.id;
+                showMobileToolbar = true;
                 if (mobileSheet === 'style') mobileSheet = null;
               }}
               onEndEdit={() => {
                 if (editingBlockId === block.id) editingBlockId = null;
               }}
               onOpenMobileStyle={() => {
+                selectedBlockId = block.id;
+                showMobileToolbar = true;
                 if (typeof window !== 'undefined' && window.innerWidth < 1024) {
                   openMobileStyleSheet(block.id);
                 } else {
@@ -481,7 +496,7 @@ onMount(() => {
       onclick={() => (mobileSheet = 'fonts')}
       class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover"
     >
-      <Letters class="h-3.5 w-3.5 shrink-0" />
+      <BookType class="h-3.5 w-3.5 shrink-0" />
       <span>{t.mobileFontsButton}</span>
       <span
         class="rounded-full bg-on-primary/20 px-1.5 py-0.5 text-[10px] leading-none font-bold"
@@ -557,7 +572,7 @@ onMount(() => {
   bodyClass="max-h-[75vh] overflow-y-auto px-5 pt-4 pb-8"
 >
   {#snippet header()}
-    <Letters class="h-4 w-4 text-ink" />
+    <BookType class="h-4 w-4 text-ink" />
     <span class="text-sm font-semibold text-ink">{t.mobileFontsButton}</span>
   {/snippet}
 

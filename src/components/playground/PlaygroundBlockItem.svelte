@@ -23,6 +23,8 @@ interface Props {
   total: number;
   isSelected?: boolean;
   isEditing?: boolean;
+  isEditMode?: boolean;
+  showMobileToolbar?: boolean;
   fontStatus: PlaygroundFontStatus;
   onSelect: () => void;
   onStartEdit: () => void;
@@ -44,6 +46,8 @@ let {
   total,
   isSelected = false,
   isEditing = false,
+  isEditMode = false,
+  showMobileToolbar = true,
   fontStatus,
   onSelect,
   onStartEdit,
@@ -74,11 +78,23 @@ function syncHeight(el: HTMLTextAreaElement) {
 
 function handleEditClick(e: MouseEvent) {
   e.stopPropagation();
+  if (isEditing) {
+    onEndEdit();
+    textareaEl?.blur();
+    if (e.detail > 0) (e.currentTarget as HTMLButtonElement).blur();
+    return;
+  }
   onStartEdit();
   if (!textareaEl) return;
   textareaEl.focus();
   const len = textareaEl.value.length;
   textareaEl.setSelectionRange(len, len);
+}
+
+function blurIfPointer(e: MouseEvent) {
+  if (e.detail > 0) {
+    (e.currentTarget as HTMLButtonElement).blur();
+  }
 }
 
 $effect(() => {
@@ -125,7 +141,10 @@ $effect(() => {
 <div
   data-block-wrapper={block.id}
   onclick={onSelect}
-  class="group relative scroll-mt-24 rounded-xl transition-colors duration-150 hover:bg-surface-subtle/50"
+  class="group relative scroll-mt-24 rounded-xl transition-[background-color,box-shadow] duration-150 hover:bg-surface-subtle/50 hover:ring-1 hover:ring-accent/30 focus-within:ring-1 focus-within:ring-accent/30 {isSelected &&
+  showMobileToolbar
+    ? 'max-lg:ring-1 max-lg:ring-accent/30'
+    : ''}"
 >
   <!-- Subtle left selection bar flush with editor edge (zero layout shift) -->
   <span
@@ -137,7 +156,8 @@ $effect(() => {
 
   <!-- Floating overlay toolbar (takes zero vertical space when hidden) -->
   <div
-    class="pointer-events-none absolute -top-3.5 right-2 z-20 flex items-center gap-1 rounded-lg border border-line bg-canvas/95 px-1.5 py-0.5 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 {isSelected
+    class="pointer-events-none absolute right-0 bottom-full z-20 mb-1 flex items-center gap-1 rounded-lg border border-line bg-canvas/95 px-1.5 py-0.5 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 after:absolute after:inset-x-0 after:-bottom-1.5 after:h-1.5 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 {isSelected &&
+    showMobileToolbar
       ? 'max-lg:pointer-events-auto max-lg:opacity-100'
       : ''}"
   >
@@ -146,8 +166,8 @@ $effect(() => {
       type="button"
       onclick={(e) => {
         e.stopPropagation();
-        onSelect();
         onOpenMobileStyle();
+        blurIfPointer(e);
       }}
       class="inline-flex max-w-44 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
     >
@@ -169,7 +189,11 @@ $effect(() => {
     <!-- Action buttons -->
     <button
       type="button"
+      onmousedown={(e) => {
+        if (isEditing) e.preventDefault();
+      }}
       onclick={handleEditClick}
+      aria-pressed={isEditing}
       aria-label={t.editBlock}
       title={t.editBlock}
       class="inline-flex h-6 w-6 items-center justify-center rounded text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink lg:hidden {isEditing
@@ -184,6 +208,7 @@ $effect(() => {
       onclick={(e) => {
         e.stopPropagation();
         onAddAfter();
+        blurIfPointer(e);
       }}
       aria-label={t.addBlockAfter}
       title={t.addBlockAfter}
@@ -197,6 +222,7 @@ $effect(() => {
       onclick={(e) => {
         e.stopPropagation();
         onMoveUp();
+        blurIfPointer(e);
       }}
       disabled={index === 0}
       aria-label={t.moveUp}
@@ -211,6 +237,7 @@ $effect(() => {
       onclick={(e) => {
         e.stopPropagation();
         onMoveDown();
+        blurIfPointer(e);
       }}
       disabled={index === total - 1}
       aria-label={t.moveDown}
@@ -225,6 +252,7 @@ $effect(() => {
       onclick={(e) => {
         e.stopPropagation();
         onDuplicate();
+        blurIfPointer(e);
       }}
       aria-label={t.duplicate}
       title={t.duplicate}
@@ -238,6 +266,7 @@ $effect(() => {
       onclick={(e) => {
         e.stopPropagation();
         onDelete();
+        blurIfPointer(e);
       }}
       aria-label={t.deleteBlock}
       title={t.deleteBlock}
@@ -260,8 +289,21 @@ $effect(() => {
       bind:this={textareaEl}
       data-block-id={block.id}
       value={block.text}
-      onfocus={onSelect}
-      onblur={() => {
+      onfocus={() => {
+        if (isEditMode) {
+          onStartEdit();
+        } else {
+          onSelect();
+        }
+      }}
+      onblur={(e) => {
+        const next = e.relatedTarget;
+        if (
+          next instanceof HTMLTextAreaElement &&
+          next.hasAttribute('data-block-id')
+        ) {
+          return;
+        }
         if (isEditing) onEndEdit();
       }}
       oninput={(e) => onTextChange((e.currentTarget as HTMLTextAreaElement).value)}
@@ -269,7 +311,7 @@ $effect(() => {
       spellcheck={false}
       aria-label={t.blockIndex(index + 1)}
       placeholder={t.blockPlaceholder}
-      class="block w-full resize-none overflow-hidden bg-transparent focus:outline-none {isEditing
+      class="block w-full resize-none overflow-hidden bg-transparent focus:outline-none {isEditMode
         ? ''
         : 'max-lg:pointer-events-none'} {block.textColor
         ? 'placeholder:opacity-50'
