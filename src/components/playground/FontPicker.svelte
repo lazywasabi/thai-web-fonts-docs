@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Check, ChevronDown, Search, X } from '@lucide/svelte';
+import { Check, ChevronDown, RotateCcw, Search, X } from '@lucide/svelte';
 import { cubicOut } from 'svelte/easing';
 import { fade, fly } from 'svelte/transition';
 import {
@@ -15,17 +15,20 @@ import {
   type PreviewFontStatus,
 } from '../../lib/preview-font-loader';
 import SegmentedToggle, { type ToggleOption } from '../SegmentedToggle.svelte';
-import type { PlaygroundFontItem } from './types';
+import type {
+  FontLoopFilter,
+  FontPickerFilters,
+  PlaygroundFontItem,
+} from './types';
 
 interface Props {
   fonts: PlaygroundFontItem[];
   value: string;
   usedNamespaces?: string[];
+  filters?: FontPickerFilters;
   onSelect: (namespace: string) => void;
   locale?: Locale;
 }
-
-type LoopFilter = 'all' | 'looped' | 'loopless';
 
 const CATEGORY_FILTERS = ['heading', 'body', 'display', 'handwriting'] as const;
 
@@ -33,6 +36,11 @@ let {
   fonts,
   value,
   usedNamespaces = [],
+  filters = $bindable<FontPickerFilters>({
+    loop: 'all',
+    category: '',
+    variableOnly: false,
+  }),
   onSelect,
   locale = 'th',
 }: Props = $props();
@@ -42,9 +50,6 @@ const td = $derived(UI_TEXT[locale].directory);
 
 let open = $state(false);
 let query = $state('');
-let loopFilter = $state<LoopFilter>('all');
-let categoryFilter = $state('');
-let variableOnly = $state(false);
 let searchInputEl = $state<HTMLInputElement | null>(null);
 let listEl = $state<HTMLDivElement | null>(null);
 let previewStatuses = $state<Record<string, PreviewFontStatus>>({});
@@ -72,7 +77,7 @@ const usedFonts = $derived.by(() => {
   return result;
 });
 
-const loopOptions = $derived<ToggleOption<LoopFilter>[]>([
+const loopOptions = $derived<ToggleOption<FontLoopFilter>[]>([
   { value: 'all', label: getLoopLabel('all', locale) },
   { value: 'looped', label: getLoopLabel('looped', locale) },
   { value: 'loopless', label: getLoopLabel('loopless', locale) },
@@ -80,9 +85,9 @@ const loopOptions = $derived<ToggleOption<LoopFilter>[]>([
 
 const hasActiveFilter = $derived(
   query.trim() !== '' ||
-    loopFilter !== 'all' ||
-    variableOnly ||
-    categoryFilter !== '',
+    filters.loop !== 'all' ||
+    filters.variableOnly ||
+    filters.category !== '',
 );
 
 const showUsedSection = $derived(!hasActiveFilter && usedFonts.length > 0);
@@ -90,9 +95,10 @@ const showUsedSection = $derived(!hasActiveFilter && usedFonts.length > 0);
 const filteredFonts = $derived.by(() => {
   const q = query.trim().toLowerCase();
   return sortedFonts.filter((f) => {
-    if (loopFilter !== 'all' && f.loop !== loopFilter) return false;
-    if (variableOnly && !f.variable) return false;
-    if (categoryFilter && !f.category.includes(categoryFilter)) return false;
+    if (filters.loop !== 'all' && f.loop !== filters.loop) return false;
+    if (filters.variableOnly && !f.variable) return false;
+    if (filters.category && !f.category.includes(filters.category))
+      return false;
     if (
       q &&
       !f.title.toLowerCase().includes(q) &&
@@ -191,6 +197,7 @@ function openModal() {
 
 function closeModal() {
   open = false;
+  query = '';
 }
 
 function handlePick(namespace: string) {
@@ -201,9 +208,11 @@ function handlePick(namespace: string) {
 
 function clearAllFilters() {
   query = '';
-  loopFilter = 'all';
-  variableOnly = false;
-  categoryFilter = '';
+  filters = {
+    loop: 'all',
+    category: '',
+    variableOnly: false,
+  };
   if (isFinePointer()) {
     searchInputEl?.focus();
   }
@@ -264,21 +273,34 @@ function clearAllFilters() {
     <div
       class="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5"
     >
-      <div class="flex items-center gap-2">
-        <h2 class="text-base font-semibold text-ink">{t.chooseFont}</h2>
+      <div class="flex min-w-0 items-center gap-2">
+        <h2 class="shrink-0 text-base font-semibold text-ink">{t.chooseFont}</h2>
         <span
-          class="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-ink-muted"
+          class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums {hasActiveFilter
+            ? 'bg-accent-soft text-accent-ink'
+            : 'bg-surface-muted text-ink-muted'}"
         >
           {hasActiveFilter
             ? `${filteredFonts.length}/${sortedFonts.length}`
             : sortedFonts.length}
         </span>
+        {#if hasActiveFilter}
+          <button
+            type="button"
+            onclick={clearAllFilters}
+            transition:fade|global={{ duration: motionDuration(120), easing: cubicOut }}
+            class="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-surface px-2 py-0.5 text-xs font-medium text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink"
+          >
+            <RotateCcw class="h-3 w-3 shrink-0" />
+            <span>{t.clearFilters}</span>
+          </button>
+        {/if}
       </div>
       <button
         type="button"
         onclick={closeModal}
         aria-label={t.closeSheet}
-        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
       >
         <X class="h-4 w-4" />
       </button>
@@ -315,7 +337,7 @@ function clearAllFilters() {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <SegmentedToggle
           options={loopOptions}
-          bind:value={loopFilter}
+          bind:value={filters.loop}
           size="xs"
           rounded="lg"
           bordered={true}
@@ -325,7 +347,7 @@ function clearAllFilters() {
         <div class="flex items-center gap-1.5">
           <div class="relative">
             <select
-              bind:value={categoryFilter}
+              bind:value={filters.category}
               aria-label={td.category}
               class="h-8 appearance-none rounded-lg border border-line bg-surface pr-7 pl-2.5 text-xs font-medium text-ink transition-colors hover:border-line-strong focus:border-accent-line focus:outline-none focus:ring-2 focus:ring-accent/25"
             >
@@ -343,9 +365,9 @@ function clearAllFilters() {
 
           <button
             type="button"
-            onclick={() => (variableOnly = !variableOnly)}
-            aria-pressed={variableOnly}
-            class="h-8 rounded-lg border px-2.5 text-xs font-medium transition-colors {variableOnly
+            onclick={() => (filters.variableOnly = !filters.variableOnly)}
+            aria-pressed={filters.variableOnly}
+            class="h-8 rounded-lg border px-2.5 text-xs font-medium transition-colors {filters.variableOnly
               ? 'border-accent-line bg-accent-soft text-accent-ink'
               : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:bg-surface-muted hover:text-ink'}"
           >

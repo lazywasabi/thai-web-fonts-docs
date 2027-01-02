@@ -1,5 +1,13 @@
 export type TextAlign = 'left' | 'center' | 'right' | 'justify';
 
+export type FontLoopFilter = 'all' | 'looped' | 'loopless';
+
+export interface FontPickerFilters {
+  loop: FontLoopFilter;
+  category: string;
+  variableOnly: boolean;
+}
+
 export interface PlaygroundFontItem {
   slug: string;
   title: string;
@@ -213,6 +221,20 @@ export function createNewBlock(
   };
 }
 
+function pickRandomHighlightColors(fallbackBg = '#2563eb'): {
+  bgColor: string;
+  textColor: string;
+} {
+  const bgSwatches = BG_COLOR_SWATCHES.filter(
+    (s) => s.value !== '' && s.value !== '#ffffff',
+  );
+  const bgColor =
+    bgSwatches[Math.floor(Math.random() * bgSwatches.length)]?.value ??
+    fallbackBg;
+  const textColor = bgColor === '#facc15' ? '#000000' : '#ffffff';
+  return { bgColor, textColor };
+}
+
 /**
  * Quick style preset patch — adjusts only size, weight, and colors (keeps fontNamespace).
  */
@@ -239,11 +261,12 @@ export function getStylePresetPatch(
   }
 
   if (kind === 'callout') {
+    const { bgColor, textColor } = pickRandomHighlightColors('#facc15');
     return {
       fontSize: 18,
       fontWeight: clampWeightForFont(400, font),
-      textColor: '#000000',
-      bgColor: '#facc15',
+      textColor,
+      bgColor,
     };
   }
 
@@ -270,13 +293,7 @@ export function createBlocksFromChoice(
   const font = existingFont ?? getDefaultFont(fonts);
 
   if (choice === 'banner') {
-    const bgSwatches = BG_COLOR_SWATCHES.filter(
-      (s) => s.value !== '' && s.value !== '#ffffff',
-    );
-    const bgColor =
-      bgSwatches[Math.floor(Math.random() * bgSwatches.length)]?.value ??
-      '#2563eb';
-    const textColor = bgColor === '#facc15' ? '#000000' : '#ffffff';
+    const { bgColor, textColor } = pickRandomHighlightColors('#2563eb');
 
     return [
       {

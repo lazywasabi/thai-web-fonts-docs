@@ -18,6 +18,7 @@ import {
   clampWidthForFont,
   createBlockId,
   createBlocksFromChoice,
+  type FontPickerFilters,
   type PlaygroundBlock,
   type PlaygroundFontItem,
 } from './types';
@@ -45,6 +46,11 @@ let inspectorTab = $state<InspectorTab>('style');
 let mobileSheet = $state<MobileSheet>(null);
 let addBlockOpen = $state(false);
 let insertAfterId = $state<string | null>(null);
+let fontFilters = $state<FontPickerFilters>({
+  loop: 'all',
+  category: '',
+  variableOnly: false,
+});
 let fontStatuses = $state<Record<string, PlaygroundFontStatus>>({});
 let storageReady = $state(false);
 
@@ -54,12 +60,6 @@ const fontByNamespace = $derived(new Map(fonts.map((f) => [f.namespace, f])));
 
 const selectedBlock = $derived(
   blocks.find((b) => b.id === selectedBlockId) ?? null,
-);
-
-const selectedBlockFont = $derived(
-  selectedBlock
-    ? (fontByNamespace.get(selectedBlock.fontNamespace) ?? fonts[0])
-    : null,
 );
 
 const usedFonts = $derived.by(() => {
@@ -334,7 +334,7 @@ onMount(() => {
 
 <div
   class="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8 lg:pb-12 {mobileSheet === 'style'
-    ? 'max-lg:pb-[50dvh]'
+    ? 'max-lg:pb-[max(1.5rem,calc(44dvh-5rem))]'
     : ''}"
 >
   <!-- Main Workspace Grid -->
@@ -459,6 +459,7 @@ onMount(() => {
             block={selectedBlock}
             {fonts}
             {usedNamespaces}
+            bind:fontFilters
             totalBlocks={blocks.length}
             onUpdate={(patch) => {
               if (selectedBlock) updateBlock(selectedBlock.id, patch);
@@ -533,13 +534,6 @@ onMount(() => {
     {#snippet header()}
       <SlidersHorizontal class="h-4 w-4 shrink-0 text-ink" />
       <span class="shrink-0 text-sm font-semibold text-ink">{t.tabStyle}</span>
-      {#if selectedBlockFont}
-        <span
-          class="truncate rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
-        >
-          {selectedBlockFont.title}
-        </span>
-      {/if}
     {/snippet}
 
     <BlockStyleInspector
@@ -547,6 +541,7 @@ onMount(() => {
       block={selectedBlock}
       {fonts}
       {usedNamespaces}
+      bind:fontFilters
       totalBlocks={blocks.length}
       onUpdate={(patch) => {
         if (selectedBlock) updateBlock(selectedBlock.id, patch);

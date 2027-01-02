@@ -23,6 +23,7 @@ import {
   BG_COLOR_SWATCHES,
   clampWeightForFont,
   clampWidthForFont,
+  type FontPickerFilters,
   getStylePresetPatch,
   type PlaygroundBlock,
   type PlaygroundFontItem,
@@ -35,6 +36,7 @@ interface Props {
   block: PlaygroundBlock | null;
   fonts: PlaygroundFontItem[];
   usedNamespaces: string[];
+  fontFilters?: FontPickerFilters;
   onUpdate: (patch: Partial<PlaygroundBlock>) => void;
   onResetBlock: () => void;
   onResetAll: () => void;
@@ -48,6 +50,11 @@ let {
   block,
   fonts,
   usedNamespaces,
+  fontFilters = $bindable<FontPickerFilters>({
+    loop: 'all',
+    category: '',
+    variableOnly: false,
+  }),
   onUpdate,
   onResetBlock,
   onResetAll,
@@ -134,6 +141,7 @@ function formatLetterSpacing(em: number): string {
         {fonts}
         value={block.fontNamespace}
         {usedNamespaces}
+        bind:filters={fontFilters}
         onSelect={handleFontChange}
       />
     </div>
